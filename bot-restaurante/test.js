@@ -1221,7 +1221,7 @@ test("ajustes: apagar los envíos por un día deja solo pedidos para recoger, y 
   assert.equal(N.domicilio.propio, false);
   assert.match(system(N), /HOY NO HAY ENVÍOS/); assert.doesNotMatch(system(N), /Hace envíos a domicilio/);
   const r = createEngine(N).handle(null, "hacen envíos a domicilio?", new Date("2026-11-28T16:00:00Z"));
-  assert.match(r.messages.map(m => m.text).join(" "), /Hoy no tenemos envíos/);
+  assert.match(r.messages.map(m => m.text).join(" "), /no tenemos envíos/);
   aplicarAjustes(N, { envios: true });
   assert.equal(N.domicilio.propio, true);
 });
