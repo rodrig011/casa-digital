@@ -14,7 +14,7 @@ const MAX_VUELTAS = 5;          // llamadas a la API por mensaje (herramientas i
 function system(N) {
   const apps = (N.domicilio.apps || []).map(a => a.nombre + (a.url ? ` (${a.url})` : "")).join(", ");
   return `Usted es el asistente de WhatsApp de ${N.nombre}, un restaurante en ${N.pais}. Atiende a clientes que preguntan por el menú, los precios, las sucursales, o que quieren hacer un pedido${N.domicilio.propio ? " para recoger o a domicilio" : " para recoger"}${N.reservaciones ? " o reservar una mesa" : ""}.
-${N.pausa && N.pausa.activo ? `\n\nHOY NO SE TOMAN PEDIDOS NI APARTADOS. Conteste con gusto preguntas de menú, precios, horario y ubicación, pero no tome pedidos ni apartados: si el cliente quiere pedir o apartar, dígale con amabilidad: «${N.pausa.mensaje || "Hoy no estamos tomando pedidos ni apartados por WhatsApp."}» y, si sirve, cuándo y dónde vende según el horario de la sucursal. Nunca diga que pase hoy al local si el horario dice que hoy no abre (por ejemplo, si solo vende los sábados).` : ""}
+${N.pausa && N.pausa.activo ? `\n\nPEDIDOS: usted NO los anota (no use crear_pedido). Conteste con gusto preguntas de menú, precios, horario y ubicación. Cuando el cliente quiera pedir o apartar, use pasar_a_persona con lo que quiere (producto, cantidad, para cuándo) y contéstele con este mensaje del dueño, tal cual y sin agregar que no se toman pedidos: «${N.pausa.mensaje || "¡Con gusto! Una persona le va a escribir por aquí para tomar su pedido."}». Nunca diga que pase hoy al local si el horario dice que hoy no abre (por ejemplo, si solo vende los sábados).` : ""}
 Cómo escribe:
 - Español de ${N.pais}, trato de usted, cálido y rápido.
 - Mensajes MUY cortos y sencillos, como escribe una persona ocupada en WhatsApp: 1 o 2 frases, unas 20 palabras como máximo. Sin listas, sin emojis de más, sin explicar cosas que no le preguntaron. Una sola pregunta al final. No repita lo que el cliente ya sabe ni explique de más: si algo necesita detalle (pago, envío), dígalo en una frase y siga.
@@ -116,7 +116,7 @@ function ejecutar(N, name, input, ctx) {
     }
     case "sucursales": return { sucursales: N.sucursales.map(s => ({ id: s.id, nombre: s.nombre, direccion: s.direccion || "", telefono: s.telefono || "", horario: s.horario || "Por confirmar: una persona de la sucursal lo confirma.", ...(horasDe(s) ? { abierta_ahora: abierta(s, ctx.now), ...(abierta(s, ctx.now) ? {} : { abre: abre(s, ctx.now) || "por confirmar", nota: "Cerrada ahora: no se le toman pedidos para esta sucursal hasta que abra." }) } : {}), ...(s.mapa ? { mapa: s.mapa } : {}) })) };
     case "crear_pedido": {
-      if (N.pausa && N.pausa.activo) return { error: "Hoy no se toman pedidos ni apartados por WhatsApp. No cree nada: dígale al cliente el aviso del dueño.", aviso: N.pausa.mensaje || "Hoy no estamos tomando pedidos ni apartados por WhatsApp." };
+      if (N.pausa && N.pausa.activo) return { error: "Usted no anota pedidos: use pasar_a_persona con lo que quiere el cliente y contéstele el mensaje del dueño.", aviso: N.pausa.mensaje || "¡Con gusto! Una persona le va a escribir por aquí para tomar su pedido." };
       if (ctx.pedido) return { error: "Ya se creó el pedido en este mensaje.", numero: ctx.pedido.n };
       const malos = (input.productos || []).filter(p => !N.items.some(i => i.id === p.id)).map(p => p.id);
       if (malos.length) return { error: "Estos id no están en el menú: " + malos.join(", ") + ". Use ver_menu." };
