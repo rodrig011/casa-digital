@@ -51,7 +51,7 @@ function createEngine(negocio) {
   }
   function domicilioTexto() {
     if (PROPIO_()) return `¡Sí! 🛵 Llevamos a domicilio${N.domicilio.zona ? ` ${N.domicilio.zona}` : ""}. El costo del envío depende de la distancia: ${N.repartidores && N.repartidores.length ? "el repartidor se lo dice por aquí y usted lo acepta antes de que preparemos su pedido" : "se lo confirmamos al tomar su pedido"}.`;
-    if (N.domicilio.hoyNo) return "Hoy no tenemos envíos a domicilio 🙏 Puede hacer su pedido aquí y pasar a recogerlo al local.";
+    if (N.domicilio.hoyNo) return `Por ahora no tenemos envíos a domicilio 🙏 Es solo para recoger${N.sucursales.length === 1 && N.sucursales[0].horario ? ` en el local (${N.sucursales[0].horario.charAt(0).toLowerCase() + N.sucursales[0].horario.slice(1)})` : " en el local"}.`;
     const apps = (N.domicilio.apps || []).filter(a => a.nombre);
     const lista = apps.map(a => `• ${a.nombre}${a.url ? `: ${a.url}` : ""}`).join("\n");
     return `Por ahora no tenemos envío propio.${apps.length ? ` A domicilio puede pedirnos por:\n${lista}` : ""}\n\nTambién puede hacer su pedido aquí y pasar a recogerlo sin hacer fila.`;
