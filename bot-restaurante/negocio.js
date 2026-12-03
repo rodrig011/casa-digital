@@ -471,7 +471,10 @@ function derivarPor(N, text) {
   const x = ` ${norm(text).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ")} `;
   if (!d.palabras.some(w => { const k = norm(w).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim(); return k && x.includes(` ${k} `); })) return null;
   const dicho = String(text).replace(/\s+/g, " ").trim().slice(0, 200);
-  return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: d.mensaje || MSG_DERIVAR, sucursal: N.sucursales[0].nombre };
+  // "extra": a fixed answer added in front when the question also names a date or topic (e.g. the 31st, only Tegucigalpa)
+  const tiene = ws => ws.some(w => { const k = norm(w).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim(); return k && x.includes(` ${k} `); });
+  const extra = (Array.isArray(d.extra) ? d.extra : []).filter(e => Array.isArray(e.palabras) && e.texto && tiene(e.palabras)).map(e => e.texto).join(" ");
+  return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: (extra ? extra + " " : "") + (d.mensaje || MSG_DERIVAR), sucursal: N.sucursales[0].nombre };
 }
 const textoPausa = N => N.pausa && N.pausa.activo ? (N.pausa.mensaje || `En este momento ${N.nombre} no está tomando pedidos por WhatsApp. Por favor escríbanos más tarde.`) : null;
 
