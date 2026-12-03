@@ -378,7 +378,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   function turno(from, text, op) {
     const k = digits(from) || from;
     const antes = colas.get(k) || Promise.resolve();
-    const este = antes.then(() => turnoUno(from, text, op)).then(out => conBienvenida(from, out));
+    const este = antes.then(() => turnoUno(from, text, op)).then(out => conBienvenida(from, out, text));
     const cola = este.catch(() => {});
     colas.set(k, cola);
     cola.then(() => { if (colas.get(k) === cola) colas.delete(k); });
@@ -388,12 +388,15 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const callados = new Map();
   const minutosDueno = () => negocio.duenoMin != null ? negocio.duenoMin : ((cfg.meta || {}).pausaDuenoMin || 0);
   // the owner's welcome notice (negocio.bienvenida, editable in the panel) goes first, once per customer every 12 hours
-  function conBienvenida(from, out) {
+  // (also with orders paused when the AI answers questions; a bare "hola" gets only the welcome, not a second greeting)
+  function conBienvenida(from, out, text = "") {
     const msg = String(negocio.bienvenida || "").trim();
-    if (!msg || !Array.isArray(out) || !out.length || esNegocio(from) || repartos.deTel(from) || textoPausa(negocio)) return out;
+    const soloPausa = textoPausa(negocio) && !(ia && negocio.modoBot !== "menu");
+    if (!msg || !Array.isArray(out) || !out.length || esNegocio(from) || repartos.deTel(from) || soloPausa) return out;
     const sess = store.getSession(from) || { state: null, convo: [] };
     if (sess.bienvenida && now() - new Date(sess.bienvenida) < 12 * 3600e3) return out;
     sess.bienvenida = now().toISOString(); store.setSession(from, sess);
+    if (/^(hola|holi|ola|buen[oa]s?( d[ií]as| tardes| noches)?|saludos|qu[eé] tal|hey)[\s!.¡,]*$/i.test(String(text).trim())) return [{ text: msg }];
     return [{ text: msg }, ...out];
   }
   // the customer's WhatsApp pin: on his open delivery order (and to the driver); otherwise it answers the address question

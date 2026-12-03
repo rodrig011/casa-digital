@@ -852,9 +852,10 @@ test("bienvenida: el aviso del dueño sale antes de la primera respuesta, una ve
     await postMeta(ctx, [texto("hola")]);
     let out = M.enviados();
     assert.equal(out[0].text.body, "HOY no vendemos hasta el SÁBADO");
-    assert.ok(out.length > 1, "después contesta normal");
+    assert.equal(out.length, 1, "a un hola solo le llega la bienvenida, sin otro saludo");
     const n = out.length;
     await postMeta(ctx, [texto("hola")]);
+    assert.ok(M.enviados().length > n, "después contesta normal");
     assert.ok(M.enviados().slice(n).every(b => !(b.text && /HOY no vendemos/.test(b.text.body))), "no se repite en el mismo día");
     const { aplicarAjustes } = require("./negocio");
     assert.equal(aplicarAjustes(N, { bienvenida: "  Este sábado sí  " }).bienvenida, "Este sábado sí");
