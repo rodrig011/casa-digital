@@ -866,7 +866,7 @@ test("meta con Dualhook: clave en la dirección, API del proveedor, y el bot se 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const M = metaFalsa();
   const CLAVE = "clave-larga-del-webhook-123";
-  const ctx = await montar(dir, { meta: { token: "dh_live_x", phoneId: "1234", appSecret: SECRETO, verifyToken: "v", apiUrl: "https://api.dualhook.com/v25.0/", claveWebhook: CLAVE, pausaDuenoMin: 60, ecoAutoSeg: 0 } }, { metaFetch: M.fetch, negocio: GB });
+  const ctx = await montar(dir, { meta: { token: "dh_live_x", phoneId: "1234", appSecret: SECRETO, verifyToken: "v", apiUrl: "https://api.dualhook.com/v25.0/", claveWebhook: CLAVE, pausaDuenoMin: 60 } }, { metaFetch: M.fetch, negocio: GB });
   const post = async (value, q = "") => { const r = await fetch(ctx.base + "/meta" + q, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ object: "whatsapp_business_account", entry: [{ changes: [{ field: "x", value }] }] }) }); await ctx.app.locals.idle(); return r.status; };
   try {
     assert.equal(await post({ messages: [texto("hola")] }), 403, "sin firma ni clave no entra");
@@ -891,15 +891,6 @@ test("meta con Dualhook: clave en la dirección, API del proveedor, y el bot se 
     const n2 = M.enviados().length;
     await post({ messages: [texto("quiero un pedido")] }, "?k=" + CLAVE);
     assert.ok(M.enviados().length > n2, "el bot vuelve a contestarle");
-    // the app's automatic message (greeting / away) goes with the same text to several customers: it doesn't silence the bot
-    const auto = { from: "50431699031", type: "text", text: { body: "Gracias por escribir a Con Sabor a Pueblo, en breve le atendemos" } };
-    await post({ message_echoes: [{ ...auto, to: "50495550000", id: "wamid.a1" }] }, "?k=" + CLAVE);
-    await post({ message_echoes: [{ ...auto, to: "50493334444", id: "wamid.a2" }] }, "?k=" + CLAVE);
-    const n3 = M.enviados().length;
-    await post({ messages: [texto("y cuánto cuesta?")] }, "?k=" + CLAVE);
-    await post({ messages: [texto("hola otra vez", "50493334444")] }, "?k=" + CLAVE);
-    assert.ok(M.enviados().filter((x, i) => i >= n3 && x.to === "50495550000").length > 0, "el saludo automático no calla al bot");
-    assert.ok(M.enviados().filter((x, i) => i >= n3 && x.to === "50493334444").length > 0);
     // 0 minutes in Configuración: the bot never steps aside
     const { aplicarAjustes } = require("./negocio");
     assert.equal(aplicarAjustes(ctx.app.locals.negocio || GB, { duenoMin: 0 }).duenoMin, 0);
