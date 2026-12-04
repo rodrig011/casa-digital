@@ -385,7 +385,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     return este;
   }
   // chats the owner is answering from his own app (Coexistence echoes): customer number -> until when the bot stays quiet
-  const callados = new Map();
+  const callados = new Map(), entrantes = new Map(), ecoTextos = new Map();   // chats the owner answers · last customer message · echoed texts -> numbers
   const minutosDueno = () => negocio.duenoMin != null ? negocio.duenoMin : ((cfg.meta || {}).pausaDuenoMin || 0);
   // the owner's welcome notice (negocio.bienvenida, editable in the panel) goes first, once per customer every 12 hours
   // (also with orders paused when the AI answers questions; a bare "hola" gets only the welcome, not a second greeting)
@@ -484,6 +484,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
           if (vistos.has(m.id)) continue;                 // Meta can deliver the same message twice
           vistos.add(m.id); if (vistos.size > 2000) vistos.delete(vistos.values().next().value);
           meta.vio(m.from);                               // inside 24 h: notices to this number go as normal messages
+          entrantes.set(digits(m.from), Date.now()); if (entrantes.size > 2000) entrantes.delete(entrantes.keys().next().value);
           const hasta = callados.get(digits(m.from));
           if (hasta && hasta > Date.now()) { log(`[meta] ${m.from} escribió; lo atiende el dueño, el bot no contesta`); continue; }
           if (hasta) callados.delete(digits(m.from));
