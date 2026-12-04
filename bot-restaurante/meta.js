@@ -151,6 +151,14 @@ function mensajes(body) {
   return out;
 }
 
+// delivery failures Meta reports later (statuses with status "failed"): [{ to, error }]
+function fallidos(body) {
+  const out = [];
+  for (const e of (body && body.entry) || []) for (const c of e.changes || []) for (const st of (c.value || {}).statuses || [])
+    if (st && st.status === "failed") out.push({ to: digits(st.recipient_id || ""), error: ((st.errors || [])[0] || {}).code + " " + (((st.errors || [])[0] || {}).title || ((st.errors || [])[0] || {}).message || "") });
+  return out;
+}
+
 // chats the owner answered from his own WhatsApp Business app (Coexistence "smb_message_echoes"): [{ to, texto }]
 function ecos(body) {
   const out = [];
@@ -161,4 +169,4 @@ function ecos(body) {
   return out;
 }
 
-module.exports = { createMeta, mensajes, ecos, VERSION };
+module.exports = { createMeta, mensajes, ecos, fallidos, VERSION };

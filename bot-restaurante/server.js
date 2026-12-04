@@ -37,7 +37,7 @@ const { createIA, MODELO } = require("./ia");
 const { cabeceras, soloHttps, createLimite } = require("./seguridad");
 const { montarDemo } = require("./demo");
 const { createUbicacion } = require("./ubicacion");
-const { createMeta, mensajes: mensajesMeta, ecos: ecosMeta } = require("./meta");
+const { createMeta, mensajes: mensajesMeta, ecos: ecosMeta, fallidos: fallidosMeta } = require("./meta");
 const { crearRespaldo } = require("./respaldo");
 
 const on = v => /^(1|true|on|si|sí|yes)$/i.test(String(v || "").trim());
@@ -385,7 +385,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     return este;
   }
   // chats the owner is answering from his own app (Coexistence echoes): customer number -> until when the bot stays quiet
-  const callados = new Map(), entrantes = new Map(), ecoTextos = new Map();   // chats the owner answers · last customer message · echoed texts -> numbers
+  const callados = new Map();   // chats the owner answers from his app -> until when the bot stays quiet
   const minutosDueno = () => negocio.duenoMin != null ? negocio.duenoMin : ((cfg.meta || {}).pausaDuenoMin || 0);
   // the owner's welcome notice (negocio.bienvenida, editable in the panel) goes first, once per customer every 12 hours
   // (also with orders paused when the AI answers questions; a bare "hola" gets only the welcome, not a second greeting)
@@ -471,6 +471,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
       if (!meta.firmaOk(req.crudo, req.get("X-Hub-Signature-256")) && !claveOk(req.query.k)) { log("[meta] firma inválida"); return res.sendStatus(403); }
       res.sendStatus(200);
       const base = baseDe(req);
+      for (const f of fallidosMeta(req.body)) log(`[meta] Meta no entregó un mensaje a ${f.to}: ${f.error}`);
       // the owner answered this chat from his WhatsApp Business app: the bot stays quiet there for a while.
       // (2026-12-04: guessing "automatic" echoes by timing or repeated text was wrong: the owner pastes the same
       // reply to many customers and answers within seconds, so every echo counts as the owner.)
@@ -484,7 +485,6 @@ function createApp(cfg = loadConfig(), deps = {}) {
           if (vistos.has(m.id)) continue;                 // Meta can deliver the same message twice
           vistos.add(m.id); if (vistos.size > 2000) vistos.delete(vistos.values().next().value);
           meta.vio(m.from);                               // inside 24 h: notices to this number go as normal messages
-          entrantes.set(digits(m.from), Date.now()); if (entrantes.size > 2000) entrantes.delete(entrantes.keys().next().value);
           const hasta = callados.get(digits(m.from));
           if (hasta && hasta > Date.now()) { log(`[meta] ${m.from} escribió; lo atiende el dueño, el bot no contesta`); continue; }
           if (hasta) callados.delete(digits(m.from));
@@ -495,6 +495,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
           const media = foto ? () => (id = id || meta.reenviable(m.foto).catch(e => { log(`[meta] foto: ${e.message}`); return null; })) : null;
           try {
             const out = await turno(m.from, foto && !m.text ? "📷 foto" : m.text, { foto, media, base, ubic: m.ubic });
+            log(`[meta] ${m.from} escribió; el bot contesta ${out.length} mensaje${out.length === 1 ? "" : "s"}${out.length ? "" : " (ninguno: freno o bot apagado)"}`);
             for (const r of out) await meta.responder(m.from, r);
           } catch (e) { log(`[meta] no se pudo contestar a ${m.from}: ${e.message}`); }
         }
