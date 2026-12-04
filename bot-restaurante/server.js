@@ -471,17 +471,10 @@ function createApp(cfg = loadConfig(), deps = {}) {
       if (!meta.firmaOk(req.crudo, req.get("X-Hub-Signature-256")) && !claveOk(req.query.k)) { log("[meta] firma inválida"); return res.sendStatus(403); }
       res.sendStatus(200);
       const base = baseDe(req);
-      // the owner answered this chat from his WhatsApp Business app: the bot stays quiet there for a while
-      for (const m of mensajesMeta(req.body)) entrantes.set(digits(m.from), Date.now());
-      // but not for the app's own automatic messages (greeting / away message): those go out seconds after the
-      // customer writes, or the same text goes to several customers. Only a real reply from the owner silences the bot.
+      // the owner answered this chat from his WhatsApp Business app: the bot stays quiet there for a while.
+      // (2026-12-04: guessing "automatic" echoes by timing or repeated text was wrong: the owner pastes the same
+      // reply to many customers and answers within seconds, so every echo counts as the owner.)
       for (const { to: n, texto } of ecosMeta(req.body)) if (minutosDueno() && !esNegocio(n)) {
-        const clave = texto.toLowerCase().replace(/\s+/g, " ").slice(0, 200);
-        const a = clave ? ecoTextos.get(clave) || new Set() : null;
-        if (a) { a.add(n); ecoTextos.set(clave, a); if (ecoTextos.size > 500) ecoTextos.delete(ecoTextos.keys().next().value); }
-        const recien = Date.now() - (entrantes.get(n) || 0) < (mc.ecoAutoSeg != null ? mc.ecoAutoSeg : 20) * 1000;
-        if (a && a.size >= 2) for (const x of a) callados.delete(x);   // the same text to several customers: automatic, give those chats back
-        if (recien || (a && a.size >= 2)) { log(`[meta] mensaje automático de la app a ${n} («${texto.slice(0, 40)}»): el bot sigue contestando`); continue; }
         if (!callados.has(n)) log(`[meta] el dueño contestó a ${n} desde su app («${texto.slice(0, 40)}»): el bot se calla ${minutosDueno()} min en ese chat`);
         callados.set(n, Date.now() + minutosDueno() * 60000);
         if (callados.size > 2000) callados.delete(callados.keys().next().value);
