@@ -151,12 +151,12 @@ function mensajes(body) {
   return out;
 }
 
-// chats the owner answered from his own WhatsApp Business app (Coexistence "smb_message_echoes"): [customer number]
+// chats the owner answered from his own WhatsApp Business app (Coexistence "smb_message_echoes"): [{ to, texto }]
 function ecos(body) {
   const out = [];
   for (const e of (body && body.entry) || []) for (const c of e.changes || []) {
     const v = c.value || {};
-    for (const m of v.message_echoes || []) if (m && m.to) out.push(digits(m.to));
+    for (const m of v.message_echoes || []) if (m && m.to) out.push({ to: digits(m.to), texto: String((m.text && m.text.body) || (m[m.type] && m[m.type].caption) || "").trim() });
   }
   return out;
 }
