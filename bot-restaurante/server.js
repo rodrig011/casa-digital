@@ -385,7 +385,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     return este;
   }
   // chats the owner is answering from his own app (Coexistence echoes): customer number -> until when the bot stays quiet
-  const callados = new Map();
+  const callados = new Map(), entrantes = new Map(), ecoTextos = new Map();   // chats the owner answers · last customer message · echoed texts -> numbers
   const minutosDueno = () => negocio.duenoMin != null ? negocio.duenoMin : ((cfg.meta || {}).pausaDuenoMin || 0);
   // the owner's welcome notice (negocio.bienvenida, editable in the panel) goes first, once per customer every 12 hours
   // (also with orders paused when the AI answers questions; a bare "hola" gets only the welcome, not a second greeting)
@@ -472,8 +472,17 @@ function createApp(cfg = loadConfig(), deps = {}) {
       res.sendStatus(200);
       const base = baseDe(req);
       // the owner answered this chat from his WhatsApp Business app: the bot stays quiet there for a while
-      for (const n of ecosMeta(req.body)) if (minutosDueno() && !esNegocio(n)) {
-        if (!callados.has(n)) log(`[meta] el dueño contestó a ${n} desde su app: el bot se calla ${minutosDueno()} min en ese chat`);
+      for (const m of mensajesMeta(req.body)) entrantes.set(digits(m.from), Date.now());
+      // but not for the app's own automatic messages (greeting / away message): those go out seconds after the
+      // customer writes, or the same text goes to several customers. Only a real reply from the owner silences the bot.
+      for (const { to: n, texto } of ecosMeta(req.body)) if (minutosDueno() && !esNegocio(n)) {
+        const clave = texto.toLowerCase().replace(/\s+/g, " ").slice(0, 200);
+        const a = clave ? ecoTextos.get(clave) || new Set() : null;
+        if (a) { a.add(n); ecoTextos.set(clave, a); if (ecoTextos.size > 500) ecoTextos.delete(ecoTextos.keys().next().value); }
+        const recien = Date.now() - (entrantes.get(n) || 0) < (mc.ecoAutoSeg != null ? mc.ecoAutoSeg : 20) * 1000;
+        if (a && a.size >= 2) for (const x of a) callados.delete(x);   // the same text to several customers: automatic, give those chats back
+        if (recien || (a && a.size >= 2)) { log(`[meta] mensaje automático de la app a ${n} («${texto.slice(0, 40)}»): el bot sigue contestando`); continue; }
+        if (!callados.has(n)) log(`[meta] el dueño contestó a ${n} desde su app («${texto.slice(0, 40)}»): el bot se calla ${minutosDueno()} min en ese chat`);
         callados.set(n, Date.now() + minutosDueno() * 60000);
         if (callados.size > 2000) callados.delete(callados.keys().next().value);
       }
@@ -482,6 +491,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
           if (vistos.has(m.id)) continue;                 // Meta can deliver the same message twice
           vistos.add(m.id); if (vistos.size > 2000) vistos.delete(vistos.values().next().value);
           meta.vio(m.from);                               // inside 24 h: notices to this number go as normal messages
+          entrantes.set(digits(m.from), Date.now()); if (entrantes.size > 2000) entrantes.delete(entrantes.keys().next().value);
           const hasta = callados.get(digits(m.from));
           if (hasta && hasta > Date.now()) { log(`[meta] ${m.from} escribió; lo atiende el dueño, el bot no contesta`); continue; }
           if (hasta) callados.delete(digits(m.from));
