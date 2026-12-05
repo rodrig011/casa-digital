@@ -26,7 +26,7 @@
           "id": "cerdito",
           "nombre": "Cerdito chuko",
           "precio": 220,
-          "desc": "Como el pollo con tajadas pero con cerdito: repollo encurtido, aderezos y el cerdito horneado desmechado encima."
+          "desc": "Como el pollo con tajadas pero con cerdito: SÍ lleva tajadas, con repollo encurtido, aderezos y el cerdito horneado desmechado encima."
         },
         {
           "id": "chicharron-libra",
@@ -73,6 +73,7 @@
       ]
     }
   ],
+  "dueno": "Ricardo",
   "notas": [
     "El 24 de diciembre (pierna horneada) vendemos en Tegucigalpa y también en San Pedro Sula; los pedidos de San Pedro Sula los toma el dueño en persona.",
     "El 31 de diciembre (jueves) también vendemos, pero solo en Tegucigalpa; en San Pedro Sula no.",
