@@ -1241,7 +1241,9 @@ test("derivar con extra: si preguntan por San Pedro el 31, el bot dice que ese d
   const { derivarPor } = require("./negocio");
   const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
   assert.match(derivarPor(N, "el 31 van a estar en SPS?").mensaje, /^El 31 de diciembre solo vamos a vender en Tegucigalpa.*Ya le pasamos su mensaje/);
-  assert.doesNotMatch(derivarPor(N, "están en san pedro este sábado?").mensaje, /31/);
+  assert.doesNotMatch(derivarPor(N, "están en san pedro este sábado?").mensaje, /31|24/);
+  assert.match(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /^El 24 de diciembre sí vamos a estar en San Pedro Sula/);
+  assert.doesNotMatch(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /31/);
 });
 
 test("panel: Cerrar sin avisar cancela un pedido viejo sin escribirle al cliente", async () => {
