@@ -1440,7 +1440,7 @@ test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra 
 
   // pierna: minimum 5 lb, its own date, 50% deposit
   ({ ult } = correr(["hola", "Hacer un pedido", "3 pierna de cerdo", "Confirmar pedido"]));
-  assert.match(ult, /mínimo de Pierna de cerdo deshuesada \(libra\) es de 5/);
+  assert.match(ult, /mínimo de Pierna de cerdo horneada deshuesada \(libra\) es de 5/);
   // no deliveries on Dec 24: the bot does not ask "¿Lo recoge o se lo llevamos?"
   ({ st, ult } = correr(["hola", "Hacer un pedido", "6 pierna de cerdo", "Confirmar pedido"]));
   assert.match(ult, /no hay envíos: este encargo es para recoger/); assert.doesNotMatch(ult, /se lo llevamos/);
