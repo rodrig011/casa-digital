@@ -24,7 +24,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const express = require("express");
 const twilio = require("twilio");
-const { cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado } = require("./negocio");
+const { cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuGuardadoCon, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado } = require("./negocio");
 const { createPasarela } = require("./pagos");
 const { createEngine, toText } = require("./engine");
 const { createStore } = require("./store");
@@ -110,7 +110,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   // the menu the owner edited in the panel wins over the file's (prices, products, where each one is sold)
   const archivoMenu = cfg.dataDir ? path.join(cfg.dataDir, "menu.json") : null;
   if (archivoMenu && fs.existsSync(archivoMenu)) {
-    try { aplicarMenu(negocio, leerJSON(archivoMenu, null, cifra)); }
+    try { aplicarMenu(negocio, menuGuardadoCon(negocio, leerJSON(archivoMenu, null, cifra))); }
     catch (e) { console.log(`Aviso: no se pudo usar el menú guardado desde el panel (${e.message}); uso el del archivo.`); }
   }
   // the settings the owner changed in the panel (apartados, pause, payments, hours) win over the file's
@@ -436,6 +436,15 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (pausa && !(ia && negocio.modoBot !== "menu")) return [{ text: pausa }];
     if (esNegocio(from) && (reply = aprobar(from, text) || comandoDueno(from, text) || repartos.envioNegocio(text, "whatsapp:+" + digits(from)))) return [{ text: reply }];
     if (foto && (reply = comprobante(from, media))) return [{ text: reply }];
+    // a photo with no text and no order waiting for payment: the bot can't see it (often a transfer receipt), so the owner gets it
+    if (foto && text === "📷 foto" && !esNegocio(from)) {
+      const sess = store.getSession(from) || { state: null, convo: [] };
+      const msg = "Recibimos su foto 👍 Si es un comprobante de pago o una consulta, el dueño la revisa y le escribe por aquí.";
+      sess.convo = (sess.convo || []).concat([[text, 1], [msg, 0]]).slice(-40);
+      if (!sess.fotoAviso || now() - new Date(sess.fotoAviso) > 2 * 3600e3) { persona("Mandó una foto (¿comprobante?). Revísela en el chat", negocio.sucursales[0].nombre, from, sess.convo); sess.fotoAviso = now().toISOString(); }
+      store.setSession(from, sess);
+      return [{ text: msg }];
+    }
     if (ubic && !esNegocio(from) && (reply = repartos.ubicacionCliente(from, ubic))) return [{ text: reply }];
     // outside every branch's hours (sucursales[].horas, Honduras time): the bot says when they open and takes nothing
     const cerrado = !esNegocio(from) && textoCerrado(negocio, now());

@@ -339,6 +339,21 @@ const lineaTexto = (l, fmt = L) => `${l.cantidad} × ${l.nombre}${l.nota ? ` (${
 
 // El dueño cambia el menú desde el panel: se revisa con las mismas reglas que el archivo y se cambia en el
 // mismo objeto, así el bot, la IA y el panel ven el menú nuevo al instante sin reiniciar.
+// menu.json (saved from the panel) only owns what the panel edits: name, price, category, branches, available.
+// Everything else (description, minimum, deposit, Christmas order dates) comes from the business file, so a fix there
+// reaches the bot even after the owner saved the menu once from the panel.
+function menuGuardadoCon(N, guardado) {
+  if (!Array.isArray(guardado)) return guardado;
+  const delArchivo = new Map(((N._crudo || N).menu || []).flatMap(c => (c.items || []).map(it => [it.id, it])));
+  return guardado.map(c => ({ ...c, items: (c.items || []).map(it => {
+    const f = it && delArchivo.get(it.id);
+    if (!f) return it;
+    const r = { ...f, id: it.id, nombre: it.nombre, precio: it.precio };
+    if (it.sucursales) r.sucursales = it.sucursales; else delete r.sucursales;
+    if (it.activo === false) r.activo = false; else delete r.activo;
+    return r;
+  }) }));
+}
 function aplicarMenu(N, menu) {
   const p = preparar({ ...(N._crudo || N), menu });
   N._crudo = p._crudo;
@@ -484,4 +499,4 @@ const MSG_SATURADO = "Ahorita estamos saturados y no podemos tomar pedidos por a
 const textoSaturado = N => N.saturado && N.saturado.activo ? (N.saturado.mensaje || MSG_SATURADO) : null;
 const textoPausa = N => N.pausa && N.pausa.activo ? (N.pausa.mensaje || `En este momento ${N.nombre} no está tomando pedidos por WhatsApp. Por favor escríbanos más tarde.`) : null;
 
-module.exports = { horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
+module.exports = { horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };

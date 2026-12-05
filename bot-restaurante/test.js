@@ -422,9 +422,12 @@ test("webhook: pedido por pagar, comprobante al dueño, pago recibido a cocina, 
     assert.match(textoDe(r.xml), /cancelamos ese pedido/);
     assert.equal(st.pedidos[1].estado, "cancelado"); assert.equal(st.pedidos[1].por, "cliente");
 
-    // a photo with nothing to pay goes to the conversation as before
+    // a photo with nothing to pay is not taken as a receipt: the bot says it got it and the owner gets a notice (once)
     r = await post(ctx, "/whatsapp", { From: "whatsapp:+50411110000", Body: "", NumMedia: "1", MediaUrl0: "https://api.twilio.com/media/ME2" });
-    assert.ok(!/comprobante/.test(textoDe(r.xml)));
+    assert.ok(!/comprobante del pedido/.test(textoDe(r.xml))); assert.match(textoDe(r.xml), /Recibimos su foto/);
+    const avisosFoto = st.pedidos.filter(p => p.tipo === "persona" && /foto/.test(p.motivo)).length;
+    await post(ctx, "/whatsapp", { From: "whatsapp:+50411110000", Body: "", NumMedia: "1", MediaUrl0: "https://api.twilio.com/media/ME3" });
+    assert.equal(avisosFoto, 1); assert.equal(st.pedidos.filter(p => p.tipo === "persona" && /foto/.test(p.motivo)).length, 1);
   } finally { ctx.srv.close(); }
 });
 
@@ -1237,6 +1240,16 @@ test("pausa con IA: el bot sigue dando información pero no crea pedidos ni apar
   assert.match(r.error, /pasar_a_persona/); assert.equal(r.aviso, "Hoy no estamos haciendo apartados.");
 });
 
+test("menú guardado del panel: la fecha de la pierna y la descripción salen del archivo; nombre y precio del panel", () => {
+  const { menuGuardadoCon, aplicarMenu } = require("./negocio");
+  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const g = JSON.parse(JSON.stringify(N._crudo.menu)), viejo = g.flatMap(c => c.items).find(i => i.id === "pierna");
+  Object.assign(viejo, { precio: 330, desc: "vieja", encargo: { fecha: "2026-12-24", hasta: "2026-12-15" } });
+  aplicarMenu(N, menuGuardadoCon(N, g));
+  const p = N.items.find(i => i.id === "pierna");
+  assert.equal(p.encargo.hasta, "2026-12-18"); assert.equal(p.precio, 330); assert.match(p.desc, /HORNEADA/);
+});
+
 test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local; nunca dice que el pedido quedó", async () => {
   const { aplicarAjustes, ajustesDe } = require("./negocio"), { system, ejecutar } = require("./ia");
   const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
@@ -1248,6 +1261,9 @@ test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local
   assert.match(r.aviso, /^Ahorita estamos saturados/);
   const ctx0 = {}, p = ejecutar(N, "pasar_a_persona", { motivo: "Quiere pedir 2 libras de chicharrón" }, ctx0);
   assert.match(p.aviso, /saturados/); assert.equal(ctx0.persona, undefined);
+  // la pierna del 24 y las quejas sí le llegan al dueño aunque esté saturado
+  for (const motivo of ["Quiere pedir 5 libras de pierna para el 24", "Queja: el chicharrón llegó frío"]) { const c = {}; assert.equal(ejecutar(N, "pasar_a_persona", { motivo }, c).ok, true); assert.ok(c.persona); }
+  assert.match(system(N), /Gracias por decirnos/); assert.match(system(N), /El dueño se llama Ricardo/);
   // pausa: el mensaje por defecto deja claro que no está anotado
   aplicarAjustes(N, { saturado: { activo: false, mensaje: "" }, pausa: { activo: true, mensaje: "" } });
   assert.match(system(N), /todavía no está anotado/); assert.doesNotMatch(system(N), /SATURADOS/);
