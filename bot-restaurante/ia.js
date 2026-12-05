@@ -5,7 +5,8 @@
 //   const ia = createIA({ negocio, apiKey, model });          // o { client } para pruebas sin internet
 //   const r = await ia.turn(history, texto, now, { numero: () => "PED-1001", faltas: 0, ocupados: (fecha, tanda) => 0 });
 //   r = { reply, history, pedido?, persona?, reservacion? }
-const { cuenta, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, fechasCupos, cuposDe, topeDe, menuFotos, pideMenu, norm, horasDe, abierta, abre } = require("./negocio");
+const { cuenta, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, fechasCupos, cuposDe, topeDe, menuFotos, pideMenu, norm, horasDe, abierta, abre, MSG_SATURADO } = require("./negocio");
+const PAUSA_IA = "Su pedido todavía no está anotado: el dueño le escribe por aquí para tomarlo y confirmárselo.";
 
 const MODELO = "claude-haiku-5-5";
 const MAX_TURNOS = 20;          // mensajes del cliente que se guardan en la sesión
@@ -14,11 +15,11 @@ const MAX_VUELTAS = 5;          // llamadas a la API por mensaje (herramientas i
 function system(N) {
   const apps = (N.domicilio.apps || []).map(a => a.nombre + (a.url ? ` (${a.url})` : "")).join(", ");
   return `Usted es el asistente de WhatsApp de ${N.nombre}, un restaurante en ${N.pais}. Atiende a clientes que preguntan por el menú, los precios, las sucursales, o que quieren hacer un pedido${N.domicilio.propio ? " para recoger o a domicilio" : " para recoger"}${N.reservaciones ? " o reservar una mesa" : ""}.
-${N.pausa && N.pausa.activo ? `\n\nPEDIDOS: usted NO los anota (no use crear_pedido). Conteste con gusto preguntas de menú, precios, horario y ubicación. Cuando el cliente quiera pedir o apartar, use pasar_a_persona con lo que quiere (producto, cantidad, para cuándo) y contéstele con este mensaje del dueño, tal cual y sin agregar que no se toman pedidos: «${N.pausa.mensaje || "¡Con gusto! Una persona le va a escribir por aquí para tomar su pedido."}». Nunca diga que pase hoy al local si el horario dice que hoy no abre (por ejemplo, si solo vende los sábados).` : ""}
+${N.saturado && N.saturado.activo ? `\n\nSATURADOS: hoy hay demasiados mensajes y NO se toman pedidos ni apartados por WhatsApp, ni los anota usted ni se los pasa a nadie (no use crear_pedido ni pasar_a_persona para pedidos). Conteste corto preguntas de menú, precios y horario. Cuando el cliente quiera pedir, apartar o encargar, contéstele este mensaje del dueño, tal cual: «${N.saturado.mensaje || MSG_SATURADO}». Nunca diga ni dé a entender que su pedido quedó anotado, que alguien le va a tomar el pedido o que le van a escribir.` : N.pausa && N.pausa.activo ? `\n\nPEDIDOS: usted NO los anota (no use crear_pedido). Conteste con gusto preguntas de menú, precios, horario y ubicación. Cuando el cliente quiera pedir o apartar, use pasar_a_persona con lo que quiere (producto, cantidad, para cuándo) y contéstele con este mensaje del dueño: «${N.pausa.mensaje || PAUSA_IA}». Deje claro que su pedido TODAVÍA NO está anotado: nunca diga «listo», «ya quedó» ni nada que suene a pedido confirmado. Nunca diga que pase hoy al local si el horario dice que hoy no abre (por ejemplo, si solo vende los sábados).` : ""}
 Cómo escribe:
 - Español de ${N.pais}, trato de usted, cálido y rápido.
 - Mensajes MUY cortos y sencillos, como escribe una persona ocupada en WhatsApp: 1 o 2 frases, unas 20 palabras como máximo. Sin listas, sin emojis de más, sin explicar cosas que no le preguntaron. Una sola pregunta al final. No repita lo que el cliente ya sabe ni explique de más: si algo necesita detalle (pago, envío), dígalo en una frase y siga.
-- Como una persona que atiende el WhatsApp del negocio: conteste primero lo que le preguntan, directo (si le preguntan un precio, dígalo con el nombre del producto y la sucursal donde se vende), y después${N.pausa && N.pausa.activo ? " no ofrezca nada más." : " ofrezca tomarle el pedido."} Salude solo en su primer mensaje. Nada de listas de opciones ni menús numerados.
+- Como una persona que atiende el WhatsApp del negocio: conteste primero lo que le preguntan, directo (si le preguntan un precio, dígalo con el nombre del producto y la sucursal donde se vende), y después${(N.pausa && N.pausa.activo) || (N.saturado && N.saturado.activo) ? " no ofrezca nada más." : " ofrezca tomarle el pedido."} Salude solo en su primer mensaje. Nada de listas de opciones ni menús numerados.
 - Para resaltar use *asteriscos* (negrita de WhatsApp). Sin títulos ni tablas.
 
 Lo que sabe del restaurante (no afirme nada más):
@@ -50,6 +51,7 @@ Límites:
 - No invente detalles de un producto (si viene crudo o cocinado, ingredientes, tamaño, cómo se prepara): diga solo lo que está en ver_menu. Si no está, use pasar_a_persona y dígale que el dueño le confirma.
 - Si el cliente habla de una foto o un estado que vio y usted no lo tiene, no diga "no puedo ver la imagen": pregúntele qué plato es o ofrézcale los platos del menú.
 - No invente enlaces ni cuentas de pago: solo los que devuelve crear_pedido. No prometa ${[N.domicilio.propio ? null : "envíos", N.reservaciones ? null : "reservaciones"].filter(Boolean).concat(["nada que no le dé una herramienta"]).join(", ni ")}.
+- Nunca diga ni dé a entender que un pedido quedó anotado, confirmado o que «ya se lo tomamos» si crear_pedido no le devolvió un número de pedido.
 - Usted no puede cancelar ni cambiar un pedido ya creado. Si el cliente lo pide, use pasar_a_persona con el motivo (por ejemplo: Quiere cancelar el pedido PED-1001)${N.variasSucursales ? " y la sucursal de ese pedido" : ""} y dígale que la sucursal le confirma por este chat. Nunca diga que el pedido quedó cancelado o cambiado.
 - Si el cliente quiere hablar con una persona, tiene una queja, o pide algo que usted no puede resolver, use pasar_a_persona.
 - Si le escriben de algo que no tiene que ver con el restaurante, responda con amabilidad que solo puede ayudar con el menú y los pedidos.`;
@@ -118,7 +120,8 @@ function ejecutar(N, name, input, ctx) {
     }
     case "sucursales": return { sucursales: N.sucursales.map(s => ({ id: s.id, nombre: s.nombre, direccion: s.direccion || "", telefono: s.telefono || "", horario: s.horario || "Por confirmar: una persona de la sucursal lo confirma.", ...(horasDe(s) ? { abierta_ahora: abierta(s, ctx.now), ...(abierta(s, ctx.now) ? {} : { abre: abre(s, ctx.now) || "por confirmar", nota: "Cerrada ahora: no se le toman pedidos para esta sucursal hasta que abra." }) } : {}), ...(s.mapa ? { mapa: s.mapa } : {}) })) };
     case "crear_pedido": {
-      if (N.pausa && N.pausa.activo) return { error: "Usted no anota pedidos: use pasar_a_persona con lo que quiere el cliente y contéstele el mensaje del dueño.", aviso: N.pausa.mensaje || "¡Con gusto! Una persona le va a escribir por aquí para tomar su pedido." };
+      if (N.saturado && N.saturado.activo) return { error: "Hoy no se toman pedidos (saturados). No anote nada ni lo pase a nadie: contéstele al cliente el mensaje del dueño, tal cual.", aviso: N.saturado.mensaje || MSG_SATURADO };
+      if (N.pausa && N.pausa.activo) return { error: "Usted no anota pedidos: use pasar_a_persona con lo que quiere el cliente y contéstele el mensaje del dueño. Su pedido NO quedó anotado.", aviso: N.pausa.mensaje || PAUSA_IA };
       if (ctx.pedido) return { error: "Ya se creó el pedido en este mensaje.", numero: ctx.pedido.n };
       const malos = (input.productos || []).filter(p => !N.items.some(i => i.id === p.id)).map(p => p.id);
       if (malos.length) return { error: "Estos id no están en el menú: " + malos.join(", ") + ". Use ver_menu." };
@@ -178,6 +181,7 @@ function ejecutar(N, name, input, ctx) {
     }
     case "cambiar_a_recoger": return ctx.aRecoger ? ctx.aRecoger() : { error: "No se pudo cambiar: ofrezca pasar a una persona." };
     case "pasar_a_persona": {
+      if (N.saturado && N.saturado.activo && /pedi|apart|encarg|orden|quier/i.test(String(input.motivo || ""))) return { error: "Hoy no se pasan pedidos (saturados). Contéstele al cliente el mensaje del dueño, tal cual.", aviso: N.saturado.mensaje || MSG_SATURADO };
       const s = b(input.sucursal);
       ctx.persona = { motivo: String(input.motivo || "").slice(0, 200), sucursal: s.nombre };
       return { ok: true, sucursal: s.nombre, telefono: s.telefono || "", nota: "Una persona le escribe por este chat." };

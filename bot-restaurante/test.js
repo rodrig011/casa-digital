@@ -1237,6 +1237,32 @@ test("pausa con IA: el bot sigue dando información pero no crea pedidos ni apar
   assert.match(r.error, /pasar_a_persona/); assert.equal(r.aviso, "Hoy no estamos haciendo apartados.");
 });
 
+test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local; nunca dice que el pedido quedó", async () => {
+  const { aplicarAjustes, ajustesDe } = require("./negocio"), { system, ejecutar } = require("./ia");
+  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  assert.doesNotMatch(system(N), /SATURADOS/); assert.match(system(N), /Nunca diga ni dé a entender que un pedido quedó anotado/);
+  aplicarAjustes(N, { saturado: { activo: true, mensaje: ajustesDe(N).saturado.mensaje } });
+  assert.equal(ajustesDe(N).saturado.activo, true);
+  assert.match(system(N), /SATURADOS/); assert.match(system(N), /San Pedro Sula o en Tegucigalpa/);
+  const r = ejecutar(N, "crear_pedido", { productos: [{ id: N.items[0].id, cantidad: 1 }], nombre: "Ana", sucursal: N.sucursales[0].id }, {});
+  assert.match(r.aviso, /^Ahorita estamos saturados/);
+  const ctx0 = {}, p = ejecutar(N, "pasar_a_persona", { motivo: "Quiere pedir 2 libras de chicharrón" }, ctx0);
+  assert.match(p.aviso, /saturados/); assert.equal(ctx0.persona, undefined);
+  // pausa: el mensaje por defecto deja claro que no está anotado
+  aplicarAjustes(N, { saturado: { activo: false, mensaje: "" }, pausa: { activo: true, mensaje: "" } });
+  assert.match(system(N), /todavía no está anotado/); assert.doesNotMatch(system(N), /SATURADOS/);
+  // por WhatsApp (sin IA): cualquier pedido recibe el mensaje de saturado y nada se anota; San Pedro tampoco avisa al dueño
+  const neg = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  neg.saturado = { activo: true, mensaje: "Ahorita estamos saturados, llegue al local." };
+  const ctx = await montar(null, {}, { negocio: neg });
+  try {
+    const de = { From: "whatsapp:+50499990011" };
+    assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "quiero 2 libras de chicharrón" })).xml), /Ahorita estamos saturados, llegue al local\./);
+    assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "el 24 están en san pedro?" })).xml), /El 24 de diciembre sí vamos a estar en San Pedro Sula.*saturados/s);
+    assert.equal(ctx.app.locals.store.pedidos.length, 0);
+  } finally { ctx.srv.close(); }
+});
+
 test("derivar con extra: si preguntan por San Pedro el 31, el bot dice que ese día solo es Tegucigalpa", () => {
   const { derivarPor } = require("./negocio");
   const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));

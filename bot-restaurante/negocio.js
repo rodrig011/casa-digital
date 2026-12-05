@@ -387,6 +387,7 @@ function ajustesDe(N) {
   const C = N.cupos, B = N.cobro;
   return {
     pausa: { activo: !!(N.pausa && N.pausa.activo), mensaje: (N.pausa && N.pausa.mensaje) || "" },
+    saturado: { activo: !!(N.saturado && N.saturado.activo), mensaje: (N.saturado && N.saturado.mensaje) || "" },   // too many messages: the bot takes nothing and sends people to the local
     bot: MODOS_BOT.includes(N.modoBot) ? N.modoBot : "ia",
     bienvenida: N.bienvenida || "",
     duenoMin: N.duenoMin != null ? N.duenoMin : "",   // minutes the bot stays quiet in a chat after the owner writes there from his app ("" = the server default)   // the owner's notice sent before the first answer to each customer (every 12 h)   // ia = conversa con IA · menu = solo el menú de opciones · apagado = no contesta
@@ -403,6 +404,7 @@ function aplicarAjustes(N, a) {
   const cambios = {};
   if (a.bot != null && !MODOS_BOT.includes(a.bot)) throw new Error("Revise cómo contesta el bot.");
   if (a.pausa) cambios.pausa = { activo: !!a.pausa.activo, mensaje: texto(a.pausa.mensaje, 300) };
+  if (a.saturado) cambios.saturado = { activo: !!a.saturado.activo, mensaje: texto(a.saturado.mensaje, 300) };
   if (a.cupos && N.cupos) {
     const x = a.cupos, num = (v, min, max, nombre) => { const n = Math.round(+v); if (v === "" || !(n >= min && n <= max)) throw new Error(`Revise ${nombre}.`); return n; };
     const dias = (Array.isArray(x.dias) ? x.dias : []).map(d => norm(d)).filter(d => DIAS.includes(d));
@@ -432,6 +434,7 @@ function aplicarAjustes(N, a) {
   // todo revisado con las mismas reglas que el archivo antes de tocar nada
   const p = preparar({ ...crudo, ...(cambios.cupos ? { cupos: cambios.cupos } : {}), ...(cambios.cobro ? { cobro: cambios.cobro } : {}) });
   if (cambios.pausa) { N.pausa = cambios.pausa; crudo.pausa = cambios.pausa; }
+  if (cambios.saturado) { N.saturado = cambios.saturado; crudo.saturado = cambios.saturado; }
   if (a.bot != null) N.modoBot = crudo.modoBot = a.bot;
   if (a.bienvenida != null) N.bienvenida = crudo.bienvenida = texto(a.bienvenida, 1500);
   if (a.duenoMin != null) {
@@ -474,8 +477,11 @@ function derivarPor(N, text) {
   // "extra": a fixed answer added in front when the question also names a date or topic (e.g. the 31st, only Tegucigalpa)
   const tiene = ws => ws.some(w => { const k = norm(w).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim(); return k && x.includes(` ${k} `); });
   const extra = (Array.isArray(d.extra) ? d.extra : []).filter(e => Array.isArray(e.palabras) && e.texto && tiene(e.palabras)).map(e => e.texto).join(" ");
-  return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: (extra ? extra + " " : "") + (d.mensaje || MSG_DERIVAR), sucursal: N.sucursales[0].nombre };
+  return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: (extra ? extra + " " : "") + (d.mensaje || MSG_DERIVAR), extra, sucursal: N.sucursales[0].nombre };
 }
+// "modo saturado": too many messages for the owner. The bot takes no orders, passes nothing to him and says so plainly
+const MSG_SATURADO = "Ahorita estamos saturados y no podemos tomar pedidos por aquí, pero tenemos de todo hasta las 4 de la tarde. Puede llegar directamente al local.";
+const textoSaturado = N => N.saturado && N.saturado.activo ? (N.saturado.mensaje || MSG_SATURADO) : null;
 const textoPausa = N => N.pausa && N.pausa.activo ? (N.pausa.mensaje || `En este momento ${N.nombre} no está tomando pedidos por WhatsApp. Por favor escríbanos más tarde.`) : null;
 
-module.exports = { horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, textoPausa, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
+module.exports = { horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
