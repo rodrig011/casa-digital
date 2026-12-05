@@ -24,7 +24,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const express = require("express");
 const twilio = require("twilio");
-const { cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, derivarPor, textoCerrado } = require("./negocio");
+const { cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado } = require("./negocio");
 const { createPasarela } = require("./pagos");
 const { createEngine, toText } = require("./engine");
 const { createStore } = require("./store");
@@ -417,6 +417,9 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (esNegocio(from) && /^(pedidos|pendientes|agenda)$/i.test(text.trim())) return [{ text: pendientes().slice(0, 1590) }];
     // topics the owner answers in person (Con Sabor a Pueblo: anything about San Pedro Sula): he gets the message, the bot says nothing about it
     const der = !esNegocio(from) && derivarPor(negocio, text);
+    const saturado = !esNegocio(from) && negocio.modoBot !== "apagado" && textoSaturado(negocio);
+    // saturated: the owner can't take more chats, so a derived topic gets the fixed facts + the saturated message, no alert
+    if (der && saturado) return [{ text: (der.extra ? der.extra + " " : "") + saturado }];
     if (der) {
       const sess = store.getSession(from) || { state: null, convo: [] };
       sess.convo = (sess.convo || []).concat([[text, 1], [der.mensaje, 0]]).slice(-40);
@@ -429,7 +432,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (!esNegocio(from) && negocio.modoBot === "apagado") return [];
     // the owner paused WhatsApp orders from the panel: customers get his message, nothing is taken
     // with the AI on, a paused bot still answers questions (menu, prices, hours) and only refuses orders and apartados
-    const pausa = !esNegocio(from) && textoPausa(negocio);
+    const pausa = saturado || (!esNegocio(from) && textoPausa(negocio));
     if (pausa && !(ia && negocio.modoBot !== "menu")) return [{ text: pausa }];
     if (esNegocio(from) && (reply = aprobar(from, text) || comandoDueno(from, text) || repartos.envioNegocio(text, "whatsapp:+" + digits(from)))) return [{ text: reply }];
     if (foto && (reply = comprobante(from, media))) return [{ text: reply }];

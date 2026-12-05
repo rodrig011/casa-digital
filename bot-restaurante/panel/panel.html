@@ -660,12 +660,15 @@ function pintarAjustes(v) {
   const cambios = ajCambio();
   v.innerHTML = `<div class="aj" id="aj">
     ${N.whatsapp === "" ? `<div class="sin-wa" role="status"><b>WhatsApp todavía no está conectado.</b> Todo lo que deje listo aquí (menú, apartados, pagos, horarios, equipo) ya queda guardado y el bot lo usa desde el primer mensaje.</div>` : ""}
+    ${A.saturado && A.saturado.activo ? `<div class="pausa-on" role="status"><span>Modo saturado prendido: el bot no toma pedidos y manda a los clientes al local.</span><button class="btn sm" data-desaturar>Apagar modo saturado</button></div>` : ""}
     ${A.pausa.activo ? `<div class="pausa-on" role="status"><span>Los pedidos por WhatsApp están en pausa. El bot contesta su mensaje y no toma pedidos.</span><button class="btn sm" data-reabrir>Volver a abrir</button></div>` : ""}
     ${ajAviso ? `<p class="ayuda ok" role="status">✓ ${esc(ajAviso)}</p>` : ""}${ajError ? `<p class="ayuda error" role="alert">${esc(ajError)}</p>` : ""}
     ${A.bot === "apagado" ? `<div class="pausa-on" role="status"><span>El bot está apagado: no le contesta a nadie. Usted atiende desde su WhatsApp.</span><button class="btn sm" data-prender>Prender el bot</button></div>` : ""}
     ${sec("Pedidos por WhatsApp", "Pause los pedidos si un día no abre o ya se le acabó la comida. Los clientes reciben su mensaje.",
       campo("Cómo contesta el bot", "Si algo no le gusta, cámbielo aquí. Se aplica al instante.", `<select id="aj-bot" data-k="bot"><option value="ia"${A.bot === "ia" ? " selected" : ""}>Conversa con IA${N.modoIA ? "" : " (falta activarla)"}</option><option value="menu"${A.bot === "menu" ? " selected" : ""}>Solo menú de opciones, sin IA</option><option value="apagado"${A.bot === "apagado" ? " selected" : ""}>Apagado: no contesta, yo atiendo</option></select>`, "aj-bot")
       + campo("Cuando usted contesta un chat", "Minutos que el bot se queda callado en ese chat después de que usted le escribe al cliente desde su app. 0 = no se calla.", `<div class="con-u"><input type="number" inputmode="numeric" id="aj-duenoMin" data-k="duenoMin" value="${esc(A.duenoMin)}" min="0" max="1440" placeholder="60"><span>minutos</span></div>`, "aj-duenoMin")
+      + campo("Modo saturado", "Prendido: el bot no toma pedidos ni se los pasa a usted. Contesta preguntas cortas y al que quiere pedir le manda el mensaje de abajo.", sw("saturado.activo", !!(A.saturado && A.saturado.activo), "Prendido", "Apagado"))
+      + campo("Mensaje del modo saturado", "Lo que recibe el cliente que quiere pedir mientras está prendido.", `<textarea id="aj-saturado" data-k="saturado.mensaje" maxlength="300" placeholder="Ahorita estamos saturados y no podemos tomar pedidos por aquí, pero tenemos de todo hasta las 4 de la tarde. Puede llegar directamente al local.">${esc((A.saturado && A.saturado.mensaje) || "")}</textarea>`, "aj-saturado", true)
       + campo("Recibir pedidos y apartados", "En pausa: el bot sigue contestando preguntas (menú, precios, horario) pero no toma pedidos ni apartados, y le dice al cliente su mensaje de abajo.", sw("pausa.activo", !A.pausa.activo, "Abierto", "En pausa").replace('data-k="pausa.activo"', 'data-k="pausa.activo" data-inv'))
       + campo("Mensaje de bienvenida", "Le llega a cada cliente antes de la primera respuesta del bot (una vez cada 12 horas). Vacío: no se manda nada.", `<textarea id="aj-bienvenida" data-k="bienvenida" maxlength="1500" rows="8" placeholder="¡Hola! Este sábado estamos en...">${esc(A.bienvenida || "")}</textarea>`, "aj-bienvenida", true)
       + campo("Mensaje cuando está en pausa", "Si lo deja vacío: «En este momento no estamos tomando pedidos por WhatsApp. Por favor escríbanos más tarde.»", `<textarea id="aj-pausa" data-k="pausa.mensaje" maxlength="300" placeholder="Hoy no abrimos. ¡Nos vemos el próximo sábado!">${esc(A.pausa.mensaje)}</textarea>`, "aj-pausa", true))}
@@ -697,7 +700,7 @@ function pintarAjustes(v) {
   caja.querySelectorAll("[data-k]").forEach(el => el.oninput = el.onchange = () => {
     let val = el.type === "checkbox" ? (el.hasAttribute("data-inv") ? !el.checked : el.checked) : el.type === "number" ? (el.value === "" ? "" : +el.value) : el.value;
     poner(el.dataset.k, val);
-    if (el.type === "checkbox") { const em = el.parentNode.querySelector("em"); if (em) em.textContent = el.checked ? (el.dataset.k === "pausa.activo" ? "Abierto" : "Sí") : (el.dataset.k === "pausa.activo" ? "En pausa" : el.dataset.k === "envios" ? "No hay envíos" : "No"); }
+    if (el.type === "checkbox") { const em = el.parentNode.querySelector("em"); if (em) em.textContent = el.checked ? (el.dataset.k === "pausa.activo" ? "Abierto" : el.dataset.k === "saturado.activo" ? "Prendido" : "Sí") : (el.dataset.k === "pausa.activo" ? "En pausa" : el.dataset.k === "saturado.activo" ? "Apagado" : el.dataset.k === "envios" ? "No hay envíos" : "No"); }
     marcar();
   });
   caja.querySelectorAll("[data-tope]").forEach(el => el.oninput = () => { if (el.value === "") delete aj.cupos.topes[el.dataset.tope]; else aj.cupos.topes[el.dataset.tope] = +el.value; marcar(); });
@@ -706,6 +709,7 @@ function pintarAjustes(v) {
   caja.querySelectorAll("[data-quitar-f]").forEach(b => b.onclick = () => { aj.cupos.cerrados = aj.cupos.cerrados.filter(f => f !== b.dataset.quitarF); repintar(); });
   const fm = $("#aj-fecha-mas"); if (fm) fm.onclick = () => { const f = $("#aj-fecha").value; if (f && !aj.cupos.cerrados.includes(f)) { aj.cupos.cerrados.push(f); aj.cupos.cerrados.sort(); } repintar(); };
   const pr = caja.querySelector("[data-prender]"); if (pr) pr.onclick = () => { aj.bot = "ia"; guardarAjustes(); };
+  const ds = caja.querySelector("[data-desaturar]"); if (ds) ds.onclick = () => { aj.saturado.activo = false; guardarAjustes(); };
   const re = caja.querySelector("[data-reabrir]"); if (re) re.onclick = () => { aj.pausa.activo = false; guardarAjustes(); };
   $("#aj-descartar").onclick = () => { aj = copia(N.ajustes); ajError = ""; repintar(); };
   $("#aj-guardar").onclick = guardarAjustes;
@@ -720,7 +724,7 @@ async function guardarAjustes() {
     else {
       N.ajustes = d.ajustes; aj = copia(d.ajustes);
       if (N.cupos && d.ajustes.cupos) Object.assign(N.cupos, { porTanda: d.ajustes.cupos.porTanda, topes: d.ajustes.cupos.topes, cerrados: d.ajustes.cupos.cerrados });
-      ajAviso = d.ajustes.bot === "apagado" ? "Guardado. El bot quedó apagado: no le contesta a nadie." : d.ajustes.pausa.activo ? "Guardado. Los pedidos por WhatsApp quedaron en pausa." : "Guardado y aplicado. El bot ya usa esta configuración.";
+      ajAviso = d.ajustes.bot === "apagado" ? "Guardado. El bot quedó apagado: no le contesta a nadie." : d.ajustes.saturado && d.ajustes.saturado.activo ? "Guardado. Modo saturado prendido: el bot no toma pedidos y manda a la gente al local." : d.ajustes.pausa.activo ? "Guardado. Los pedidos por WhatsApp quedaron en pausa." : "Guardado y aplicado. El bot ya usa esta configuración.";
       refrescarNegocio();
     }
   } catch { ajError = "Sin conexión. Vuelva a intentar."; }
