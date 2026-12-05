@@ -74,6 +74,7 @@
     }
   ],
   "notas": [
+    "El 24 de diciembre (pierna horneada) vendemos en Tegucigalpa y también en San Pedro Sula; los pedidos de San Pedro Sula los toma el dueño en persona.",
     "El 31 de diciembre (jueves) también vendemos, pero solo en Tegucigalpa; en San Pedro Sula no.",
     "La pierna de cerdo del 24 de diciembre viene HORNEADA, lista para comer (no se vende cruda). Es solo la carne, sin acompañamientos."
   ],
@@ -122,8 +123,12 @@
     "mensaje": "Ya le pasamos su mensaje al dueño y él le escribe en persona en un momento.",
     "extra": [
       {
-        "palabras": ["31", "fin de año", "fin de ano", "año nuevo", "ano nuevo", "diciembre"],
+        "palabras": ["31", "fin de año", "fin de ano", "año nuevo", "ano nuevo"],
         "texto": "El 31 de diciembre solo vamos a vender en Tegucigalpa; en San Pedro Sula no."
+      },
+      {
+        "palabras": ["24", "navidad", "nochebuena", "pierna"],
+        "texto": "El 24 de diciembre sí vamos a estar en San Pedro Sula también, con la pierna horneada."
       }
     ]
   },
