@@ -538,6 +538,17 @@ function createApp(cfg = loadConfig(), deps = {}) {
     bitacora.anotar("respaldo", { correo: conToken ? "token" : panel.usuarioDe(req).correo, ip: req.ip });
     res.set("Content-Disposition", `attachment; filename="respaldo-${now().toISOString().slice(0, 10)}.json"`).json(crearRespaldo(cfg.dataDir, now()));
   });
+  // the owner downloads the recent chats (what each customer wrote and what the bot answered) as a text file. Panel session only
+  app.get("/api/conversaciones", (req, res) => {
+    res.set("Cache-Control", "no-store");
+    if (sinSesion(req, res)) return;
+    bitacora.anotar("conversaciones", { correo: panel.usuarioDe(req).correo, ip: req.ip });
+    const hora = t => new Date(t).toLocaleString("es-HN", { timeZone: "America/Tegucigalpa", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    const chats = store.conversaciones();
+    const txt = `Conversaciones de ${negocio.nombre} (últimas 48 horas, hasta 40 mensajes por chat). Descargado ${hora(now())}.\nNo incluye lo que el dueño contestó a mano desde su app.\n\n`
+      + (chats.map(c => `=== ${c.tel} · último mensaje ${hora(c.updated)} ===\n` + c.convo.map(([t, cliente]) => `${cliente ? "Cliente" : "Bot"}: ${String(t).replace(/\n+/g, "\n    ")}`).join("\n")).join("\n\n") || "No hay conversaciones guardadas.") + "\n";
+    res.set("Content-Disposition", `attachment; filename="conversaciones-${now().toISOString().slice(0, 10)}.txt"`).type("text/plain; charset=utf-8").send(txt);
+  });
   // the business's logo (public: it is on the login page). Only an .svg or .png inside negocios/, served so it can't run anything
   const logoArchivo = negocio.logo && /^negocios\/[\w-]+\.(svg|png)$/.test(negocio.logo) ? path.join(__dirname, negocio.logo) : null;
   app.get("/panel/logo", (req, res) => {
