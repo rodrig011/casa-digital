@@ -70,6 +70,8 @@ function createStore(dir, { ttlHours = 24, archivoDias = 30, now = () => Date.no
     },
     setSession(key, s) { s.updated = Date.now(); sessions.set(key, s); later(); },
     deleteSession(key) { sessions.delete(key); later(); },
+    // every chat still kept (up to two TTLs), newest first: for the panel's "Descargar conversaciones"
+    conversaciones: () => [...sessions.entries()].filter(([, s]) => (s.convo || []).length).map(([tel, s]) => ({ tel, updated: s.updated || 0, convo: s.convo })).sort((a, b) => b.updated - a.updated),
     addPedido(p) { pedidos.push(p); flush(); return p; },
     getPedido: n => pedidos.find(p => p.n === n) || null,
     // "No vino" of this number, counting the archived months too

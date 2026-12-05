@@ -1272,6 +1272,20 @@ test("derivar con extra: si preguntan por San Pedro el 31, el bot dice que ese d
   assert.doesNotMatch(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /31/);
 });
 
+test("panel: Descargar conversaciones baja lo que escribió cada cliente y lo que contestó el bot; sin sesión no", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const ctx = await montar(dir, { negocio: "negocios/libbys-cajun.json" });
+  try {
+    await post(ctx, "/whatsapp", { From: "whatsapp:+50491115555", Body: "hola" });
+    assert.equal((await fetch(ctx.base + "/api/conversaciones")).status, 401);
+    const cookie = await entrar(ctx);
+    const r = await fetch(ctx.base + "/api/conversaciones", { headers: { Cookie: cookie } });
+    assert.match(r.headers.get("content-disposition"), /conversaciones-.*\.txt/);
+    const t = await r.text();
+    assert.match(t, /=== whatsapp:\+50491115555|=== \+?50491115555/); assert.match(t, /Cliente: hola/); assert.match(t, /Bot: /);
+  } finally { ctx.srv.close(); }
+});
+
 test("panel: Cerrar sin avisar cancela un pedido viejo sin escribirle al cliente", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const ctx = await montar(dir, { negocio: "negocios/libbys-cajun.json" });
