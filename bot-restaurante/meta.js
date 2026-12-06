@@ -107,6 +107,21 @@ function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaL
     return j.id;
   }
 
+  // a photo the customer sent (media id) -> { data: base64, mime } so the AI can look at it (jpeg/png/webp/gif up to 4 MB)
+  async function bajar(id) {
+    const auth = { headers: { Authorization: `Bearer ${token}` } };
+    const info = await (await f(`${api}/${id}`, auth)).json();
+    if (!info.url) throw new Error("Meta no dio la foto");
+    const mime = String(info.mime_type || "image/jpeg").split(";")[0].trim();
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(mime)) throw new Error(`foto de tipo ${mime}`);
+    if (info.file_size && info.file_size > 4e6) throw new Error("foto muy grande");
+    const r = await f(info.url, auth);
+    if (!r.ok) throw new Error(`no se pudo bajar la foto (${r.status})`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 4e6) throw new Error("foto muy grande");
+    return { data: buf.toString("base64"), mime };
+  }
+
   // X-Hub-Signature-256 = "sha256=" + HMAC of the raw body with the app secret
   function firmaOk(raw, header) {
     if (!appSecret) return false;
@@ -126,7 +141,7 @@ function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaL
 
   // the customer's pin, forwarded to the driver as a real WhatsApp location
   const ubicacion = (to, u) => mandar(to, { type: "location", location: { latitude: u.lat, longitude: u.lng, ...(u.nombre ? { name: u.nombre } : {}), ...(u.direccion ? { address: u.direccion } : {}) } }).catch(e => { log(`[meta] la ubicación no salió a ${to}: ${e.message}`); return null; });
-  return { responder, enviar, reenviable, firmaOk, formato, codigo, ubicacion, vio };
+  return { responder, enviar, reenviable, bajar, firmaOk, formato, codigo, ubicacion, vio };
 }
 
 // the messages inside one webhook post: [{ id, from, nombre, text, foto, ubic }]; ubic = the customer's location pin

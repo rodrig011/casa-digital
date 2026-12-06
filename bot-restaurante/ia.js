@@ -50,7 +50,11 @@ Cómo toma una reservación:
 ` : ""}
 Límites:
 - Quejas, reclamos o sugerencias: agradezca en una frase y use pasar_a_persona con lo que dijo, siempre (aunque los pedidos estén en pausa o saturados).
-${N.dueno ? `- El dueño se llama ${N.dueno}. Si el cliente lo nombra o quiere hablar con él, use pasar_a_persona y dígale que ${N.dueno} le escribe por aquí; nunca diga que no lo conoce.\n` : ""}- Si el mensaje del cliente es "📷 foto", es una foto que mandó: nunca diga que no la puede ver; pregúntele en qué le ayuda con eso.
+${N.dueno ? `- El dueño se llama ${N.dueno}. Si el cliente lo nombra o quiere hablar con él, use pasar_a_persona y dígale que ${N.dueno} le escribe por aquí; nunca diga que no lo conoce.\n` : ""}- Fotos: usted SÍ ve las fotos que manda el cliente. Nunca diga que no puede verlas.
+  · Comprobante de pago, depósito o transferencia: use comprobante_recibido con lo que se lee (monto, banco, nombre, referencia) y conteste «Recibimos su comprobante 👍 El dueño lo revisa y le confirma por aquí.» Nunca diga que el pago quedó confirmado ni que el pedido o apartado quedó listo.
+  · Foto de comida o captura de TikTok/Facebook: diga cuál producto del menú es, con su nombre y precio tal como salen en ver_menu. Si no se parece a nada del menú o no está seguro, dígalo y pregúntele qué busca. Nunca invente productos ni precios.
+  · Otra cosa: contéstele normal; si necesita al dueño, use pasar_a_persona.
+  · Si llega "📷 foto" sin imagen, pregúntele en qué le ayuda con la foto.
 - No invente detalles de un producto (si viene crudo o cocinado, ingredientes, tamaño, cómo se prepara): diga solo lo que está en ver_menu. Si no está, use pasar_a_persona y dígale que el dueño le confirma.
 - Si el cliente habla de una foto o un estado que vio y usted no lo tiene, no diga "no puedo ver la imagen": pregúntele qué plato es o ofrézcale los platos del menú.
 - No invente enlaces ni cuentas de pago: solo los que devuelve crear_pedido. No prometa ${[N.domicilio.propio ? null : "envíos", N.reservaciones ? null : "reservaciones"].filter(Boolean).concat(["nada que no le dé una herramienta"]).join(", ni ")}.
@@ -106,6 +110,7 @@ function tools(N) {
       },
     }] : []),
     ...(N.domicilio.propio && N.repartidores && N.repartidores.length ? [{ name: "cambiar_a_recoger", description: "El cliente ya hizo un pedido a domicilio y ahora prefiere pasar a recogerlo: lo cambia a recoger, le avisa al repartidor y devuelve lo que sigue (datos de pago si falta pagar).", input_schema: { type: "object", properties: {}, additionalProperties: false } }] : []),
+    { name: "comprobante_recibido", description: "El cliente mandó la foto de un comprobante de pago, depósito o transferencia. Pase lo que se lee en la foto; el dueño lo revisa. No confirma ningún pago.", input_schema: { type: "object", properties: { monto: { type: "string", description: "Monto tal como se lee, o vacío" }, banco: { type: "string" }, nombre: { type: "string", description: "Nombre de quien paga o titular, si se lee" }, referencia: { type: "string", description: "Número de referencia o autorización, si se lee" }, fecha: { type: "string" }, para: { type: "string", description: "Para qué es, si el cliente lo dijo (por ejemplo, 5 libras de pierna para el 24)" } }, additionalProperties: false } },
     { name: "pasar_a_persona", description: "Avisa a una persona del restaurante para que le escriba al cliente por este chat.", input_schema: { type: "object", properties: { motivo: { type: "string", description: "Por qué, en pocas palabras" }, ...(N.variasSucursales ? { sucursal: suc } : {}) }, required: ["motivo"], additionalProperties: false } },
   ];
 }
@@ -185,6 +190,12 @@ function ejecutar(N, name, input, ctx) {
       return { ok: true, numero: ctx.reservacion.n, sucursal: s.nombre, nota: (grupo ? "Grupo grande: una persona le escribe para afinar detalles. " : "") + "Todavía no está confirmada: el restaurante la confirma por este chat." + (N.reservaciones.nota ? " " + N.reservaciones.nota : "") };
     }
     case "cambiar_a_recoger": return ctx.aRecoger ? ctx.aRecoger() : { error: "No se pudo cambiar: ofrezca pasar a una persona." };
+    case "comprobante_recibido": {
+      const t = k => String(input[k] || "").replace(/\s+/g, " ").trim().slice(0, 80);
+      const datos = [t("monto") && "monto " + t("monto"), t("banco"), t("nombre") && "a nombre de " + t("nombre"), t("referencia") && "ref. " + t("referencia"), t("fecha"), t("para") && "para " + t("para")].filter(Boolean).join(", ");
+      ctx.comprobante = { motivo: `Mandó un comprobante de pago${datos ? ": " + datos : ""}. Revíselo en el chat y confírmele`, sucursal: b(input.sucursal).nombre };
+      return { ok: true, nota: "Ya se le avisó al dueño. Dígale al cliente: «Recibimos su comprobante 👍 El dueño lo revisa y le confirma por aquí.» NO diga que el pago está confirmado ni que su pedido o apartado quedó listo." };
+    }
     case "pasar_a_persona": {
       if (N.saturado && N.saturado.activo && /pedi|apart|orden|quier/i.test(String(input.motivo || "")) && !/pierna|navidad|\b24\b|encarg|queja|reclam|sugeren|comentari|transfer|pago|comprobante/i.test(String(input.motivo || ""))) return { error: "Hoy no se pasan pedidos (saturados). Contéstele al cliente el mensaje del dueño, tal cual.", aviso: N.saturado.mensaje || MSG_SATURADO };
       const s = b(input.sucursal);
@@ -201,7 +212,8 @@ function recortar(h) {
   return inicios.length > MAX_TURNOS ? h.slice(inicios[inicios.length - MAX_TURNOS]) : h;
 }
 // thinking blocks only matter inside the turn that produced them; dropping them lets us trim history safely
-const sinPensar = m => (m.role === "assistant" && Array.isArray(m.content) ? { ...m, content: m.content.filter(b => b.type !== "thinking" && b.type !== "redacted_thinking") } : m);
+const sinPensar = m => (m.role === "assistant" && Array.isArray(m.content) ? { ...m, content: m.content.filter(b => b.type !== "thinking" && b.type !== "redacted_thinking") }
+  : m.role === "user" && Array.isArray(m.content) && m.content.some(b => b.type === "image") ? { ...m, content: m.content.map(b => b.type === "image" ? { type: "text", text: "[El cliente mandó una foto (ya la vio en ese turno).]" } : b) } : m);
 
 function fecha(now) {
   return new Date(now || Date.now()).toLocaleString("es-HN", { timeZone: "America/Tegucigalpa", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
@@ -214,14 +226,16 @@ function createIA({ negocio, apiKey, model, client, timeoutMs = 11000, maxTokens
   }
   model = model || MODELO;
 
-  async function turn(history, text, now, { numero, faltas = 0, ocupados, duplicado, aRecoger = null, ubic = null, nombre = null } = {}) {
+  async function turn(history, text, now, { numero, faltas = 0, ocupados, duplicado, aRecoger = null, ubic = null, nombre = null, imagen = null } = {}) {
     const SYSTEM = system(negocio), TOOLS = tools(negocio);   // cada vez: el dueño puede cambiar el menú desde el panel
     const ctx = { numero, faltas, ocupados, duplicado, aRecoger, ubic, nombre, now, pedido: null, persona: null, reservacion: null };
     const base = recortar((history || []).map(sinPensar));
-    const nuevo = [{ role: "user", content: [{ type: "text", text: String(text || "").slice(0, 2000) || "(mensaje vacío)" }, { type: "text", text: `[Fecha y hora en ${negocio.pais}: ${fecha(now)}]${nombre ? `\n[Cliente que ya pidió antes desde este número: ${String(nombre).slice(0, 60)}. Salúdelo por su nombre, no se lo vuelva a preguntar y use ese nombre en el pedido.]` : ""}` }] }];
+    // a customer photo goes to the model once; the saved history keeps only a note (no image bytes in the session file)
+    const foto = imagen && imagen.data ? [{ type: "image", source: { type: "base64", media_type: imagen.mime || "image/jpeg", data: imagen.data } }] : [];
+    const nuevo = [{ role: "user", content: [...foto, { type: "text", text: String(text || "").slice(0, 2000) || "(mensaje vacío)" }, { type: "text", text: `[Fecha y hora en ${negocio.pais}: ${fecha(now)}]${nombre ? `\n[Cliente que ya pidió antes desde este número: ${String(nombre).slice(0, 60)}. Salúdelo por su nombre, no se lo vuelva a preguntar y use ese nombre en el pedido.]` : ""}` }] }];
     // "¿me pasa el menú?": the menu photos and link answer it; Claude is not asked (it would retype the menu)
     const mf = menuFotos(negocio);
-    if (mf && pideMenu(text) && !/\d/.test(String(text)) && norm(text).split(" ").length <= 12) {
+    if (mf && !foto.length && pideMenu(text) && !/\d/.test(String(text)) && norm(text).split(" ").length <= 12) {
       const reply = `¿Qué se le antoja? Dígame qué quiere${negocio.variasSucursales ? " y en qué sucursal lo recoge" : ""}.`;
       return { reply, fotos: mf, history: recortar(base.concat(nuevo, [{ role: "assistant", content: [{ type: "text", text: `[Se le mandaron las fotos del menú y el link.] ${reply}` }] }])), pedido: null, persona: null, reservacion: null };
     }
@@ -252,12 +266,12 @@ function createIA({ negocio, apiKey, model, client, timeoutMs = 11000, maxTokens
         if (r.stop_reason === "pause_turn") continue;
         const reply = r.content.filter(b => b.type === "text").map(b => b.text).join("\n").trim();
         if (!reply) throw new Error(`respuesta vacía (stop_reason ${r.stop_reason})`);
-        return { reply, fotos: pideMenu(text) ? menuFotos(negocio) : null, history: recortar(base.concat(nuevo).map(sinPensar)), pedido: ctx.pedido, persona: ctx.persona, reservacion: ctx.reservacion, usage: r.usage };
+        return { reply, fotos: pideMenu(text) ? menuFotos(negocio) : null, history: recortar(base.concat(nuevo).map(sinPensar)), pedido: ctx.pedido, persona: ctx.persona, reservacion: ctx.reservacion, comprobante: ctx.comprobante || null, usage: r.usage };
       }
       throw new Error(`más de ${MAX_VUELTAS} llamadas a la API en un mensaje`);
     } catch (e) {
       // an order already created in this message must not be lost: server.js saves it anyway
-      e.pedido = ctx.pedido; e.persona = ctx.persona; e.reservacion = ctx.reservacion;
+      e.pedido = ctx.pedido; e.persona = ctx.persona; e.reservacion = ctx.reservacion; e.comprobante = ctx.comprobante;
       throw e;
     } finally { clearTimeout(timer); }
   }
