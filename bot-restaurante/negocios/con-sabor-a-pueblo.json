@@ -75,7 +75,7 @@
   ],
   "dueno": "Ricardo",
   "notas": [
-    "El 24 de diciembre (pierna horneada) vendemos en Tegucigalpa y también en San Pedro Sula; los pedidos de San Pedro Sula los toma el dueño en persona.",
+    "El 24 de diciembre (pierna horneada) vendemos en Tegucigalpa y también en San Pedro Sula. Este WhatsApp es de Tegucigalpa: lo de San Pedro Sula se pide a la sucursal de San Pedro Sula al 8773-1971.",
     "El 31 de diciembre (jueves) también vendemos, pero solo en Tegucigalpa; en San Pedro Sula no.",
     "La pierna de cerdo del 24 de diciembre viene HORNEADA, lista para comer (no se vende cruda). Es solo la carne, sin acompañamientos."
   ],
@@ -121,7 +121,8 @@
       "bazar del sabado"
     ],
     "motivo": "Pregunta por San Pedro Sula",
-    "mensaje": "Ya le pasamos su mensaje al dueño y él le escribe en persona en un momento.",
+    "mensaje": "Este número es de Tegucigalpa. Si gusta, puede contactar a la sucursal de San Pedro Sula al 8773-1971.",
+    "avisar": false,
     "extra": [
       {
         "palabras": ["31", "fin de año", "fin de ano", "año nuevo", "ano nuevo"],

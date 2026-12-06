@@ -419,12 +419,12 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const der = !esNegocio(from) && derivarPor(negocio, text);
     const saturado = !esNegocio(from) && negocio.modoBot !== "apagado" && textoSaturado(negocio);
     // saturated: the owner can't take more chats, so a derived topic gets the fixed facts + the saturated message, no alert
-    if (der && saturado) return [{ text: (der.extra ? der.extra + " " : "") + saturado }];
+    if (der && saturado && der.avisar) return [{ text: (der.extra ? der.extra + " " : "") + saturado }];
     if (der) {
       const sess = store.getSession(from) || { state: null, convo: [] };
       sess.convo = (sess.convo || []).concat([[text, 1], [der.mensaje, 0]]).slice(-40);
       // one notice per customer every 2 hours, so a few messages in a row don't make several
-      if (!sess.derivado || now() - new Date(sess.derivado) > 2 * 3600e3) { persona(der.motivo, der.sucursal, from, sess.convo); sess.derivado = now().toISOString(); }
+      if (der.avisar && (!sess.derivado || now() - new Date(sess.derivado) > 2 * 3600e3)) { persona(der.motivo, der.sucursal, from, sess.convo); sess.derivado = now().toISOString(); }
       store.setSession(from, sess);
       return [{ text: der.mensaje }];
     }
