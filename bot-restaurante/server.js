@@ -183,17 +183,18 @@ function createApp(cfg = loadConfig(), deps = {}) {
   }
 
   // AI mode: Claude answers; on any API error or timeout this message goes to the menu engine
-  async function conversarIA(key, text, base, ubic = null) {
+  async function conversarIA(key, text, base, ubic = null, imagen = null) {
     const sess = store.getSession(key) || { state: null, convo: [] };
     let r;
     try {
-      r = await ia.turn(sess.ia || [], text, now(), { numero: (pre = "PED") => numero(pre), faltas: faltasDe(key), ocupados, duplicado: c => duplicadoDe(key, c), aRecoger: () => repartos.aRecoger(key), ubic, nombre: store.nombre(key) });
+      r = await ia.turn(sess.ia || [], text, now(), { numero: (pre = "PED") => numero(pre), faltas: faltasDe(key), ocupados, duplicado: c => duplicadoDe(key, c), aRecoger: () => repartos.aRecoger(key), ubic, nombre: store.nombre(key), imagen });
     } catch (e) {
       log(`[ia] error, contesta el menú: ${e.constructor && e.constructor.name}${e.status ? " " + e.status : ""} ${e.message}`);
       const convo = sess.convo.concat([[text, 1]]).slice(-40);
       if (e.pedido) guardar(e.pedido, key, convo);
       if (e.persona) persona(e.persona.motivo, e.persona.sucursal, key, convo);
       if (e.reservacion) guardar(e.reservacion, key, convo);
+      if (e.comprobante) persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo);
       return null;
     }
     sess.ia = r.history;
@@ -209,6 +210,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     reply = reply.split(LINK).join("");          // never show the placeholder
     if (r.persona) persona(r.persona.motivo, r.persona.sucursal, key, sess.convo);
     if (r.reservacion) guardar(r.reservacion, key, sess.convo);
+    if (r.comprobante) persona(r.comprobante.motivo, r.comprobante.sucursal, key, sess.convo);
     store.setSession(key, sess);
     return r.fotos ? Object.assign(new String(reply), { fotos: r.fotos }) : reply;
   }
@@ -401,7 +403,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   }
   // the customer's WhatsApp pin: on his open delivery order (and to the driver); otherwise it answers the address question
   const textoUbic = u => `[ubicación de WhatsApp: ${[u.nombre, u.direccion].filter(Boolean).join(", ") || `${u.lat}, ${u.lng}`}]`;
-  async function turnoUno(from, text, { foto, media, base, ubic = null }) {
+  async function turnoUno(from, text, { foto, media, base, ubic = null, imagen = null }) {
     let reply;
     // too many messages from one number: one notice, then silence until the window passes
     // the restaurant's own drivers answer SALGO / ENTREGADO / NO PUEDO on the same number
@@ -436,7 +438,12 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (pausa && !(ia && negocio.modoBot !== "menu")) return [{ text: pausa }];
     if (esNegocio(from) && (reply = aprobar(from, text) || comandoDueno(from, text) || repartos.envioNegocio(text, "whatsapp:+" + digits(from)))) return [{ text: reply }];
     if (foto && (reply = comprobante(from, media))) return [{ text: reply }];
-    // a photo with no text and no order waiting for payment: the bot can't see it (often a transfer receipt), so the owner gets it
+    // the AI looks at the photo (receipt -> owner gets the data; dish or TikTok -> which menu item and its price)
+    if (foto && imagen && ia && negocio.modoBot !== "menu" && !esNegocio(from) && limiteIA.pasa(digits(from) || from)) {
+      const img = await imagen().catch(e => { log(`[meta] foto para la IA: ${e.message}`); return null; });
+      if (img && (reply = await conversarIA(from, text === "📷 foto" ? "📷 (el cliente mandó esta foto sin texto)" : text, base, null, img))) return [{ text: String(reply).slice(0, 1590) }];
+    }
+    // a photo with no text and no order waiting for payment, and the AI couldn't look at it (often a transfer receipt), so the owner gets it
     if (foto && text === "📷 foto" && !esNegocio(from)) {
       const sess = store.getSession(from) || { state: null, convo: [] };
       const msg = "Recibimos su foto 👍 Si es un comprobante de pago o una consulta, el dueño la revisa y le escribe por aquí.";
@@ -506,7 +513,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
           let id = null;
           const media = foto ? () => (id = id || meta.reenviable(m.foto).catch(e => { log(`[meta] foto: ${e.message}`); return null; })) : null;
           try {
-            const out = await turno(m.from, foto && !m.text ? "📷 foto" : m.text, { foto, media, base, ubic: m.ubic });
+            const out = await turno(m.from, foto && !m.text ? "📷 foto" : m.text, { foto, media, base, ubic: m.ubic, imagen: foto ? () => meta.bajar(m.foto) : null });
             log(`[meta] ${m.from} escribió; el bot contesta ${out.length} mensaje${out.length === 1 ? "" : "s"}${out.length ? "" : " (ninguno: freno o bot apagado)"}`);
             for (const r of out) await meta.responder(m.from, r);
           } catch (e) { log(`[meta] no se pudo contestar a ${m.from}: ${e.message}`); }

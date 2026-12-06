@@ -310,7 +310,7 @@ test("ia: toma el pedido con precios del archivo del negocio, lo guarda y avisa"
     const tr = resultado(claude.llamadas[3], "t2");
     assert.equal(tr.numero, "PED-1001"); assert.equal(tr.total, "L 355");
     assert.equal(claude.llamadas[0].body.model, MODELO);
-    assert.deepEqual(claude.llamadas[0].body.tools.map(t => t.name), ["ver_menu", "sucursales", "crear_pedido", "pasar_a_persona"]);
+    assert.deepEqual(claude.llamadas[0].body.tools.map(t => t.name), ["ver_menu", "sucursales", "crear_pedido", "comprobante_recibido", "pasar_a_persona"]);
     assert.match(claude.llamadas[0].body.system[0].text, /Pollo de Ejemplo/);
     assert.match(claude.llamadas[0].body.system[0].text, /No tiene envío propio. A domicilio se pide por PedidosYa, Bip Bip/);
     await ctx.app.locals.idle();
@@ -782,6 +782,25 @@ function metaFalsa({ fallaTexto = false } = {}) {
   return { calls, fetch, enviados: () => calls.filter(c => /\/messages$/.test(c.url)).map(c => c.body) };
 }
 const SECRETO = "app-secret-de-prueba";
+test("ia ve fotos: un comprobante llega a la IA como imagen, el dueño recibe los datos y la sesión no guarda la foto", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const N = cargarNegocio("negocios/libbys-cajun.json");
+  const claude = claudeFalso([usar("f1", "comprobante_recibido", { monto: "L 800", banco: "BAC", nombre: "Ana López", referencia: "123456" }), decir("Recibimos su comprobante 👍 El dueño lo revisa y le confirma por aquí.")]);
+  const ctx = await montar(dir, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, ia: createIA({ negocio: N, client: claude }), negocio: N });
+  try {
+    await postMeta(ctx, [{ id: "wamid.foto1", from: "50495550000", type: "image", image: { id: "MEDIA-CLIENTE" } }]);
+    const img = claude.llamadas[0].body.messages.at(-1).content.find(b => b.type === "image");
+    assert.ok(img, "la foto va a la IA"); assert.equal(img.source.media_type, "image/jpeg");
+    assert.match(M.enviados().map(m => m.text && m.text.body).join(" "), /Recibimos su comprobante/);
+    const per = ctx.app.locals.store.pedidos.filter(p => p.tipo === "persona");
+    assert.equal(per.length, 1); assert.match(per[0].motivo, /comprobante de pago: monto L 800, BAC, a nombre de Ana López, ref\. 123456/);
+    const sess = ctx.app.locals.store.getSession("50495550000") || ctx.app.locals.store.getSession("whatsapp:+50495550000");
+    assert.ok(!JSON.stringify(sess || {}).includes('"type":"image"'), "la foto no queda en la sesión");
+  } finally { ctx.srv.close(); }
+});
+
+
 async function postMeta(ctx, msgs, { firma = true } = {}) {
   const body = JSON.stringify({ object: "whatsapp_business_account", entry: [{ changes: [{ field: "messages", value: { contacts: [{ wa_id: "50495550000", profile: { name: "Rosa" } }], messages: msgs } }] }] });
   const sig = "sha256=" + require("crypto").createHmac("sha256", SECRETO).update(body).digest("hex");
