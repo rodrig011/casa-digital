@@ -1274,7 +1274,7 @@ test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local
   try {
     const de = { From: "whatsapp:+50499990011" };
     assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "quiero 2 libras de chicharrón" })).xml), /Ahorita estamos saturados, llegue al local\./);
-    assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "el 24 están en san pedro?" })).xml), /El 24 de diciembre sí vamos a estar en San Pedro Sula.*saturados/s);
+    assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "el 24 están en san pedro?" })).xml), /El 24 de diciembre sí vamos a estar en San Pedro Sula.*8773-1971/s);
     assert.equal(ctx.app.locals.store.pedidos.length, 0);
   } finally { ctx.srv.close(); }
 });
@@ -1282,7 +1282,7 @@ test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local
 test("derivar con extra: si preguntan por San Pedro el 31, el bot dice que ese día solo es Tegucigalpa", () => {
   const { derivarPor } = require("./negocio");
   const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
-  assert.match(derivarPor(N, "el 31 van a estar en SPS?").mensaje, /^El 31 de diciembre solo vamos a vender en Tegucigalpa.*Ya le pasamos su mensaje/);
+  assert.match(derivarPor(N, "el 31 van a estar en SPS?").mensaje, /^El 31 de diciembre solo vamos a vender en Tegucigalpa.*Este número es de Tegucigalpa.*8773-1971/);
   assert.doesNotMatch(derivarPor(N, "están en san pedro este sábado?").mensaje, /31|24/);
   assert.match(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /^El 24 de diciembre sí vamos a estar en San Pedro Sula/);
   assert.doesNotMatch(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /31/);
@@ -1536,7 +1536,7 @@ test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra 
   } finally { srv.srv.close(); }
 });
 
-test("Con Sabor a Pueblo: lo de San Pedro Sula se lo pasa al dueño; el bot no contesta nada del tema y avisa una sola vez", async () => {
+test("Con Sabor a Pueblo: a lo de San Pedro Sula el bot contesta que este número es de Tegucigalpa y da el de San Pedro (8773-1971), sin avisar al dueño", async () => {
   const { mezclarPrivado, derivarPor } = require("./negocio");
   const base = sinBienvenida(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
   const N2 = preparar(mezclarPrivado(base, { sucursales: { tegucigalpa: { whatsapp: "+504 8888-2222" } } }));
@@ -1548,13 +1548,10 @@ test("Con Sabor a Pueblo: lo de San Pedro Sula se lo pasa al dueño; el bot no c
     const cli = "whatsapp:+50495551234", cookie = await entrar(srv);
     const di = async Body => { const r = textoDe((await post(srv, "/whatsapp", { From: cli, Body })).xml); await srv.app.locals.idle(); return r; };
     const r = await di("Buenas, ¿cuánto cuesta el cerdito en San Pedro Sula?");
-    assert.match(r, /le pasamos su mensaje al dueño/); assert.doesNotMatch(r, /San Pedro|L \d|Tegucigalpa/, "no dice nada de SPS");
+    assert.match(r, /Este número es de Tegucigalpa\. Si gusta, puede contactar a la sucursal de San Pedro Sula al 8773-1971\./); assert.doesNotMatch(r, /L \d/, "no da precios de SPS");
     const leads = async () => (await (await fetch(srv.base + "/api/pedidos", { headers: { Cookie: cookie } })).json()).filter(p => p.tipo === "persona");
-    let ls = await leads();
-    assert.equal(ls.length, 1); assert.match(ls[0].motivo, /San Pedro Sula: «Buenas, ¿cuánto cuesta el cerdito en San Pedro Sula\?»/);
-    assert.ok(srv.sent.some(m => /pidió hablar con una persona/.test(m.body) && /San Pedro Sula/.test(m.body)), "le llega al dueño");
-    await di("¿y en sps a qué hora abren?");
-    assert.equal((await leads()).length, 1, "un aviso, no uno por mensaje");
+    assert.equal((await leads()).length, 0, "al dueño no le llega aviso");
+    assert.match(await di("¿y en sps a qué hora abren?"), /8773-1971/);
     // the bot keeps taking Tegucigalpa orders
     assert.match(await di("hola"), /En qué le ayudo/);
   } finally { srv.srv.close(); }

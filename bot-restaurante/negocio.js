@@ -492,7 +492,8 @@ function derivarPor(N, text) {
   // "extra": a fixed answer added in front when the question also names a date or topic (e.g. the 31st, only Tegucigalpa)
   const tiene = ws => ws.some(w => { const k = norm(w).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim(); return k && x.includes(` ${k} `); });
   const extra = (Array.isArray(d.extra) ? d.extra : []).filter(e => Array.isArray(e.palabras) && e.texto && tiene(e.palabras)).map(e => e.texto).join(" ");
-  return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: (extra ? extra + " " : "") + (d.mensaje || MSG_DERIVAR), extra, sucursal: N.sucursales[0].nombre };
+  return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: (extra ? extra + " " : "") + (d.mensaje || MSG_DERIVAR), extra, avisar: d.avisar !== false,   // avisar:false = just answer (e.g. give the other branch's number), no notice to the owner
+ sucursal: N.sucursales[0].nombre };
 }
 // "modo saturado": too many messages for the owner. The bot takes no orders, passes nothing to him and says so plainly
 const MSG_SATURADO = "Ahorita estamos saturados y no podemos tomar pedidos por aquí, pero tenemos de todo hasta las 4 de la tarde. Puede llegar directamente al local.";
