@@ -1,0 +1,15 @@
+@font-face{font-family:Bowlby;src:url(../../clientia-tech/src/fonts/bowlby-one-latin.woff2)}
+@font-face{font-family:Hanken;src:url(../../clientia-tech/src/fonts/hanken-grotesk-latin.woff2);font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:Hanken,sans-serif;color:#111;position:relative}
+.chat{background:#EFE7DD;border:3px solid #111;border-radius:40px;padding:34px 30px;display:flex;flex-direction:column;gap:18px}
+.b{max-width:78%;font-size:34px;line-height:1.28;padding:20px 26px;border-radius:26px;font-weight:500}
+.in{background:#fff;align-self:flex-start;border-top-left-radius:6px}
+.out{background:#D9FDD3;align-self:flex-end;border-top-right-radius:6px}
+.tag{font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+.pill{display:inline-flex;align-items:center;gap:24px;background:#111;border-radius:999px;padding:22px 44px 22px 24px}
+.wa{width:88px;height:88px;border-radius:50%;background:#25D366;display:grid;place-items:center}
+.ct{display:flex;align-items:center;gap:16px;font-weight:700;font-size:34px}
+.sym{width:58px;height:58px;border-radius:50%;background:#111;display:grid;place-items:center}
+.sym img{width:30px}
