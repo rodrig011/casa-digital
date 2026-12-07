@@ -7,3 +7,11 @@ Ricardo pidió (07-12-2026) un arte para sus historias de WhatsApp que promocion
 - Sin precios, sin "30 días gratis", sin prometer ventas. Contacto: WhatsApp de Clientia.
 
 La primera versión (dos variantes, A amarilla y B estilo Slush) a rodrigo le pareció fatal; queda en el historial de git (PR #241).
+
+## Opciones estilo marcas grandes (07-12, tercera ronda)
+
+rodrigo pidió guiarse de corporaciones grandes, con "Automatizá tu negocio" y "Con Sabor a Pueblo × Clientia Tech":
+- `opcion-1.png`: tipo Apple (negro, titular blanco centrado, teléfono con el chat).
+- `opcion-2.png`: colaboración tipo Nike × (dos logos, "Pedidos en automático.", foto real a su tamaño).
+- `opcion-3.png`: tipo Salesforce/Stripe (azul marino, pasos 1-2-3, teléfono, botón azul).
+El chat del teléfono es ilustrativo, sin precios. Regenerar con Playwright desde `opcion-N.html` a 1080x1920.
