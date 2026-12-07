@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estado de Ricardo · chat automático de Clientia Tech</title>
+<!-- Sigue el póster "Haz tu pedido por WhatsApp" (PR #210): foto arriba con curva, titular café, número en botón. -->
+<style>
+@font-face{font-family:"Jakarta";src:url(fuentes/jakarta.woff2) format("woff2-variations");font-weight:200 800;}
+@font-face{font-family:"Figtree";src:url(fuentes/figtree.woff2) format("woff2-variations");font-weight:300 900;}
+:root{--sol:#FEBE29;--cafe:#3A1D0E;--wa:#25D366;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:1080px;height:1920px;overflow:hidden;}
+body{background:var(--sol);font-family:"Figtree",sans-serif;color:var(--cafe);-webkit-font-smoothing:antialiased;position:relative;}
+.foto{position:absolute;left:0;top:0;width:1080px;height:1000px;overflow:hidden;clip-path:ellipse(120% 100% at 50% 0%);}
+.foto img{width:1080px;height:1000px;display:block;}
+.sello{position:absolute;left:56px;top:56px;width:170px;height:170px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));}
+.sello img{width:100%;height:100%;display:block;}
+.chat{position:absolute;right:48px;top:470px;width:640px;display:flex;flex-direction:column;gap:16px;}
+.b{font-size:36px;line-height:1.25;font-weight:600;padding:20px 28px 22px;border-radius:30px;box-shadow:0 14px 30px rgba(0,0,0,.35);color:#111;}
+.in{background:#fff;align-self:flex-start;border-bottom-left-radius:8px;}
+.out{background:#D9FDD3;align-self:flex-end;border-bottom-right-radius:8px;}
+.out small{display:block;font-size:24px;font-weight:700;color:#1a7f45;margin-bottom:4px;}
+h1{position:absolute;left:72px;right:40px;top:1070px;font-family:"Jakarta";font-weight:800;letter-spacing:-.045em;font-size:128px;line-height:.95;white-space:nowrap;}
+h1 span{display:block;}
+.num{position:absolute;left:66px;top:1350px;display:flex;align-items:center;gap:24px;background:var(--cafe);border-radius:999px;padding:20px 48px 22px 22px;}
+.num i{flex:none;width:96px;height:96px;border-radius:50%;background:var(--wa);display:grid;place-items:center;}
+.num b{font-family:"Jakarta";font-weight:800;letter-spacing:-.02em;word-spacing:.12em;font-size:84px;line-height:1;color:var(--sol);}
+.info{position:absolute;left:78px;right:70px;top:1550px;font-size:38px;font-weight:600;line-height:1.32;}
+.pie{position:absolute;left:78px;right:60px;bottom:64px;display:flex;align-items:center;gap:16px;font-size:36px;font-weight:700;}
+.pie .c{width:52px;height:52px;border-radius:50%;background:var(--cafe);display:grid;place-items:center;}
+.pie .c img{width:23px;height:27px;}
+.pie .x{font-weight:500;opacity:.6;}
+</style>
+</head>
+<body>
+<div class="foto"><img src="img/foto-chicharron.jpg" alt=""></div>
+<div class="sello"><img src="img/logo-sabor.svg" alt=""></div>
+<div class="chat">
+  <div class="b in">Buenas, ¿hacen envíos hoy?</div>
+  <div class="b out"><small>Respuesta automática</small>¡Buenas! Sí, a domicilio o para recoger. ¿Qué le gustaría pedir?</div>
+</div>
+<h1><span>¿Querés un chat</span><span>como el mío?</span></h1>
+<div class="num"><i><svg width="56" height="56" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1.1.1-1.7-.1-1.6-.5-3.5-1.5-5.3-4.2-1.3-1.9-1.3-3.3-.4-4.3.3-.4.7-.5 1-.5h.7c.2 0 .5 0 .7.6l.9 2.2c.1.2.1.4 0 .6l-.8 1c.7 1.3 1.8 2.3 3.2 2.9l.9-1.1c.2-.3.4-.3.7-.2l2.1 1c.3.1.4.3.4.4 0 .2 0 .4-.1.5z"/></svg></i><b>+1 765 543 4251</b></div>
+<div class="info">Contesta solo en WhatsApp y me pasa los pedidos completos. Si tenés negocio, escribile a Clientia Tech.</div>
+<div class="pie"><span>Con Sabor a Pueblo</span><span class="x">×</span><span class="c"><img src="img/clientia.svg" alt=""></span><span>Clientia Tech</span></div>
+</body>
+</html>
