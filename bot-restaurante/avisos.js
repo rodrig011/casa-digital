@@ -11,10 +11,11 @@ const { lineaTexto, L } = require("./negocio");
 const waAddr = n => { const d = String(n || "").replace(/\D/g, ""); return d ? "whatsapp:+" + d : null; };
 const digits = n => String(n || "").replace(/\D/g, "");
 
-function fichaTexto(p, fmt = L) {
+function fichaTexto(p, fmt = L, relevo = false) {
   if (p.tipo === "persona") return {
     titulo: `${p.nombre || "Un cliente"} pidió hablar con una persona · ${p.sucursal}`,
-    lineas: [`👤 ${p.nombre || "Sin nombre"} · +${digits(p.tel)}`, p.motivo ? `💬 ${p.motivo}` : null, `Responder: https://wa.me/${digits(p.tel)}`].filter(Boolean),
+    // with Meta the owner answers by swiping this notice: the bot sends his text from the business number (wa.me would open his personal chat)
+    lineas: [`👤 ${p.nombre || "Sin nombre"} · +${digits(p.tel)}`, p.motivo ? `💬 ${p.motivo}` : null, relevo ? "↩️ Deslice este mensaje y escriba su respuesta: le llega al cliente desde el número del negocio." : `Responder: https://wa.me/${digits(p.tel)}`].filter(Boolean),
   };
   if (p.tipo === "reservacion") return {
     titulo: `${p.grupo ? "Reservación de grupo" : "Nueva reservación"} ${p.n} · ${p.sucursal}`,
@@ -65,7 +66,7 @@ function createNotifier({ client, canal, from, contentSid, sandbox, owner, negoc
     // the customer's pin as a WhatsApp location (only Meta can send one; with Twilio the map link in the text is enough)
     ubicacion: (to, u) => canal && canal.ubicacion ? canal.ubicacion(to, u) : Promise.resolve(null),
     async ficha(p) {
-      const t = fichaTexto(p, negocio.L), to = destinos(p.sucursal);
+      const t = fichaTexto(p, negocio.L, !!(canal && canal.vio)), to = destinos(p.sucursal);
       const body = `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`;
       if (!to.length) { log(`[aviso sin destino: falta OWNER_WHATSAPP]\n${body}`); return []; }
       // one tap instead of typing: the button's id comes back as the command

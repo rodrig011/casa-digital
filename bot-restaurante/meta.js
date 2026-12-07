@@ -160,7 +160,7 @@ function mensajes(body) {
         : "";
       const l = m.type === "location" && m.location;
       const ubic = l && Number.isFinite(+l.latitude) && Number.isFinite(+l.longitude) ? { lat: +(+l.latitude).toFixed(6), lng: +(+l.longitude).toFixed(6), ...(l.name ? { nombre: String(l.name).slice(0, 80) } : {}), ...(l.address ? { direccion: String(l.address).slice(0, 160) } : {}) } : null;
-      out.push({ id: m.id, from: m.from, nombre: nombres[m.from] || "", text: String(text).slice(0, 1000), foto: m.type === "image" ? m.image.id : null, ubic, tipo: m.type });
+      out.push({ id: m.id, from: m.from, nombre: nombres[m.from] || "", text: String(text).slice(0, 1000), foto: m.type === "image" ? m.image.id : null, ubic, tipo: m.type, contexto: (m.context && m.context.id) || null });
     }
   }
   return out;
