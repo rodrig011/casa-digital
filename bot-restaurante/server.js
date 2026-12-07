@@ -161,7 +161,11 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const cotiza = base.tipo === "pedido" && base.entrega === "domicilio" && repartos.activo && ["nuevo", "por_pagar"].includes(base.estado || "nuevo");
     const p = store.addPedido({ ...base, ...(cotiza && base.estado === "por_pagar" ? { pagaAntes: true } : {}), n: base.n || numero({ persona: "AS", reservacion: "RES" }[base.tipo] || "PED"), tel: "+" + digits(tel), fecha: now().toISOString(), estado: cotiza ? "por_envio" : base.estado || "nuevo", ...(faltas ? { faltas } : {}), convo });
     log(`[${p.tipo} ${p.n} · ${p.sucursal}] ${p.tel} ${p.tipo === "pedido" ? negocio.L(p.total) : p.tipo === "reservacion" ? p.resumen : p.motivo || ""}`);
-    if (cotiza) repartos.asignar(p.n, { por: "bot" }); else track(avisos.ficha(p));
+    // remember which WhatsApp message carried the notice: the owner swipes it and answers, the bot relays it to the customer
+    if (cotiza) repartos.asignar(p.n, { por: "bot" }); else track(Promise.resolve(avisos.ficha(p)).then(rs => {
+      const ids = (Array.isArray(rs) ? rs : []).map(r => r && r.messages && r.messages[0] && r.messages[0].id).filter(Boolean);
+      if (ids.length) store.updatePedido(p.n, { avisoIds: ids });
+    }));
     return p;
   }
   const persona = (motivo, sucursal, tel, convo) => guardar({ tipo: "persona", nombre: null, sucursal, motivo }, tel, convo);
@@ -403,7 +407,25 @@ function createApp(cfg = loadConfig(), deps = {}) {
   }
   // the customer's WhatsApp pin: on his open delivery order (and to the driver); otherwise it answers the address question
   const textoUbic = u => `[ubicación de WhatsApp: ${[u.nombre, u.direccion].filter(Boolean).join(", ") || `${u.lat}, ${u.lng}`}]`;
-  async function turnoUno(from, text, { foto, media, base, ubic = null, imagen = null }) {
+  // the owner swiped a "pidió hablar con una persona" notice and wrote an answer: it goes to that customer from the business number
+  async function relevo(from, text, contexto) {
+    if (!contexto || !esNegocio(from) || !String(text || "").trim()) return null;
+    const p = store.pedidos.findLast(x => Array.isArray(x.avisoIds) && x.avisoIds.includes(contexto));
+    if (!p) return null;
+    const r = await avisos.enviar(waAddr(p.tel), String(text).trim().slice(0, 4000));
+    if (!r) return [{ text: `⚠️ No se pudo mandar su respuesta a +${digits(p.tel)}. Puede que hayan pasado más de 24 horas desde que el cliente escribió.` }];
+    const key = digits(p.tel);
+    const s = store.getSession(key) || { state: null, convo: [] };
+    s.convo = (s.convo || []).concat([[`(Dueño) ${String(text).trim()}`, 0]]).slice(-40); store.setSession(key, s);
+    if (p.estado === "nuevo") store.updatePedido(p.n, { estado: "atendido" });
+    callados.set(digits(p.tel), Date.now() + minutosDueno() * 60000);   // the owner is talking to this customer: the bot steps back
+    log(`[relevo] el dueño le contestó a +${digits(p.tel)} desde el aviso`);
+    return [{ text: `✅ Se lo mandamos a +${digits(p.tel)} desde el número del negocio.` }];
+  }
+
+  async function turnoUno(from, text, { foto, media, base, ubic = null, imagen = null, contexto = null }) {
+    const rel = await relevo(from, text, contexto);
+    if (rel) return rel;
     let reply;
     // too many messages from one number: one notice, then silence until the window passes
     // the restaurant's own drivers answer SALGO / ENTREGADO / NO PUEDO on the same number
@@ -513,7 +535,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
           let id = null;
           const media = foto ? () => (id = id || meta.reenviable(m.foto).catch(e => { log(`[meta] foto: ${e.message}`); return null; })) : null;
           try {
-            const out = await turno(m.from, foto && !m.text ? "📷 foto" : m.text, { foto, media, base, ubic: m.ubic, imagen: foto ? () => meta.bajar(m.foto) : null });
+            const out = await turno(m.from, foto && !m.text ? "📷 foto" : m.text, { foto, media, base, ubic: m.ubic, imagen: foto ? () => meta.bajar(m.foto) : null, contexto: m.contexto });
             log(`[meta] ${m.from} escribió; el bot contesta ${out.length} mensaje${out.length === 1 ? "" : "s"}${out.length ? "" : " (ninguno: freno o bot apagado)"}`);
             for (const r of out) await meta.responder(m.from, r);
           } catch (e) { log(`[meta] no se pudo contestar a ${m.from}: ${e.message}`); }

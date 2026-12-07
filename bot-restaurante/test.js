@@ -782,6 +782,29 @@ function metaFalsa({ fallaTexto = false } = {}) {
   return { calls, fetch, enviados: () => calls.filter(c => /\/messages$/.test(c.url)).map(c => c.body) };
 }
 const SECRETO = "app-secret-de-prueba";
+test("meta: el dueño desliza el aviso de «hablar con una persona» y contesta; al cliente le llega desde el número del negocio", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const ctx = await montar(dir, { owner: "whatsapp:+50499990000", meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v", pausaDuenoMin: 60 } }, { metaFetch: M.fetch, negocio: GB });
+  try {
+    const CLI = "50495557777";
+    await postMeta(ctx, [texto("quiero hablar con una persona", CLI)]);
+    const per = ctx.app.locals.store.pedidos.find(p => p.tipo === "persona");
+    assert.ok(per, "se creó el aviso"); assert.ok(per.avisoIds && per.avisoIds.length, "se guardó el id del aviso");
+    const aviso = M.enviados().find(m => m.to === "50499990000" && JSON.stringify(m).includes("hablar con una persona"));
+    assert.match(JSON.stringify(aviso), /Deslice este mensaje/); assert.doesNotMatch(JSON.stringify(aviso), /wa\.me/);
+    await postMeta(ctx, [{ ...texto("Hola, soy Ricardo, ¿cuántas libras quiere?", "50499990000"), context: { id: per.avisoIds[0] } }]);
+    const al = M.enviados().filter(m => m.to === CLI).at(-1);
+    assert.equal(al.text.body, "Hola, soy Ricardo, ¿cuántas libras quiere?");
+    assert.match(M.enviados().filter(m => m.to === "50499990000").at(-1).text.body, /Se lo mandamos a \+50495557777/);
+    assert.equal(ctx.app.locals.store.getPedido(per.n).estado, "atendido");
+    // the bot steps back in that chat for a while
+    const antes = M.enviados().filter(m => m.to === CLI).length;
+    await postMeta(ctx, [texto("5 libras", CLI)]);
+    assert.equal(M.enviados().filter(m => m.to === CLI).length, antes, "el bot no se mete");
+  } finally { ctx.srv.close(); }
+});
+
 test("ia ve fotos: un comprobante llega a la IA como imagen, el dueño recibe los datos y la sesión no guarda la foto", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const M = metaFalsa();
