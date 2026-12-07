@@ -27,3 +27,8 @@ El chat del teléfono es ilustrativo, sin precios. Regenerar con Playwright desd
 - `opcion-8.png`: antes/ahora. Chats con mensajes pendientes contra "El chat contesta a todos."
 - `opcion-9.png`: ticket de cocina impreso. "Este pedido lo tomó un chat."
 - `opcion-10.png`: 2:17 a. m., cliente pregunta y el chat contesta el horario real (sábados 10-4, Col. Palmira).
+
+## Anuncios con foto real (07-12, ronda tras "horrible")
+Referencias revisadas: business.whatsapp.com (foto real de fondo con una burbuja de chat encima), Toast ("Built For Busy": titular corto y grande). Fotos reales de Con Sabor a Pueblo a su tamaño:
+- `anuncio-a.png`: cuadro de su TikTok 7706891353715641607 (seg. 18.5, recortado arriba de sus subtítulos), fondo oscuro, "Tus pedidos, en automático."
+- `anuncio-b.png`: foto del chicharrón del póster original, fondo amarillo, "Automatizá tu negocio." y número en botón.
