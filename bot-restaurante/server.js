@@ -516,6 +516,12 @@ function createApp(cfg = loadConfig(), deps = {}) {
       // the owner answered this chat from his WhatsApp Business app: the bot stays quiet there for a while.
       // (2026-12-04: guessing "automatic" echoes by timing or repeated text was wrong: the owner pastes the same
       // reply to many customers and answers within seconds, so every echo counts as the owner.)
+      // what the owner writes by hand from his app goes into that chat's history too (for the panel and the download)
+      for (const { to: n, texto } of ecosMeta(req.body)) if (!esNegocio(n)) {
+        const s2 = store.getSession(n) || { state: null, convo: [] };
+        s2.convo = (s2.convo || []).concat([[`(Dueño) ${String(texto || "").trim() || "[foto u otro archivo]"}`, 0]]).slice(-40);
+        store.setSession(n, s2);
+      }
       for (const { to: n, texto } of ecosMeta(req.body)) if (minutosDueno() && !esNegocio(n)) {
         if (!callados.has(n)) log(`[meta] el dueño contestó a ${n} desde su app («${texto.slice(0, 40)}»): el bot se calla ${minutosDueno()} min en ese chat`);
         callados.set(n, Date.now() + minutosDueno() * 60000);
@@ -527,7 +533,12 @@ function createApp(cfg = loadConfig(), deps = {}) {
           vistos.add(m.id); if (vistos.size > 2000) vistos.delete(vistos.values().next().value);
           meta.vio(m.from);                               // inside 24 h: notices to this number go as normal messages
           const hasta = callados.get(digits(m.from));
-          if (hasta && hasta > Date.now()) { log(`[meta] ${m.from} escribió; lo atiende el dueño, el bot no contesta`); continue; }
+          if (hasta && hasta > Date.now()) {
+            log(`[meta] ${m.from} escribió; lo atiende el dueño, el bot no contesta`);
+            const s3 = store.getSession(m.from) || { state: null, convo: [] };   // kept so the chat reads complete in the panel and the download
+            s3.convo = (s3.convo || []).concat([[m.text || (m.foto ? "📷 foto" : "[mensaje]"), 1]]).slice(-40); store.setSession(m.from, s3);
+            continue;
+          }
           if (hasta) callados.delete(digits(m.from));
           const foto = !!m.foto;
           if (["reaction", "unsupported", "system", "ephemeral"].includes(m.tipo)) continue;   // a 👍 on a message is not a question
@@ -583,8 +594,8 @@ function createApp(cfg = loadConfig(), deps = {}) {
     bitacora.anotar("conversaciones", { correo: panel.usuarioDe(req).correo, ip: req.ip });
     const hora = t => new Date(t).toLocaleString("es-HN", { timeZone: "America/Tegucigalpa", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
     const chats = store.conversaciones();
-    const txt = `Conversaciones de ${negocio.nombre} (últimas 48 horas, hasta 40 mensajes por chat). Descargado ${hora(now())}.\nNo incluye lo que el dueño contestó a mano desde su app.\n\n`
-      + (chats.map(c => `=== ${c.tel} · último mensaje ${hora(c.updated)} ===\n` + c.convo.map(([t, cliente]) => `${cliente ? "Cliente" : "Bot"}: ${String(t).replace(/\n+/g, "\n    ")}`).join("\n")).join("\n\n") || "No hay conversaciones guardadas.") + "\n";
+    const txt = `Conversaciones de ${negocio.nombre} (últimas 48 horas, hasta 40 mensajes por chat). Descargado ${hora(now())}.\nLo que el dueño contestó a mano desde su app sale como «Dueño:» (desde el 7 de diciembre).\n\n`
+      + (chats.map(c => `=== ${c.tel} · último mensaje ${hora(c.updated)} ===\n` + c.convo.map(([t, cliente]) => { t = String(t); const d = !cliente && t.startsWith("(Dueño) "); return `${cliente ? "Cliente" : d ? "Dueño" : "Bot"}: ${(d ? t.slice(8) : t).replace(/\n+/g, "\n    ")}`; }).join("\n")).join("\n\n") || "No hay conversaciones guardadas.") + "\n";
     res.set("Content-Disposition", `attachment; filename="conversaciones-${now().toISOString().slice(0, 10)}.txt"`).type("text/plain; charset=utf-8").send(txt);
   });
   // the business's logo (public: it is on the login page). Only an .svg or .png inside negocios/, served so it can't run anything
