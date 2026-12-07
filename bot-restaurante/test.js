@@ -792,7 +792,7 @@ test("meta: el dueño desliza el aviso de «hablar con una persona» y contesta;
     const per = ctx.app.locals.store.pedidos.find(p => p.tipo === "persona");
     assert.ok(per, "se creó el aviso"); assert.ok(per.avisoIds && per.avisoIds.length, "se guardó el id del aviso");
     const aviso = M.enviados().find(m => m.to === "50499990000" && JSON.stringify(m).includes("hablar con una persona"));
-    assert.match(JSON.stringify(aviso), /Deslice este mensaje/); assert.match(JSON.stringify(aviso), /Lo último del chat.*Cliente: quiero hablar con una persona/); assert.doesNotMatch(JSON.stringify(aviso), /wa\.me/);
+    assert.match(JSON.stringify(aviso), /Opcional: deslice este aviso/); assert.match(JSON.stringify(aviso), /wa\.me\/50495557777/);
     await postMeta(ctx, [{ ...texto("Hola, soy Ricardo, ¿cuántas libras quiere?", "50499990000"), context: { id: per.avisoIds[0] } }]);
     const al = M.enviados().filter(m => m.to === CLI).at(-1);
     assert.equal(al.text.body, "Hola, soy Ricardo, ¿cuántas libras quiere?");
