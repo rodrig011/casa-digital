@@ -32,3 +32,8 @@ El chat del teléfono es ilustrativo, sin precios. Regenerar con Playwright desd
 Referencias revisadas: business.whatsapp.com (foto real de fondo con una burbuja de chat encima), Toast ("Built For Busy": titular corto y grande). Fotos reales de Con Sabor a Pueblo a su tamaño:
 - `anuncio-a.png`: cuadro de su TikTok 7706891353715641607 (seg. 18.5, recortado arriba de sus subtítulos), fondo oscuro, "Tus pedidos, en automático."
 - `anuncio-b.png`: foto del chicharrón del póster original, fondo amarillo, "Automatizá tu negocio." y número en botón.
+
+## Estilo colaboración de marcas (07-12)
+Referencia: anuncios de colaboración tipo "Brex × Mode" en Dribbble (los dos logos son el protagonista, una frase, mucho espacio).
+- `colab-1.png`: fondo negro con brillo cálido, los dos logos grandes, "Sus pedidos por WhatsApp, ahora en automático."
+- `colab-2.png`: foto real del chicharrón, "Sabor de pueblo. Atención automática."
