@@ -154,7 +154,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   // the same order (same items, total and branch) from the same number in the last 30 minutes: a repeated "sí, confirmo"
   const duplicadoDe = (tel, c) => store.pedidos.findLast(p => p.tipo === "pedido" && digits(p.tel) === digits(tel) && p.estado !== "cancelado" && p.resumen === c.resumen && p.total === c.total && p.sucursal === c.sucursal && now() - new Date(p.fecha) < 30 * 60e3) || null;
   const porPagar = tel => store.pedidos.findLast(p => p.estado === "por_pagar" && digits(p.tel) === digits(tel)) || null;
-  function guardar(base, tel, convo) {
+  function guardar(base, tel, convo, media = null) {
     const faltas = base.tipo === "pedido" ? faltasDe(tel) : 0;
     // own drivers: a delivery order waits for the driver's price and the customer's yes before the kitchen gets it
     // if it pays before (transfer), the payment data goes out after the customer accepts the delivery price
@@ -162,13 +162,13 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const p = store.addPedido({ ...base, ...(cotiza && base.estado === "por_pagar" ? { pagaAntes: true } : {}), n: base.n || numero({ persona: "AS", reservacion: "RES" }[base.tipo] || "PED"), tel: "+" + digits(tel), fecha: now().toISOString(), estado: cotiza ? "por_envio" : base.estado || "nuevo", ...(faltas ? { faltas } : {}), convo });
     log(`[${p.tipo} ${p.n} · ${p.sucursal}] ${p.tel} ${p.tipo === "pedido" ? negocio.L(p.total) : p.tipo === "reservacion" ? p.resumen : p.motivo || ""}`);
     // remember which WhatsApp message carried the notice: the owner swipes it and answers, the bot relays it to the customer
-    if (cotiza) repartos.asignar(p.n, { por: "bot" }); else track(Promise.resolve(avisos.ficha(p)).then(rs => {
+    if (cotiza) repartos.asignar(p.n, { por: "bot" }); else track(Promise.resolve(avisos.ficha(p, media)).then(rs => {
       const ids = (Array.isArray(rs) ? rs : []).map(r => r && r.messages && r.messages[0] && r.messages[0].id).filter(Boolean);
       if (ids.length) store.updatePedido(p.n, { avisoIds: ids });
     }));
     return p;
   }
-  const persona = (motivo, sucursal, tel, convo) => guardar({ tipo: "persona", nombre: null, sucursal, motivo }, tel, convo);
+  const persona = (motivo, sucursal, tel, convo, media = null) => guardar({ tipo: "persona", nombre: null, sucursal, motivo }, tel, convo, media);
 
   // one turn of the menu engine
   function conversar(key, text, ubic = null) {
@@ -187,7 +187,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   }
 
   // AI mode: Claude answers; on any API error or timeout this message goes to the menu engine
-  async function conversarIA(key, text, base, ubic = null, imagen = null) {
+  async function conversarIA(key, text, base, ubic = null, imagen = null, media = null) {
     const sess = store.getSession(key) || { state: null, convo: [] };
     let r;
     try {
@@ -198,7 +198,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
       if (e.pedido) guardar(e.pedido, key, convo);
       if (e.persona) persona(e.persona.motivo, e.persona.sucursal, key, convo);
       if (e.reservacion) guardar(e.reservacion, key, convo);
-      if (e.comprobante) persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo);
+      if (e.comprobante) persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo, media);
       return null;
     }
     sess.ia = r.history;
@@ -214,7 +214,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     reply = reply.split(LINK).join("");          // never show the placeholder
     if (r.persona) persona(r.persona.motivo, r.persona.sucursal, key, sess.convo);
     if (r.reservacion) guardar(r.reservacion, key, sess.convo);
-    if (r.comprobante) persona(r.comprobante.motivo, r.comprobante.sucursal, key, sess.convo);
+    if (r.comprobante) persona(r.comprobante.motivo, r.comprobante.sucursal, key, sess.convo, media);   // the receipt photo goes with the notice
     store.setSession(key, sess);
     return r.fotos ? Object.assign(new String(reply), { fotos: r.fotos }) : reply;
   }
@@ -463,14 +463,14 @@ function createApp(cfg = loadConfig(), deps = {}) {
     // the AI looks at the photo (receipt -> owner gets the data; dish or TikTok -> which menu item and its price)
     if (foto && imagen && ia && negocio.modoBot !== "menu" && !esNegocio(from) && limiteIA.pasa(digits(from) || from)) {
       const img = await imagen().catch(e => { log(`[meta] foto para la IA: ${e.message}`); return null; });
-      if (img && (reply = await conversarIA(from, text === "📷 foto" ? "📷 (el cliente mandó esta foto sin texto)" : text, base, null, img))) return [{ text: String(reply).slice(0, 1590) }];
+      if (img && (reply = await conversarIA(from, text === "📷 foto" ? "📷 (el cliente mandó esta foto sin texto)" : text, base, null, img, media))) return [{ text: String(reply).slice(0, 1590) }];
     }
     // a photo with no text and no order waiting for payment, and the AI couldn't look at it (often a transfer receipt), so the owner gets it
     if (foto && text === "📷 foto" && !esNegocio(from)) {
       const sess = store.getSession(from) || { state: null, convo: [] };
       const msg = "Recibimos su foto 👍 Si es un comprobante de pago o una consulta, el dueño la revisa y le escribe por aquí.";
       sess.convo = (sess.convo || []).concat([[text, 1], [msg, 0]]).slice(-40);
-      if (!sess.fotoAviso || now() - new Date(sess.fotoAviso) > 2 * 3600e3) { persona("Mandó una foto (¿comprobante?). Revísela en el chat", negocio.sucursales[0].nombre, from, sess.convo); sess.fotoAviso = now().toISOString(); }
+      if (!sess.fotoAviso || now() - new Date(sess.fotoAviso) > 2 * 3600e3) { persona("Mandó una foto (¿comprobante?). Revísela en el chat", negocio.sucursales[0].nombre, from, sess.convo, media); sess.fotoAviso = now().toISOString(); }
       store.setSession(from, sess);
       return [{ text: msg }];
     }

@@ -66,14 +66,14 @@ function createNotifier({ client, canal, from, contentSid, sandbox, owner, negoc
     destinos,
     // the customer's pin as a WhatsApp location (only Meta can send one; with Twilio the map link in the text is enough)
     ubicacion: (to, u) => canal && canal.ubicacion ? canal.ubicacion(to, u) : Promise.resolve(null),
-    async ficha(p) {
+    async ficha(p, media = null) {
       const t = fichaTexto(p, negocio.L, !!(canal && canal.vio)), to = destinos(p.sucursal);
       const body = `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`;
       if (!to.length) { log(`[aviso sin destino: falta OWNER_WHATSAPP]\n${body}`); return []; }
       // one tap instead of typing: the button's id comes back as the command
       const num = String(p.n || "").replace(/\D/g, "");
       const botones = p.tipo === "pedido" && ["nuevo", "cocina"].includes(p.estado) ? [{ id: `LISTO ${num}`, title: "✅ Listo" }, { id: "pedidos", title: "📋 Pendientes" }] : null;
-      return Promise.all(to.map(n => enviar(n, body, t, null, botones)));
+      return Promise.all(to.map(n => enviar(n, body, t, media, botones)));
     },
     // to the customer, when the kitchen marks the order as ready
     listo(p) {

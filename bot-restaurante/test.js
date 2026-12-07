@@ -818,6 +818,7 @@ test("ia ve fotos: un comprobante llega a la IA como imagen, el dueño recibe lo
     assert.match(M.enviados().map(m => m.text && m.text.body).join(" "), /Recibimos su comprobante/);
     const per = ctx.app.locals.store.pedidos.filter(p => p.tipo === "persona");
     assert.equal(per.length, 1); assert.match(per[0].motivo, /comprobante de pago: monto L 800, BAC, a nombre de Ana López, ref\. 123456/);
+    assert.ok(M.enviados().some(m => m.type === "image" && m.image && m.image.id), "la foto del comprobante le llega al dueño con el aviso");
     const sess = ctx.app.locals.store.getSession("50495550000") || ctx.app.locals.store.getSession("whatsapp:+50495550000");
     assert.ok(!JSON.stringify(sess || {}).includes('"type":"image"'), "la foto no queda en la sesión");
   } finally { ctx.srv.close(); }
