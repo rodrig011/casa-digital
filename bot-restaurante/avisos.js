@@ -15,7 +15,10 @@ function fichaTexto(p, fmt = L, relevo = false) {
   if (p.tipo === "persona") return {
     titulo: `${p.nombre || "Un cliente"} pidió hablar con una persona · ${p.sucursal}`,
     // with Meta the owner answers by swiping this notice: the bot sends his text from the business number (wa.me would open his personal chat)
-    lineas: [`👤 ${p.nombre || "Sin nombre"} · +${digits(p.tel)}`, p.motivo ? `💬 ${p.motivo}` : null, relevo ? "↩️ Deslice este mensaje y escriba su respuesta: le llega al cliente desde el número del negocio." : `Responder: https://wa.me/${digits(p.tel)}`].filter(Boolean),
+    lineas: [`👤 ${p.nombre || "Sin nombre"} · +${digits(p.tel)}`, p.motivo ? `💬 ${p.motivo}` : null,
+      // the last messages of the chat, so the owner knows what was said before he answers
+      ...(Array.isArray(p.convo) && p.convo.length ? ["", "*Lo último del chat:*", ...p.convo.slice(-8).map(([t, cli]) => `${cli ? "👤 Cliente" : "🤖 Bot"}: ${String(t).replace(/\s+/g, " ").slice(0, 160)}`), ""] : []),
+      relevo ? "↩️ Deslice este mensaje y escriba su respuesta: le llega al cliente desde el número del negocio." : `Responder: https://wa.me/${digits(p.tel)}`].filter(Boolean),
   };
   if (p.tipo === "reservacion") return {
     titulo: `${p.grupo ? "Reservación de grupo" : "Nueva reservación"} ${p.n} · ${p.sucursal}`,
