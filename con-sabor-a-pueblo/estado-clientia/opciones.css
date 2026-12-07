@@ -1,0 +1,27 @@
+@font-face{font-family:"Jakarta";src:url(fuentes/jakarta.woff2) format("woff2-variations");font-weight:200 800;}
+@font-face{font-family:"Figtree";src:url(fuentes/figtree.woff2) format("woff2-variations");font-weight:300 900;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:1080px;height:1920px;overflow:hidden;}
+body{font-family:"Figtree",sans-serif;-webkit-font-smoothing:antialiased;position:relative;}
+.j{font-family:"Jakarta";font-weight:800;letter-spacing:-.045em;}
+/* teléfono */
+.tel{position:absolute;width:560px;height:1000px;border-radius:84px;background:#0b0b0b;padding:16px;box-shadow:0 50px 100px rgba(0,0,0,.45),inset 0 0 0 3px #2a2a2a;}
+.pant{width:100%;height:100%;border-radius:70px;overflow:hidden;background:#0B141A;display:flex;flex-direction:column;}
+.isla{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:150px;height:44px;border-radius:30px;background:#000;}
+.cab{background:#1F2C34;padding:96px 30px 22px;display:flex;align-items:center;gap:18px;color:#E9EDEF;}
+.cab .av{width:64px;height:64px;border-radius:50%;overflow:hidden;flex:none;background:#FEBE29;}
+.cab .av img{width:100%;height:100%;display:block;}
+.cab b{font-size:28px;font-weight:700;display:block;}
+.cab small{font-size:21px;color:#8696A0;}
+.msgs{flex:1;padding:28px 22px;display:flex;flex-direction:column;gap:14px;background:#0B141A;}
+.m{max-width:84%;font-size:25px;line-height:1.3;padding:14px 18px 16px;border-radius:18px;color:#E9EDEF;position:relative;}
+.m.c{background:#202C33;align-self:flex-start;border-top-left-radius:4px;}
+.m.n{background:#005C4B;align-self:flex-end;border-top-right-radius:4px;}
+.m i{display:block;text-align:right;font-style:normal;font-size:17px;color:#8fb3aa;margin-top:4px;}
+.m.c i{color:#8696A0;}
+.wa{flex:none;border-radius:50%;background:#25D366;display:grid;place-items:center;}
+.lock{display:flex;align-items:center;gap:18px;font-weight:700;}
+.lock .lg{border-radius:50%;overflow:hidden;flex:none;}
+.lock .lg img{width:100%;height:100%;display:block;}
+.lock .ct{border-radius:50%;display:grid;place-items:center;flex:none;}
+.lock .x{opacity:.5;font-weight:400;}
