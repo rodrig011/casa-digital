@@ -21,3 +21,9 @@ El chat del teléfono es ilustrativo, sin precios. Regenerar con Playwright desd
 - `opcion-4.png`: igual que la 1 pero como anuncio de Apple: iPhone grande cortado abajo, número en píldora bajo el titular.
 - `opcion-5.png`: "Vos cociná. El chat atiende." con el chat de un pedido.
 - `opcion-6.png`: solo texto en amarillo, "Hecho por hondureños, para negocios hondureños."
+
+## Anuncios con conceptos distintos (07-12)
+- `opcion-7.png`: pantalla de bloqueo llena de WhatsApp sin contestar. "¿Y quién contesta si estás cocinando?"
+- `opcion-8.png`: antes/ahora. Chats con mensajes pendientes contra "El chat contesta a todos."
+- `opcion-9.png`: ticket de cocina impreso. "Este pedido lo tomó un chat."
+- `opcion-10.png`: 2:17 a. m., cliente pregunta y el chat contesta el horario real (sábados 10-4, Col. Palmira).
