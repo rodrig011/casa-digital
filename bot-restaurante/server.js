@@ -168,7 +168,9 @@ function createApp(cfg = loadConfig(), deps = {}) {
     }));
     return p;
   }
-  const persona = (motivo, sucursal, tel, convo, media = null) => guardar({ tipo: "persona", nombre: null, sucursal, motivo }, tel, convo, media);
+  const persona = (motivo, sucursal, tel, convo, media = null, extra = {}) => guardar({ tipo: "persona", nombre: null, sucursal, motivo, ...extra }, tel, convo, media);
+  // a receipt notice: the owner gets a "Pago recibido" button (OK <n>) that tells the customer the payment arrived
+  const conPago = c => ({ comprobante: true, ...(c && c.pago && (c.pago.monto || c.pago.para) ? { pago: c.pago } : {}) });
 
   // one turn of the menu engine
   function conversar(key, text, ubic = null) {
@@ -198,7 +200,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
       if (e.pedido) guardar(e.pedido, key, convo);
       if (e.persona) persona(e.persona.motivo, e.persona.sucursal, key, convo);
       if (e.reservacion) guardar(e.reservacion, key, convo);
-      if (e.comprobante) persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo, media);
+      if (e.comprobante) persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo, media, conPago(e.comprobante));
       return null;
     }
     sess.ia = r.history;
@@ -214,7 +216,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     reply = reply.split(LINK).join("");          // never show the placeholder
     if (r.persona) persona(r.persona.motivo, r.persona.sucursal, key, sess.convo);
     if (r.reservacion) guardar(r.reservacion, key, sess.convo);
-    if (r.comprobante) persona(r.comprobante.motivo, r.comprobante.sucursal, key, sess.convo, media);   // the receipt photo goes with the notice
+    if (r.comprobante) persona(r.comprobante.motivo, r.comprobante.sucursal, key, sess.convo, media, conPago(r.comprobante));   // the receipt photo goes with the notice
     store.setSession(key, sess);
     return r.fotos ? Object.assign(new String(reply), { fotos: r.fotos }) : reply;
   }
@@ -313,6 +315,14 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (!m) return null;
     const p = store.pedidos.findLast(x => x.n.replace(/\D/g, "").endsWith(m[1]));
     if (!p) return `No encuentro el pedido ${m[1]}.`;
+    // a receipt the AI passed on (no order in the bot): the owner checked the bank, the customer hears the payment arrived
+    if (p.tipo === "persona" && p.comprobante) {
+      if (p.pagado) return `El pago de ${p.n} ya estaba confirmado.`;
+      const q = store.updatePedido(p.n, { pagado: true, t_pagado: now().toISOString(), estado: "atendido", t_atendido: now().toISOString(), por: "whatsapp:+" + digits(from) });
+      track(avisos.pagoComprobante(q));
+      bitacora.anotar("estado", { correo: q.por, pedido: q.n, de: p.estado, a: "atendido", ip: "whatsapp" });
+      return `✅ Listo. Al cliente le llegó que su pago${q.pago && q.pago.monto ? ` de ${q.pago.monto}` : ""} fue recibido.`;
+    }
     if (p.estado !== "por_pagar") return `${p.n} no está esperando pago (está ${p.estado.replace("_", " ")}).`;
     const q = confirmarPago(p, { por: "whatsapp:+" + digits(from), metodo: "manual" });
     bitacora.anotar("estado", { correo: q.por, pedido: q.n, de: "por_pagar", a: "nuevo", ip: "whatsapp" });
@@ -470,7 +480,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
       const sess = store.getSession(from) || { state: null, convo: [] };
       const msg = "Recibimos su foto 👍 Si es un comprobante de pago o una consulta, el dueño la revisa y le escribe por aquí.";
       sess.convo = (sess.convo || []).concat([[text, 1], [msg, 0]]).slice(-40);
-      if (!sess.fotoAviso || now() - new Date(sess.fotoAviso) > 2 * 3600e3) { persona("Mandó una foto (¿comprobante?). Revísela en el chat", negocio.sucursales[0].nombre, from, sess.convo, media); sess.fotoAviso = now().toISOString(); }
+      if (!sess.fotoAviso || now() - new Date(sess.fotoAviso) > 2 * 3600e3) { persona("Mandó una foto (¿comprobante?). Revísela en el chat", negocio.sucursales[0].nombre, from, sess.convo, media, conPago()); sess.fotoAviso = now().toISOString(); }
       store.setSession(from, sess);
       return [{ text: msg }];
     }
