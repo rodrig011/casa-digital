@@ -929,6 +929,8 @@ test("meta con Dualhook: clave en la dirección, API del proveedor, y el bot se 
     const cookie = await entrar(ctx);
     let at = await (await fetch(ctx.base + "/api/atendiendo", { headers: { Cookie: cookie } })).json();
     assert.deepEqual(at.map(a => a.tel), ["+50495550000"]);
+    const txt = await (await fetch(ctx.base + "/api/conversaciones", { headers: { Cookie: cookie } })).text();
+    assert.match(txt, /Dueño: Hola Rosa, ya le atiendo/); assert.match(txt, /Cliente: gracias/);
     assert.equal((await fetch(ctx.base + "/api/atendiendo", {})).status, 401);
     assert.equal((await fetch(ctx.base + "/api/atendiendo/bot", { method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: JSON.stringify({ tel: "+50495550000" }) })).status, 200);
     at = await (await fetch(ctx.base + "/api/atendiendo", { headers: { Cookie: cookie } })).json();
