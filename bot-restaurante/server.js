@@ -170,7 +170,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   }
   const persona = (motivo, sucursal, tel, convo, media = null, extra = {}) => guardar({ tipo: "persona", nombre: null, sucursal, motivo, ...extra }, tel, convo, media);
   // a receipt notice: the owner gets a "Pago recibido" button (OK <n>) that tells the customer the payment arrived
-  const conPago = c => ({ comprobante: true, ...(c && c.pago && (c.pago.monto || c.pago.para) ? { pago: c.pago } : {}) });
+  const conPago = (c, fotoId) => ({ comprobante: true, ...(c && c.pago && (c.pago.monto || c.pago.para) ? { pago: c.pago } : {}), ...(fotoId ? { comprobanteFoto: String(fotoId) } : {}) });
 
   // one turn of the menu engine
   function conversar(key, text, ubic = null) {
@@ -189,7 +189,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   }
 
   // AI mode: Claude answers; on any API error or timeout this message goes to the menu engine
-  async function conversarIA(key, text, base, ubic = null, imagen = null, media = null) {
+  async function conversarIA(key, text, base, ubic = null, imagen = null, media = null, fotoId = null) {
     const sess = store.getSession(key) || { state: null, convo: [] };
     let r;
     try {
@@ -200,7 +200,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
       if (e.pedido) guardar(e.pedido, key, convo);
       if (e.persona) persona(e.persona.motivo, e.persona.sucursal, key, convo);
       if (e.reservacion) guardar(e.reservacion, key, convo);
-      if (e.comprobante) persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo, media, conPago(e.comprobante));
+      if (e.comprobante) persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo, media, conPago(e.comprobante, fotoId));
       return null;
     }
     sess.ia = r.history;
@@ -216,7 +216,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     reply = reply.split(LINK).join("");          // never show the placeholder
     if (r.persona) persona(r.persona.motivo, r.persona.sucursal, key, sess.convo);
     if (r.reservacion) guardar(r.reservacion, key, sess.convo);
-    if (r.comprobante) persona(r.comprobante.motivo, r.comprobante.sucursal, key, sess.convo, media, conPago(r.comprobante));   // the receipt photo goes with the notice
+    if (r.comprobante) persona(r.comprobante.motivo, r.comprobante.sucursal, key, sess.convo, media, conPago(r.comprobante, fotoId));   // the receipt photo goes with the notice
     store.setSession(key, sess);
     return r.fotos ? Object.assign(new String(reply), { fotos: r.fotos }) : reply;
   }
@@ -295,10 +295,10 @@ function createApp(cfg = loadConfig(), deps = {}) {
     track(Promise.all(avisos.destinos(p.sucursal).map(to => avisos.enviar(to, `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`, t))));
   }
   // a photo from a customer with an unpaid order = the payment receipt: goes to the owner and branch
-  function comprobante(from, mediaUrl) {
+  function comprobante(from, mediaUrl, fotoId = null) {
     const p = porPagar(from);
     if (!p) return null;
-    store.updatePedido(p.n, { comprobante: true, t_comprobante: now().toISOString(), ...(typeof mediaUrl === "string" ? { comprobanteUrl: mediaUrl } : {}) });
+    store.updatePedido(p.n, { comprobante: true, t_comprobante: now().toISOString(), ...(typeof mediaUrl === "string" ? { comprobanteUrl: mediaUrl } : {}), ...(fotoId ? { comprobanteFoto: String(fotoId) } : {}) });
     track(avisos.comprobante(p, mediaUrl));
     const sess = store.getSession(from);
     if (sess && sess.state && sess.state.step === "pago") { sess.state.step = "post"; sess.state.pago = null; sess.state.offer = null; store.setSession(from, sess); }
@@ -433,7 +433,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     return [{ text: `✅ Se lo mandamos a +${digits(p.tel)} desde el número del negocio.` }];
   }
 
-  async function turnoUno(from, text, { foto, media, base, ubic = null, imagen = null, contexto = null }) {
+  async function turnoUno(from, text, { foto, media, base, ubic = null, imagen = null, contexto = null, fotoId = null }) {
     const rel = await relevo(from, text, contexto);
     if (rel) return rel;
     let reply;
@@ -469,18 +469,18 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const pausa = saturado || (!esNegocio(from) && textoPausa(negocio));
     if (pausa && !(ia && negocio.modoBot !== "menu")) return [{ text: pausa }];
     if (esNegocio(from) && (reply = aprobar(from, text) || comandoDueno(from, text) || repartos.envioNegocio(text, "whatsapp:+" + digits(from)))) return [{ text: reply }];
-    if (foto && (reply = comprobante(from, media))) return [{ text: reply }];
+    if (foto && (reply = comprobante(from, media, fotoId))) return [{ text: reply }];
     // the AI looks at the photo (receipt -> owner gets the data; dish or TikTok -> which menu item and its price)
     if (foto && imagen && ia && negocio.modoBot !== "menu" && !esNegocio(from) && limiteIA.pasa(digits(from) || from)) {
       const img = await imagen().catch(e => { log(`[meta] foto para la IA: ${e.message}`); return null; });
-      if (img && (reply = await conversarIA(from, text === "📷 foto" ? "📷 (el cliente mandó esta foto sin texto)" : text, base, null, img, media))) return [{ text: String(reply).slice(0, 1590) }];
+      if (img && (reply = await conversarIA(from, text === "📷 foto" ? "📷 (el cliente mandó esta foto sin texto)" : text, base, null, img, media, fotoId))) return [{ text: String(reply).slice(0, 1590) }];
     }
     // a photo with no text and no order waiting for payment, and the AI couldn't look at it (often a transfer receipt), so the owner gets it
     if (foto && text === "📷 foto" && !esNegocio(from)) {
       const sess = store.getSession(from) || { state: null, convo: [] };
       const msg = "Recibimos su foto 👍 Si es un comprobante de pago o una consulta, el dueño la revisa y le escribe por aquí.";
       sess.convo = (sess.convo || []).concat([[text, 1], [msg, 0]]).slice(-40);
-      if (!sess.fotoAviso || now() - new Date(sess.fotoAviso) > 2 * 3600e3) { persona("Mandó una foto (¿comprobante?). Revísela en el chat", negocio.sucursales[0].nombre, from, sess.convo, media, conPago()); sess.fotoAviso = now().toISOString(); }
+      if (!sess.fotoAviso || now() - new Date(sess.fotoAviso) > 2 * 3600e3) { persona("Mandó una foto (¿comprobante?). Revísela en el chat", negocio.sucursales[0].nombre, from, sess.convo, media, conPago(null, fotoId)); sess.fotoAviso = now().toISOString(); }
       store.setSession(from, sess);
       return [{ text: msg }];
     }
@@ -556,7 +556,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
           let id = null;
           const media = foto ? () => (id = id || meta.reenviable(m.foto).catch(e => { log(`[meta] foto: ${e.message}`); return null; })) : null;
           try {
-            const out = await turno(m.from, foto && !m.text ? "📷 foto" : m.text, { foto, media, base, ubic: m.ubic, imagen: foto ? () => meta.bajar(m.foto) : null, contexto: m.contexto });
+            const out = await turno(m.from, foto && !m.text ? "📷 foto" : m.text, { foto, media, base, ubic: m.ubic, imagen: foto ? () => meta.bajar(m.foto) : null, contexto: m.contexto, fotoId: m.foto || null });
             log(`[meta] ${m.from} escribió; el bot contesta ${out.length} mensaje${out.length === 1 ? "" : "s"}${out.length ? "" : " (ninguno: freno o bot apagado)"}`);
             for (const r of out) await meta.responder(m.from, r);
           } catch (e) { log(`[meta] no se pudo contestar a ${m.from}: ${e.message}`); }
@@ -596,6 +596,18 @@ function createApp(cfg = loadConfig(), deps = {}) {
     store.flush();
     bitacora.anotar("respaldo", { correo: conToken ? "token" : panel.usuarioDe(req).correo, ip: req.ip });
     res.set("Content-Disposition", `attachment; filename="respaldo-${now().toISOString().slice(0, 10)}.json"`).json(crearRespaldo(cfg.dataDir, now()));
+  });
+  // the receipt photo, for the panel: fetched from Meta when asked (Meta keeps it about 30 days), never stored here. Panel session only
+  app.get("/api/comprobante/:n", async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    if (sinSesion(req, res)) return;
+    const p = store.getPedido(String(req.params.n));
+    if (!p || !p.comprobanteFoto || !meta) return res.status(404).json({ error: "sin foto" });
+    try {
+      const img = await meta.bajar(p.comprobanteFoto);
+      bitacora.anotar("comprobante", { correo: panel.usuarioDe(req).correo, pedido: p.n, ip: req.ip });
+      res.set({ "Content-Security-Policy": "default-src 'none'", "X-Content-Type-Options": "nosniff" }).type(img.mime).send(Buffer.from(img.data, "base64"));
+    } catch (e) { log(`[comprobante ${p.n}] ${e.message}`); res.status(410).json({ error: "Meta ya no tiene la foto" }); }
   });
   // the owner downloads the recent chats (what each customer wrote and what the bot answered) as a text file. Panel session only
   app.get("/api/conversaciones", (req, res) => {

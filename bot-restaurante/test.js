@@ -824,6 +824,11 @@ test("ia ve fotos: un comprobante llega a la IA como imagen, el dueño recibe lo
     const num = per[0].n.replace(/\D/g, "");
     assert.match(JSON.stringify(aviso), new RegExp(`OK ${num}`));
     assert.equal(per[0].pago.monto, "L 800");
+    // the panel shows the receipt: fetched from Meta on demand, only with a panel session
+    assert.equal(per[0].comprobanteFoto, "MEDIA-CLIENTE");
+    assert.equal((await fetch(ctx.base + "/api/comprobante/" + per[0].n)).status, 401);
+    const foto = await fetch(ctx.base + "/api/comprobante/" + per[0].n, { headers: { Cookie: await entrar(ctx) } });
+    assert.equal(foto.status, 200); assert.equal(foto.headers.get("content-type"), "image/jpeg");
     // the owner checked the bank and taps the button: the customer hears the payment arrived, once
     await postMeta(ctx, [boton(`OK ${num}`, "50499990000")]);
     assert.match(M.enviados().map(m => m.text && m.text.body).join(" "), /recibió su pago de L 800\. ¡Muchas gracias!/);

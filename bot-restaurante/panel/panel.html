@@ -224,7 +224,8 @@ table tfoot td{font-weight:600;border-bottom:0}
 }
 .chat{margin-top:6px}.chat summary{cursor:pointer;color:var(--brand-tx);font-size:13px;font-weight:600}
 .burbuja{white-space:pre-wrap;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:10px;margin:6px 0;max-width:92%;background:rgba(127,127,127,.12)}
-.burbuja.cli{margin-left:auto;background:rgba(255,76,0,.12)}.burbuja span{display:block;font-size:11px;opacity:.65;margin-bottom:2px}
+.burbuja.cli{margin-left:auto;background:rgba(255,76,0,.12)}
+.comp-foto{display:inline-block;margin-top:8px}.comp-foto img{display:block;max-width:220px;max-height:300px;border-radius:8px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.08);min-width:120px;min-height:80px;object-fit:contain}.burbuja span{display:block;font-size:11px;opacity:.65;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -270,6 +271,8 @@ let editRep = null, repError = "", repGuardando = false;
 // the last messages of the chat, saved with the order or the request (customer on the right, bot on the left)
 const CHAT_ABIERTO = new Set();   // the panel repaints every few seconds: an open conversation stays open
 document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.chat) d.open ? CHAT_ABIERTO.add(d.dataset.chat) : CHAT_ABIERTO.delete(d.dataset.chat); }, true);
+// the receipt photo the customer sent (the server fetches it from Meta); tap to open it full size
+const comprobanteFoto = p => p.comprobanteFoto ? `<a class="comp-foto" href="/api/comprobante/${encodeURIComponent(p.n)}" target="_blank" rel="noopener" title="Abrir el comprobante"><img loading="lazy" alt="Comprobante de pago" src="/api/comprobante/${encodeURIComponent(p.n)}"></a>` : "";
 const chat = p => Array.isArray(p.convo) && p.convo.length ? `<details class="chat" data-chat="${esc(p.n)}"${CHAT_ABIERTO.has(p.n) ? " open" : ""}><summary>Ver conversación (${p.convo.length} mensajes)</summary>${p.convo.map(([t, c]) => `<div class="burbuja ${c ? "cli" : "bot"}"><span>${c ? "Cliente" : "Bot"}</span>${esc(typeof t === "string" ? t : (t && t.text) || "")}</div>`).join("")}</details>` : "";
 let AT = [];   // chats the owner is answering himself (the bot is quiet there)
 let N = null, P = [], vista = "hoy", vistos = null, sonido = false, modoPedidos = "tablero", busca = "";
@@ -459,7 +462,7 @@ function pintar() {
     const x = filtrados().filter(p => p.tipo === "persona").slice(0, 100);
     const at = AT.length ? `<div class="card" style="margin-bottom:12px">${H("Chats que usted está atendiendo", "personas")}<p class="nota-ed">Usted le escribió a estos clientes desde su app, así que el bot no les contesta por un rato. Toque <b>Devolver al bot</b> para que el bot los atienda de nuevo.</p>${AT.map(a => `<div class="fila"><div><a class="wa" href="${wa(a.tel)}" target="_blank" rel="noopener">${esc(a.nombre ? a.nombre + " · " + a.tel : a.tel)}</a><small>El bot vuelve solo a las ${esc(new Date(a.hasta).toLocaleTimeString("es-HN", { hour: "numeric", minute: "2-digit", timeZone: "America/Tegucigalpa" }))}</small></div><button class="btn" data-al-bot="${esc(a.tel)}">Devolver al bot</button></div>`).join("")}</div>` : "";
     v.innerHTML = `<p style="margin-bottom:12px"><a class="btn" href="/api/conversaciones" download>Descargar conversaciones (últimas 48 h)</a></p>` + at + `<p class="ayuda">Clientes que pidieron hablar con una persona. Escríbales desde el WhatsApp del negocio y márquelos como atendidos.</p>
-      <div class="card">${x.map(p => `<div class="fila"><div><a class="wa" href="${wa(p.tel)}" target="_blank" rel="noopener">${esc(p.tel)}</a><small>${esc(p.motivo || "Pidió hablar con una persona")} · ${esc(p.sucursal)} · ${hace(p.fecha)}</small>${chat(p)}</div>${p.estado === "nuevo" ? `<button class="btn" data-n="${esc(p.n)}" data-e="atendido">Atendido</button>` : `<span class="tag t-atendido">Atendido</span>`}</div>`).join("") || `<div class="vacio">Nadie está esperando.</div>`}</div>`;
+      <div class="card">${x.map(p => `<div class="fila"><div><a class="wa" href="${wa(p.tel)}" target="_blank" rel="noopener">${esc(p.tel)}</a><small>${esc(p.motivo || "Pidió hablar con una persona")} · ${esc(p.sucursal)} · ${hace(p.fecha)}</small>${comprobanteFoto(p)}${chat(p)}</div>${p.estado === "nuevo" ? `<button class="btn" data-n="${esc(p.n)}" data-e="atendido">Atendido</button>` : `<span class="tag t-atendido">Atendido</span>`}</div>`).join("") || `<div class="vacio">Nadie está esperando.</div>`}</div>`;
   } else if (vista === "seguridad") {
     pintarSeguridad(v);
   } else if (vista === "ajustes") {
@@ -628,6 +631,7 @@ function ficha(n) {
       ${campo("Dirección", p.direccion ? esc(p.direccion) + (p.ubicacion ? ` · <a href="${mapaDe(p)}" target="_blank" rel="noopener">📍 Ver la ubicación exacta</a>` : p.entrega === "domicilio" ? ` <span class="tag">Sin ubicación de WhatsApp</span>` : "") : "", true)}</dl></div>
     <div class="card">${H("Productos", "ventas")}<table><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Precio</th></tr>${(p.lineas || []).map(l => `<tr><td>${esc(l.nombre)}${l.nota ? `<small class="tel">${esc(l.nota)}</small>` : ""}</td><td class="r">${l.cantidad}</td><td class="r">${L(l.subtotal != null ? l.subtotal : l.precio * l.cantidad)}</td></tr>`).join("")}
       <tfoot>${envio ? `<tr><td colspan="2">Comida</td><td class="r">${L(p.total)}</td></tr><tr><td colspan="2" style="font-weight:400">Envío <small class="tel">se le paga al repartidor</small></td><td class="r" style="font-weight:400">${L(p.envio)}</td></tr>` : ""}<tr><td colspan="2">Total</td><td class="r">${L(p.total + (envio ? p.envio : 0))}</td></tr></tfoot></table></div>
+    ${p.comprobanteFoto ? `<div class="card">${H("Comprobante de pago", "pedidos")}${comprobanteFoto(p)}</div>` : ""}
     ${chat(p) ? `<div class="card">${H("Conversación", "personas")}${chat(p)}</div>` : ""}
     <div class="card">${H("Actividad", "actividad")}<ol class="linea-t">${hechos.map(([k, t]) => `<li><span>${t}</span><small>${fechaHora(p[k])}</small></li>`).join("")}</ol></div>`;
   botones(f);
