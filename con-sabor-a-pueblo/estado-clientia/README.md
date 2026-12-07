@@ -15,3 +15,9 @@ rodrigo pidió guiarse de corporaciones grandes, con "Automatizá tu negocio" y 
 - `opcion-2.png`: colaboración tipo Nike × (dos logos, "Pedidos en automático.", foto real a su tamaño).
 - `opcion-3.png`: tipo Salesforce/Stripe (azul marino, pasos 1-2-3, teléfono, botón azul).
 El chat del teléfono es ilustrativo, sin precios. Regenerar con Playwright desde `opcion-N.html` a 1080x1920.
+
+## Serie final (07-12)
+- `opcion-1.png`: devuelta a la versión del PR #246 (rodrigo dijo que la del #247, más vacía, quedó fea).
+- `opcion-4.png`: igual que la 1 pero como anuncio de Apple: iPhone grande cortado abajo, número en píldora bajo el titular.
+- `opcion-5.png`: "Vos cociná. El chat atiende." con el chat de un pedido.
+- `opcion-6.png`: solo texto en amarillo, "Hecho por hondureños, para negocios hondureños."
