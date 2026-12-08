@@ -13,9 +13,10 @@ const digits = n => String(n || "").replace(/\D/g, "");
 
 function fichaTexto(p, fmt = L, relevo = false) {
   if (p.tipo === "persona") return {
-    titulo: `${p.nombre || "Un cliente"} pidió hablar con una persona · ${p.sucursal}`,
+    titulo: p.comprobante ? `Comprobante de pago ${p.n} · ${p.sucursal}` : `${p.nombre || "Un cliente"} pidió hablar con una persona · ${p.sucursal}`,
     // with Meta the owner answers by swiping this notice: the bot sends his text from the business number (wa.me would open his personal chat)
     lineas: [`👤 ${p.nombre || "Sin nombre"} · +${digits(p.tel)}`, p.motivo ? `💬 ${p.motivo}` : null,
+      p.comprobante ? `Revise que el dinero esté en la cuenta y toque *Pago recibido* (o conteste *OK ${String(p.n).replace(/\D/g, "")}*): al cliente le llega que su pago fue recibido.` : null,
       `Responder: https://wa.me/${digits(p.tel)}`, relevo ? "(Opcional: deslice este aviso y escriba, y le llega al cliente desde el número del negocio.)" : null].filter(Boolean),
   };
   if (p.tipo === "reservacion") return {
@@ -62,18 +63,45 @@ function createNotifier({ client, canal, from, contentSid, sandbox, owner, negoc
     return [...new Set([owner, b && b.whatsapp].map(waAddr).filter(Boolean))];
   }
 
+  // "talk to a person" notices outside the owner's 24 h window go as paid templates, one per customer (on a busy
+  // day that's hundreds). There, the first goes out and the rest wait: at most one summary every AGRUPAR minutes
+  // ("3 clientes más esperando"). Receipts and real orders always go one by one. negocio.avisos.agruparMin: 0 = off
+  const AGRUPAR = (negocio.avisos && negocio.avisos.agruparMin != null ? +negocio.avisos.agruparMin : 30) * 60e3;
+  const juntar = p => AGRUPAR > 0 && p.tipo === "persona" && !p.comprobante;
+  const grupos = new Map();   // number -> { ultimo, pendientes: [p], timer }
+  function agrupar(n, p, mandarYa) {
+    const g = grupos.get(n) || { ultimo: 0, pendientes: [], timer: null };
+    grupos.set(n, g);
+    if (Date.now() - g.ultimo >= AGRUPAR && !g.timer) { g.ultimo = Date.now(); return mandarYa(); }
+    g.pendientes.push(p);
+    if (!g.timer) {
+      g.timer = setTimeout(() => {
+        const ps = g.pendientes.splice(0); g.timer = null; g.ultimo = Date.now();
+        if (!ps.length) return;
+        const pierna = ps.filter(x => /pierna/i.test(x.motivo || "")).length;
+        const t = { titulo: `${ps.length} ${ps.length === 1 ? "cliente más quiere" : "clientes más quieren"} hablar con una persona`,
+          lineas: [pierna ? `${pierna} por pierna` : null, `Últimos: ${ps.slice(-3).map(x => "+" + digits(x.tel)).join(", ")}`, "Véalos en su WhatsApp Business o en el panel, en Por atender. Si me escribe aquí, los avisos le llegan uno por uno y gratis por 24 horas."].filter(Boolean) };
+        enviar(n, `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`, t).catch(() => {});
+      }, Math.max(0, g.ultimo + AGRUPAR - Date.now()));
+      if (g.timer.unref) g.timer.unref();
+    }
+    log(`[aviso agrupado a ${n}] ${p.n}: sale en el resumen`);
+    return Promise.resolve(null);
+  }
+
   return {
     destinos,
     // the customer's pin as a WhatsApp location (only Meta can send one; with Twilio the map link in the text is enough)
     ubicacion: (to, u) => canal && canal.ubicacion ? canal.ubicacion(to, u) : Promise.resolve(null),
-    async ficha(p) {
+    async ficha(p, media = null) {
       const t = fichaTexto(p, negocio.L, !!(canal && canal.vio)), to = destinos(p.sucursal);
       const body = `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`;
       if (!to.length) { log(`[aviso sin destino: falta OWNER_WHATSAPP]\n${body}`); return []; }
       // one tap instead of typing: the button's id comes back as the command
       const num = String(p.n || "").replace(/\D/g, "");
-      const botones = p.tipo === "pedido" && ["nuevo", "cocina"].includes(p.estado) ? [{ id: `LISTO ${num}`, title: "✅ Listo" }, { id: "pedidos", title: "📋 Pendientes" }] : null;
-      return Promise.all(to.map(n => enviar(n, body, t, null, botones)));
+      const botones = p.tipo === "pedido" && ["nuevo", "cocina"].includes(p.estado) ? [{ id: `LISTO ${num}`, title: "✅ Listo" }, { id: "pedidos", title: "📋 Pendientes" }]
+        : p.tipo === "persona" && p.comprobante ? [{ id: `OK ${num}`, title: "✅ Pago recibido" }] : null;
+      return Promise.all(to.map(n => juntar(p) && canal && canal.abierta && !canal.abierta(n) ? agrupar(n, p, () => enviar(n, body, t, media, botones)) : enviar(n, body, t, media, botones)));
     },
     // to the customer, when the kitchen marks the order as ready
     listo(p) {
@@ -107,6 +135,11 @@ function createNotifier({ client, canal, from, contentSid, sandbox, owner, negoc
       const monto = negocio.L(p.anticipo || p.total);
       if (p.encargo || (p.diaFecha && p.tanda)) return enviar(waAddr(p.tel), `✅ Recibimos su pago del pedido *${p.n}* (${monto}). Su apartado quedó confirmado para el *${p.dia}*.${p.anticipo ? ` El resto (${negocio.L(p.total - p.anticipo)}) se paga al recibir.` : ""} ¡Gracias!`);
       return enviar(waAddr(p.tel), `✅ Recibimos su pago del pedido *${p.n}* (${monto}). Ya está en cocina; le avisamos por aquí cuando esté listo.`);
+    },
+    // to the customer, when the owner taps "Pago recibido" on a receipt the AI passed on
+    pagoComprobante(p) {
+      const g = p.pago || {};
+      return enviar(waAddr(p.tel), `✅ ${negocio.nombre} recibió su pago${g.monto ? ` de ${g.monto}` : ""}${g.para ? `, para ${g.para}` : ""}. ¡Muchas gracias!`);
     },
     enviar,
   };

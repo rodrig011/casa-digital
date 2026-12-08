@@ -193,7 +193,7 @@ function ejecutar(N, name, input, ctx) {
     case "comprobante_recibido": {
       const t = k => String(input[k] || "").replace(/\s+/g, " ").trim().slice(0, 80);
       const datos = [t("monto") && "monto " + t("monto"), t("banco"), t("nombre") && "a nombre de " + t("nombre"), t("referencia") && "ref. " + t("referencia"), t("fecha"), t("para") && "para " + t("para")].filter(Boolean).join(", ");
-      ctx.comprobante = { motivo: `Mandó un comprobante de pago${datos ? ": " + datos : ""}. Revíselo en el chat y confírmele`, sucursal: b(input.sucursal).nombre };
+      ctx.comprobante = { motivo: `Mandó un comprobante de pago${datos ? ": " + datos : ""}. Revíselo en el chat y confírmele`, sucursal: b(input.sucursal).nombre, pago: { monto: t("monto"), para: t("para") } };
       return { ok: true, nota: "Ya se le avisó al dueño. Dígale al cliente: «Recibimos su comprobante 👍 El dueño lo revisa y le confirma por aquí.» NO diga que el pago está confirmado ni que su pedido o apartado quedó listo." };
     }
     case "pasar_a_persona": {

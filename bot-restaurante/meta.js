@@ -141,7 +141,7 @@ function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaL
 
   // the customer's pin, forwarded to the driver as a real WhatsApp location
   const ubicacion = (to, u) => mandar(to, { type: "location", location: { latitude: u.lat, longitude: u.lng, ...(u.nombre ? { name: u.nombre } : {}), ...(u.direccion ? { address: u.direccion } : {}) } }).catch(e => { log(`[meta] la ubicación no salió a ${to}: ${e.message}`); return null; });
-  return { responder, enviar, reenviable, bajar, firmaOk, formato, codigo, ubicacion, vio };
+  return { responder, enviar, reenviable, bajar, firmaOk, formato, codigo, ubicacion, vio, abierta };
 }
 
 // the messages inside one webhook post: [{ id, from, nombre, text, foto, ubic }]; ubic = the customer's location pin
