@@ -1975,3 +1975,23 @@ test("meta: fuera de 24 h el aviso lleva botones con la plantilla que los tiene;
   const [m] = mensajesMeta({ entry: [{ changes: [{ value: { messages: [{ id: "w1", from: "50499990000", type: "button", button: { payload: "LISTO 1030", text: "✅ Listo" } }] } }] }] });
   assert.equal(m.text, "LISTO 1030");
 });
+
+test("avisos agrupados: fuera de las 24 h los 'hablar con una persona' van en un resumen; comprobantes y ventana abierta, uno por uno", async () => {
+  const { createNotifier } = require("./avisos");
+  const N = cargarNegocio("negocios/libbys-cajun.json");
+  N.avisos = { ...(N.avisos || {}), agruparMin: 0.001 };   // 60 ms
+  const mandados = []; let abierta = false;
+  const canal = { enviar: async (to, body) => { mandados.push(body); return {}; }, abierta: () => abierta, vio: () => {} };
+  const av = createNotifier({ canal, owner: "+504 9999-0000", negocio: N, log: () => {} });
+  const per = i => ({ tipo: "persona", n: "AS-" + (2000 + i), tel: "+5049555000" + i, sucursal: N.sucursales[0].nombre, motivo: i === 2 ? "Quiere pierna para el 24" : "Pregunta" });
+  await av.ficha(per(1)); await av.ficha(per(2)); await av.ficha(per(3));
+  assert.equal(mandados.length, 1, "solo el primero sale de una vez");
+  await av.ficha({ ...per(4), comprobante: true });
+  assert.equal(mandados.length, 2, "el comprobante no espera");
+  await new Promise(r => setTimeout(r, 150));
+  assert.equal(mandados.length, 3);
+  assert.match(mandados[2], /2 clientes más quieren hablar con una persona/); assert.match(mandados[2], /1 por pierna/);
+  abierta = true;
+  await av.ficha(per(5)); await av.ficha(per(6));
+  assert.equal(mandados.length, 5, "con la ventana abierta van todos (gratis)");
+});
