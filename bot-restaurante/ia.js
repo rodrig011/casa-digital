@@ -12,6 +12,12 @@ const MODELO = "claude-haiku-5-5";
 const MAX_TURNOS = 20;          // mensajes del cliente que se guardan en la sesión
 const MAX_VUELTAS = 5;          // llamadas a la API por mensaje (herramientas incluidas)
 
+// owner notes: a plain string, or { texto, desde, hasta } (AAAA-MM-DD, Honduras time) that shows only in those days
+function notasVigentes(N, now = Date.now()) {
+  const hoy = new Date(new Date(now).getTime() - 6 * 3600e3).toISOString().slice(0, 10);
+  return (Array.isArray(N.notas) ? N.notas : []).filter(x => typeof x === "string" || (x && x.texto && (!x.desde || hoy >= x.desde) && (!x.hasta || hoy <= x.hasta))).map(x => typeof x === "string" ? x : x.texto);
+}
+
 function system(N) {
   const apps = (N.domicilio.apps || []).map(a => a.nombre + (a.url ? ` (${a.url})` : "")).join(", ");
   return `Usted es el asistente de WhatsApp de ${N.nombre}, un restaurante en ${N.pais}. Atiende a clientes que preguntan por el menú, los precios, las sucursales, o que quieren hacer un pedido${N.domicilio.propio ? " para recoger o a domicilio" : " para recoger"}${N.reservaciones ? " o reservar una mesa" : ""}.
@@ -27,7 +33,7 @@ Lo que sabe del restaurante (no afirme nada más):
 - Menú, precios, sucursales, direcciones, teléfonos y horarios: solo lo que devuelven las herramientas ver_menu y sucursales. Si un horario viene vacío, diga que una persona de la sucursal se lo confirma.
 - ${N.domicilio.propio ? (N.repartidores && N.repartidores.length ? "Hace envíos a domicilio. El precio del envío lo pone el repartidor según la distancia: después de crear el pedido se lo dice por este chat y el cliente lo acepta antes de que vaya a cocina. No dé un precio de envío. Explíquelo en una frase corta y clara, por ejemplo: \"El envío depende de la distancia: apenas hagamos el pedido, el repartidor le dice por aquí cuánto es y usted decide.\"" : "Hace envíos a domicilio: una persona le confirma el costo y el tiempo.") : (N.domicilio.hoyNo ? "HOY NO HAY ENVÍOS A DOMICILIO: si el cliente pide envío, dígale en una frase que no hay envíos, que es solo para recoger en el local, y cuándo abre según el horario de la sucursal." : `No tiene envío propio.${apps ? ` A domicilio se pide por ${apps}.` : ""} Aquí se toman pedidos para recoger.`)}
 - ${N.pago ? "Pago: " + N.pago : "La forma de pago la confirma una persona de la sucursal."}
-${Array.isArray(N.notas) && N.notas.length ? N.notas.map(x => `- Dato del dueño: ${String(x).slice(0, 300)}\n`).join("") : ""}${N.bienvenida ? `- Aviso del dueño que el cliente ya recibió (no lo repita completo; úselo para contestar y no lo contradiga): «${String(N.bienvenida).replace(/\s+/g, " ").slice(0, 1500)}»\n` : ""}${N.tiempoPreparacion ? `- Tiempo aproximado de preparación: ${N.tiempoPreparacion}.\n` : ""}
+${notasVigentes(N).map(x => `- Dato del dueño: ${x.slice(0, 400)}\n`).join("")}${N.bienvenida ? `- Aviso del dueño que el cliente ya recibió (no lo repita completo; úselo para contestar y no lo contradiga): «${String(N.bienvenida).replace(/\s+/g, " ").slice(0, 1500)}»\n` : ""}${N.tiempoPreparacion ? `- Tiempo aproximado de preparación: ${N.tiempoPreparacion}.\n` : ""}
 Cómo toma un pedido:
 - Use ver_menu antes de nombrar productos o precios. Use los nombres exactos del menú.
 ${menuFotos(N) ? "- Cuando el cliente pide el menú o la carta, el sistema ya le manda las fotos del menú y el link: no escriba el menú completo; pregúntele qué se le antoja y en qué sucursal lo recoge.\n" : ""}- Necesita: los productos y cantidades, ${N.variasSucursales ? "la sucursal, " : ""}${N.cupos ? `${N.cupos.salsas.length ? "la salsa de cada combo, " : ""}el día y la tanda (de ver_cupos), si lo recoge o se lo llevan (y la dirección completa con una seña; el costo del envío lo confirma una persona)` : N.domicilio.propio ? "si lo recoge (y a qué hora pasa) o se lo llevan (y la dirección completa con una seña; el costo del envío lo confirma una persona)" : "la hora en que pasa"} y el nombre.
@@ -279,4 +285,4 @@ function createIA({ negocio, apiKey, model, client, timeoutMs = 11000, maxTokens
   return { model, turn, get SYSTEM() { return system(negocio); }, get TOOLS() { return tools(negocio); } };
 }
 
-module.exports = { createIA, MODELO, ejecutar, system, tools };
+module.exports = { notasVigentes, createIA, MODELO, ejecutar, system, tools };
