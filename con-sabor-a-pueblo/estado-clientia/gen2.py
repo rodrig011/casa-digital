@@ -40,14 +40,24 @@ B=page('''
 .b-b{position:absolute;left:0;right:0;top:1715px;display:flex;flex-direction:column;align-items:center;gap:22px}
 ''',f'<div class="ph"></div><div class="b-h">Vos cociná.<br><span>El chat atiende.</span></div>{phone}<div class="b-b">{pill("#F5F5F7","#000")}<div class="ft" style="color:#A1A1A6">Con Sabor a Pueblo × Clientia Tech</div></div>','#000')
 
-# C: blanco tipo Apple, el iPhone baja desde arriba y se corta
+# C: blanco tipo Apple, el iPhone baja desde arriba y se corta (pulida 12-08)
 C=page('''
-.ip{top:-190px;transform:scale(1.5);transform-origin:50% 0;background:linear-gradient(135deg,#f4f4f5 0%,#c7c9cc 15%,#9a9da1 40%,#c9cbce 65%,#eeeff0 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 30px 60px rgba(0,0,0,.18)}
+body{background:linear-gradient(180deg,#FFFFFF 0%,#F5F5F7 55%,#ECECEF 100%)}
+.ip{top:-584px;transform:scale(1.8);transform-origin:50% 0;
+ background:linear-gradient(90deg,#b9bbbe 0%,#e9eaec 6%,#cfd1d4 14%,#a9acb0 50%,#cfd1d4 86%,#e9eaec 94%,#b9bbbe 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -2px 3px rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.12),0 24px 40px rgba(0,0,0,.12),0 60px 90px rgba(0,0,0,.10)}
+.ip .btn{background:linear-gradient(90deg,#a0a3a7,#e6e7e9,#a0a3a7)}
 .floor{display:none}
-.c-h{position:absolute;left:0;right:0;top:1250px;text-align:center;font:800 124px/1.04 "Jakarta";letter-spacing:-.05em;color:#1D1D1F}
-.c-h span{color:#E0A100}
-.c-b{position:absolute;left:0;right:0;top:1560px;display:flex;flex-direction:column;align-items:center;gap:40px}
-''',f'{phone}<div class="c-h">Tu WhatsApp,<br><span>en automático.</span></div><div class="c-b">{pill("#1D1D1F","#fff")}{logos(False)}</div>','#F5F5F7')
+.ip .bc{display:none}
+.c-sh{position:absolute;left:260px;right:260px;top:1045px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.16),transparent)}
+.c-h{position:absolute;left:0;right:0;top:1135px;text-align:center;font:800 128px/1.08 "Jakarta";letter-spacing:-.05em;color:#1D1D1F}
+.c-h span{color:#E5A600}
+.c-s{position:absolute;left:0;right:0;top:1440px;text-align:center;font:500 36px/1.3 "Figtree";color:#6E6E73}
+.c-b{position:absolute;left:0;right:0;top:1545px;display:flex;justify-content:center}
+.c-f{position:absolute;left:0;right:0;top:1730px;display:flex;justify-content:center;align-items:center;gap:16px;font:600 26px/1 "Figtree";color:#1D1D1F}
+.c-f .lgs .l1,.c-f .lgs .l2{width:56px;height:56px}.c-f .lgs .l2 img{width:26px}.c-f .lgs .xx{font-size:26px}
+.c-f .sep{width:1px;height:34px;background:#C7C7CC;margin:0 6px}
+''',f'{phone}<div class="c-sh"></div><div class="c-h">Tu WhatsApp,<br><span>en automático.</span></div><div class="c-s">Contesta y toma pedidos por vos, día y noche.</div><div class="c-b">{pill("#1D1D1F","#fff")}</div><div class="c-f">{logos(False)}<span class="sep"></span>Con Sabor a Pueblo × Clientia Tech</div>','#F5F5F7')
 
 # D: lista de chats, todos contestados
 rows=[('MJ','#E57373','María José','Listo, ya anoté su pedido 🙌','12:41'),('CA','#64B5F6','Carlos A.','Se lo enviamos a la colonia Kennedy','12:38'),
