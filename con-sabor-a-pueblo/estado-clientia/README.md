@@ -44,3 +44,8 @@ rodrigo dijo que todo se veía "muy código" y pidió que pareciera hecho en Ill
 - `poster-1.png`: chicharrón real recortado (rembg) con borde blanco tipo sticker y sombra dura, rayos de fondo con grano, franja café con titular en Big Shoulders, globo de diálogo vectorial, estrella "Contesta 24/7" y cinta con el WhatsApp de Clientia.
 
 - `poster-2.png`: línea editorial tipo revista (papel crema, Instrument Serif, foto real enmarcada con pie de foto en mono). Producto con el nombre de su TikTok: "Chicharrones de panceta".
+
+## Ronda 12-08: de vuelta al celular
+rodrigo rechazó poster-1/poster-2 y dijo que le gustaban más las del celular.
+- `celular-1.png`: opcion-1 pulida (fondo negro, brillo amarillo, iPhone más grande con sombra, subtítulo de una línea).
+- `celular-2.png`: la misma, en fondo amarillo de Con Sabor con iPhone negro.
