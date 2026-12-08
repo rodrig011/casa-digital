@@ -49,3 +49,4 @@ rodrigo dijo que todo se veía "muy código" y pidió que pareciera hecho en Ill
 rodrigo rechazó poster-1/poster-2 y dijo que le gustaban más las del celular.
 - `celular-1.png`: opcion-1 pulida (fondo negro, brillo amarillo, iPhone más grande con sombra, subtítulo de una línea).
 - `celular-2.png`: la misma, en fondo amarillo de Con Sabor con iPhone negro.
+- v3 (12-08): iPhone 30% más grande, marco de titanio con reflejos, líneas de antena, cámara en la isla.
