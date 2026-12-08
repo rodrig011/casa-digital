@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><style>
+@font-face{font-family:IS;src:url(fuentes/InstrumentSerif-Regular.ttf)}
+@font-face{font-family:IS;font-style:italic;src:url(fuentes/InstrumentSerif-Italic.ttf)}
+@font-face{font-family:Figtree;src:url(fuentes/figtree.woff2) format("woff2-variations");font-weight:300 900}
+@font-face{font-family:Mono;src:url(fuentes/plex-mono.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden}
+body{background:#F3EDE2;color:#1C1511;font-family:Figtree;position:relative}
+.grain{position:absolute;inset:0;opacity:.22}
+.m{position:absolute;left:72px;right:72px}
+.lab{font-family:Mono;font-size:22px;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;color:#5b4a3e}
+.rule{height:2px;background:#1C1511}
+h1{font-family:IS;font-weight:400;font-size:178px;line-height:.9;letter-spacing:-.025em}
+h1 em{font-style:italic;color:#B5560F}
+.ph{overflow:hidden;height:720px}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.cap{font-family:Mono;font-size:21px;line-height:1.5;color:#5b4a3e;display:flex;gap:26px}
+.cap b{font-weight:400;color:#1C1511;white-space:nowrap}
+.q{font-family:IS;font-style:italic;font-size:62px;line-height:1}
+.num{display:flex;align-items:center;gap:16px;font-size:40px;font-weight:700;letter-spacing:-.01em}
+.dot{width:16px;height:16px;border-radius:50%;background:#25D366}
+.lg{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:600}
+.lg span.a{width:52px;height:52px;border-radius:50%;overflow:hidden}.lg span.a img{width:100%;height:100%;display:block}
+.lg span.b{width:52px;height:52px;border-radius:50%;background:#1C1511;display:grid;place-items:center}.lg span.b img{width:22px}
+</style></head><body>
+<svg class="grain" width="1080" height="1920"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .5 0"/></filter><rect width="1080" height="1920" filter="url(#g)"/></svg>
+<div class="m lab" style="top:150px"><span>Con Sabor a Pueblo × Clientia Tech</span><span>Tegucigalpa</span></div>
+<div class="m rule" style="top:192px"></div>
+<h1 class="m" style="top:240px">Sus pedidos,<br><em>en automático.</em></h1>
+<div class="m ph" style="top:640px"><img src="img/foto-chicharron.jpg"></div>
+<div class="m cap" style="top:1385px"><b>N.º 01</b><span>Chicharrones de panceta de Con Sabor a Pueblo. Sus mensajes de WhatsApp los contesta un chat automático hecho por Clientia Tech.</span></div>
+<div class="m rule" style="top:1520px"></div>
+<p class="m q" style="top:1565px">¿Lo querés para tu negocio?</p>
+<div class="m" style="top:1665px;display:flex;justify-content:space-between;align-items:center">
+<div class="num"><span class="dot"></span>WhatsApp +1 765 543 4251</div>
+<div class="lg"><span class="a"><img src="img/logo-sabor.svg"></span><span class="b"><img src="img/clientia.svg"></span></div></div>
+</body></html>
