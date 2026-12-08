@@ -14,6 +14,7 @@ BASE='''
 .lgs{display:flex;align-items:center;gap:18px}.lgs .l1,.lgs .l2{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
 .lgs .l1 img{width:100%;height:100%}.lgs .l2 img{width:38px}.lgs .xx{font-size:36px;font-weight:300}
 .ft{font:600 25px/1 "Figtree"}
+.ip .ant{display:none}
 '''
 def page(extra,body,bg):
     return f'<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="opciones.css"><style>{css}{BASE}body{{background:{bg}}}{extra}</style></head><body>{body}</body></html>'
@@ -40,24 +41,39 @@ B=page('''
 .b-b{position:absolute;left:0;right:0;top:1715px;display:flex;flex-direction:column;align-items:center;gap:22px}
 ''',f'<div class="ph"></div><div class="b-h">Vos cociná.<br><span>El chat atiende.</span></div>{phone}<div class="b-b">{pill("#F5F5F7","#000")}<div class="ft" style="color:#A1A1A6">Con Sabor a Pueblo × Clientia Tech</div></div>','#000')
 
-# C: blanco tipo Apple, el iPhone baja desde arriba y se corta (pulida 12-08)
+# C: blanco tipo Apple, iPhone completo arriba y texto abajo (12-08: cortado se veía raro)
 C=page('''
 body{background:linear-gradient(180deg,#FFFFFF 0%,#F5F5F7 55%,#ECECEF 100%)}
-.ip{top:-584px;transform:scale(1.8);transform-origin:50% 0;
- background:linear-gradient(90deg,#b9bbbe 0%,#e9eaec 6%,#cfd1d4 14%,#a9acb0 50%,#cfd1d4 86%,#e9eaec 94%,#b9bbbe 100%);
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -2px 3px rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.12),0 24px 40px rgba(0,0,0,.12),0 60px 90px rgba(0,0,0,.10)}
-.ip .btn{background:linear-gradient(90deg,#a0a3a7,#e6e7e9,#a0a3a7)}
+.ip{top:60px;transform:scale(1.13);transform-origin:50% 0;height:932px;border-radius:75px;padding:5px;
+ background:linear-gradient(90deg,#9f9b95 0%,#d6d2cc 5%,#bebab3 12%,#a9a59f 50%,#bebab3 88%,#d6d2cc 95%,#9f9b95 100%);
+ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 0 1px 1px rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.08),0 40px 80px -20px rgba(0,0,0,.28),0 90px 140px -60px rgba(0,0,0,.22)}
+.ip .bz{border-radius:70px;padding:12px}
+.ip .sc{border-radius:58px;background:#0B141A}
+.ip .gl{display:none}
+.ip .btn{width:5px;border-radius:2px;background:linear-gradient(90deg,#8e8b86,#d0ccc6,#8e8b86)}
+.ip .l1{top:170px;height:44px}.ip .l2{top:285px;height:64px}.ip .l3{top:365px;height:64px}.ip .r1{top:285px;height:105px}
+.ip .di{width:133px;height:39px;top:12px;border-radius:20px}.ip .di::after{right:14px;top:13px;width:12px;height:12px}
+.ip .sb{background:#121212;height:57px;font-size:18px}
+.ip .hd{background:#121212;border-bottom:.5px solid rgba(255,255,255,.08)}.ip .hd b{font-size:18px}.ip .hd small{font-size:13px}.ip .hd .av{width:38px;height:38px}
+.ip .in{background:#121212;border-top:.5px solid rgba(255,255,255,.08)}
+.ip .ch{background-image:radial-gradient(rgba(255,255,255,.025) 1.2px,transparent 1.3px)}
+.ip .bb{font-size:18px;line-height:1.3;border-radius:9px!important;margin:0 8px}
+.ip .bb .t{font-size:11.5px}
+.ip .bb::after{content:"";position:absolute;bottom:0;width:11px;height:15px;background:inherit;-webkit-mask-size:100% 100%}
+.ip .me::after{right:-10px;-webkit-mask-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'><path d='M0 0C0 8 4 13 12 16H0Z'/></svg>\")}
+.ip .yo::after{left:-10px;-webkit-mask-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'><path d='M12 0C12 8 8 13 0 16H12Z'/></svg>\")}
+.ip .me{border-bottom-right-radius:0!important}.ip .yo{border-bottom-left-radius:0!important}
 .floor{display:none}
-.ip .bc{display:none}
-.c-sh{position:absolute;left:260px;right:260px;top:1045px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.16),transparent)}
-.c-h{position:absolute;left:0;right:0;top:1135px;text-align:center;font:800 128px/1.08 "Jakarta";letter-spacing:-.05em;color:#1D1D1F}
+.c-sh{position:absolute;left:290px;right:290px;top:1120px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.16),transparent)}
+.c-h{position:absolute;left:0;right:0;top:1190px;text-align:center;font:800 122px/1.08 "Jakarta";letter-spacing:-.05em;color:#1D1D1F}
 .c-h span{color:#E5A600}
-.c-s{position:absolute;left:0;right:0;top:1440px;text-align:center;font:500 36px/1.3 "Figtree";color:#6E6E73}
-.c-b{position:absolute;left:0;right:0;top:1545px;display:flex;justify-content:center}
-.c-f{position:absolute;left:0;right:0;top:1730px;display:flex;justify-content:center;align-items:center;gap:16px;font:600 26px/1 "Figtree";color:#1D1D1F}
+.c-s{position:absolute;left:0;right:0;top:1468px;text-align:center;font:500 36px/1.3 "Figtree";color:#6E6E73}
+.c-b{position:absolute;left:0;right:0;top:1585px;flex-direction:column;align-items:center;gap:14px;display:flex;justify-content:center}
+.c-f{position:absolute;left:0;right:0;top:1790px;display:flex;justify-content:center;align-items:center;gap:16px;font:600 26px/1 "Figtree";color:#1D1D1F}
 .c-f .lgs .l1,.c-f .lgs .l2{width:56px;height:56px}.c-f .lgs .l2 img{width:26px}.c-f .lgs .xx{font-size:26px}
+.c-lb{font:600 24px/1 "Figtree";color:#6E6E73;letter-spacing:.01em}
 .c-f .sep{width:1px;height:34px;background:#C7C7CC;margin:0 6px}
-''',f'{phone}<div class="c-sh"></div><div class="c-h">Tu WhatsApp,<br><span>en automático.</span></div><div class="c-s">Contesta y toma pedidos por vos, día y noche.</div><div class="c-b">{pill("#1D1D1F","#fff")}</div><div class="c-f">{logos(False)}<span class="sep"></span>Con Sabor a Pueblo × Clientia Tech</div>','#F5F5F7')
+''',f'{phone}<div class="c-sh"></div><div class="c-h">Tu WhatsApp,<br><span>en automático.</span></div><div class="c-s">Contesta y toma pedidos por vos, día y noche.</div><div class="c-b"><div class="c-lb">WhatsApp de Clientia Tech · empresa hondureña</div>{pill("#1D1D1F","#fff")}</div><div class="c-f">{logos(False)}<span class="sep"></span>Con Sabor a Pueblo × Clientia Tech</div>','#F5F5F7')
 
 # D: lista de chats, todos contestados
 rows=[('MJ','#E57373','María José','Listo, ya anoté su pedido 🙌','12:41'),('CA','#64B5F6','Carlos A.','Se lo enviamos a la colonia Kennedy','12:38'),
@@ -91,3 +107,7 @@ D=page('''
 .d-b{position:absolute;left:0;right:0;top:1712px;display:flex;justify-content:center}
 ''',f'<div class="glow2"></div><div class="d-l">{logos(True)}</div><div class="d-h">Todos los chats,<br><span>contestados.</span></div><div class="d-s">Mientras vos atendés el negocio.</div>{scr}<div class="d-b">{pill("#F5F5F7","#000")}</div>','#000')
 for n,h in zip('abcd',[A,B,C,D]): open(f'cel-poster-{n}.html','w').write(h)
+# C: "Hoy" va antes del aviso de cifrado, como en WhatsApp iOS
+_f='cel-poster-c.html';_s=open(_f).read()
+_e='<div class="e2e">🔒 Los mensajes y las llamadas están cifrados de extremo a extremo.</div><span class="dt">Hoy</span>'
+open(_f,'w').write(_s.replace(_e,'<span class="dt">Hoy</span><div class="e2e">🔒 Los mensajes y las llamadas están cifrados de extremo a extremo.</div>'))
