@@ -50,3 +50,4 @@ rodrigo rechazó poster-1/poster-2 y dijo que le gustaban más las del celular.
 - `celular-1.png`: opcion-1 pulida (fondo negro, brillo amarillo, iPhone más grande con sombra, subtítulo de una línea).
 - `celular-2.png`: la misma, en fondo amarillo de Con Sabor con iPhone negro.
 - v3 (12-08): iPhone 30% más grande, marco de titanio con reflejos, líneas de antena, cámara en la isla.
+- v4 (12-08): el chat del iPhone usa SF Pro, la letra del sistema del iPhone con la que se ve WhatsApp en iOS. La fuente NO está en el repo (licencia de Apple, repo público): para volver a generar, instalá SF Pro (developer.apple.com/fonts) y corré `python3 gen.py`. Nuevos: celular-3 (Vos cociná / El chat vende), celular-4 (amarilla, Respondé al instante), celular-5 (Hecho en Honduras, chat con Clientia).
