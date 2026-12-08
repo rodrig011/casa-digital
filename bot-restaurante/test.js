@@ -1995,3 +1995,24 @@ test("avisos agrupados: fuera de las 24 h los 'hablar con una persona' van en un
   await av.ficha(per(5)); await av.ficha(per(6));
   assert.equal(mandados.length, 5, "con la ventana abierta van todos (gratis)");
 });
+
+test("reenviar: tras una falla, el bot vuelve a mandar su última respuesta con disculpa, solo en el rango y solo una vez por chat", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const ctx = await montar(dir, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, now: () => new Date() });
+  try {
+    await postMeta(ctx, [texto("hola", "50495551111")]);
+    const antes = M.enviados().length;
+    const cookie = await entrar(ctx);
+    const post = b => fetch(ctx.base + "/api/reenviar", { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify(b) });
+    assert.equal((await fetch(ctx.base + "/api/reenviar", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 401);
+    assert.equal((await post({ desde: "25:00", hasta: "1" })).status, 400);
+    const p = await (await post({ desde: "00:00", hasta: "23:59", probar: true })).json();
+    assert.equal(p.cuantos, 1); assert.equal(M.enviados().length, antes, "probar no manda nada");
+    const r = await (await post({ desde: "00:00", hasta: "23:59" })).json();
+    assert.equal(r.enviados, 1);
+    const ult = M.enviados().at(-1);
+    assert.equal(ult.to, "50495551111"); assert.match(JSON.stringify(ult), /Disculpe la demora, tuvimos una falla con WhatsApp/);
+    assert.equal((await (await post({ desde: "00:00", hasta: "23:59", probar: true })).json()).cuantos, 0, "no se manda dos veces");
+  } finally { ctx.srv.close(); }
+});

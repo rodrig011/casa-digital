@@ -684,6 +684,38 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const ahora = Date.now();
     res.json([...callados].filter(([, h]) => h > ahora).map(([tel, hasta]) => ({ tel: "+" + tel, nombre: store.nombre ? store.nombre(tel) || "" : "", hasta: new Date(hasta).toISOString() })));
   });
+  // after an outage (e.g. Meta blocked sends over a payment issue) the bot's replies never arrived: send each chat
+  // whose last word was the bot's, between two Honduras times today, that last reply again with an apology.
+  // Only inside the customer's 24 h window; skips chats the owner answered by hand and business numbers
+  const DISCULPA = "Disculpe la demora, tuvimos una falla con WhatsApp. ";
+  const reenviados = new Map();   // chat -> its "updated" when the reply went again: never twice for the same message
+  function reenviables(desde, hasta) {
+    return store.conversaciones().filter(c => c.updated >= desde && c.updated <= hasta && now() - c.updated < 23 * 3600e3 && !esNegocio(c.tel) && !callados.has(digits(c.tel)) && reenviados.get(c.tel) !== c.updated)
+      .map(c => { const u = c.convo[c.convo.length - 1]; return u && !u[1] && !String(u[0]).startsWith("(Dueño) ") ? { tel: c.tel, texto: String(u[0]), updated: c.updated } : null; }).filter(Boolean);
+  }
+  const horaHN = (hhmm, base) => { const [h, m] = String(hhmm || "").split(":").map(Number); if (!(h >= 0 && h < 24 && m >= 0 && m < 60)) return NaN;
+    const d = new Date(base - 6 * 3600e3); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h + 6, m); };
+  app.post("/api/reenviar", express.json({ limit: "2kb" }), async (req, res) => {
+    if (sinSesion(req, res)) return;
+    const origen = req.get("Origin");
+    if (origen && origen !== `${req.protocol}://${req.get("host")}`) return res.status(403).json({ error: "origen no permitido" });
+    if (!meta) return res.status(409).json({ error: "solo con WhatsApp de Meta" });
+    const ahora = now(); let desde = horaHN(req.body && req.body.desde, ahora), hasta = horaHN(req.body && req.body.hasta, ahora);
+    if (isNaN(desde) || isNaN(hasta)) return res.status(400).json({ error: "horas inválidas (HH:MM)" });
+    if (desde > ahora) { desde -= 864e5; if (hasta > ahora) hasta -= 864e5; }   // e.g. 22:00-23:00 asked just after midnight
+    if (desde > hasta) desde -= 864e5;
+    hasta = Math.min(hasta, ahora);
+    const lista = reenviables(desde, hasta);
+    if (req.body && req.body.probar) return res.json({ cuantos: lista.length });
+    let ok = 0;
+    for (const c of lista) {
+      try { await meta.responder(c.tel, DISCULPA + c.texto); reenviados.set(c.tel, c.updated); ok++; } catch (e) { log(`[reenviar] ${c.tel}: ${e.message}`); }
+      await new Promise(r => setTimeout(r, 300));
+    }
+    bitacora.anotar("reenviar", { correo: panel.usuarioDe(req).correo, cuantos: ok, ip: req.ip });
+    log(`[panel] reenviadas ${ok} de ${lista.length} respuestas (${panel.usuarioDe(req).correo})`);
+    res.json({ cuantos: lista.length, enviados: ok });
+  });
   app.post("/api/atendiendo/bot", express.json({ limit: "2kb" }), (req, res) => {
     if (sinSesion(req, res)) return;
     const origen = req.get("Origin");
