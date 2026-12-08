@@ -42,3 +42,5 @@ Referencia: anuncios de colaboración tipo "Brex × Mode" en Dribbble (los dos l
 rodrigo dijo que todo se veía "muy código" y pidió que pareciera hecho en Illustrator, buscando una skill en GitHub.
 - Se instaló `canvas-design` (skill oficial de Anthropic, github.com/anthropics/skills) en `.claude/skills/canvas-design/`, con sus fuentes.
 - `poster-1.png`: chicharrón real recortado (rembg) con borde blanco tipo sticker y sombra dura, rayos de fondo con grano, franja café con titular en Big Shoulders, globo de diálogo vectorial, estrella "Contesta 24/7" y cinta con el WhatsApp de Clientia.
+
+- `poster-2.png`: línea editorial tipo revista (papel crema, Instrument Serif, foto real enmarcada con pie de foto en mono). Producto con el nombre de su TikTok: "Chicharrones de panceta".
