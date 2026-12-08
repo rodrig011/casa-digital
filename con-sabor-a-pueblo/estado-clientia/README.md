@@ -37,3 +37,8 @@ Referencias revisadas: business.whatsapp.com (foto real de fondo con una burbuja
 Referencia: anuncios de colaboración tipo "Brex × Mode" en Dribbble (los dos logos son el protagonista, una frase, mucho espacio).
 - `colab-1.png`: fondo negro con brillo cálido, los dos logos grandes, "Sus pedidos por WhatsApp, ahora en automático."
 - `colab-2.png`: foto real del chicharrón, "Sabor de pueblo. Atención automática."
+
+## Póster tipo Illustrator (08-12)
+rodrigo dijo que todo se veía "muy código" y pidió que pareciera hecho en Illustrator, buscando una skill en GitHub.
+- Se instaló `canvas-design` (skill oficial de Anthropic, github.com/anthropics/skills) en `.claude/skills/canvas-design/`, con sus fuentes.
+- `poster-1.png`: chicharrón real recortado (rembg) con borde blanco tipo sticker y sombra dura, rayos de fondo con grano, franja café con titular en Big Shoulders, globo de diálogo vectorial, estrella "Contesta 24/7" y cinta con el WhatsApp de Clientia.
