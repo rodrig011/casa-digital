@@ -26,7 +26,7 @@
           "id": "cerdito",
           "nombre": "Cerdito chuko",
           "precio": 220,
-          "desc": "Como el pollo con tajadas pero con cerdito: SÍ lleva tajadas, con repollo encurtido, aderezos y el cerdito horneado desmechado encima."
+          "desc": "Es un PLATO (una porción), NO se vende por libra. Como el pollo con tajadas pero con cerdito: SÍ lleva tajadas, con repollo encurtido, aderezos y el cerdito horneado desmechado encima. Si el cliente pide cerdo, cerdito o pierna horneada POR LIBRAS, se refiere a la Pierna de cerdo horneada deshuesada (L 320 la libra), no a este plato."
         },
         {
           "id": "chicharron-libra",
