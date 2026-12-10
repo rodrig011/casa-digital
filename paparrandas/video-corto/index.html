@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Paparrandas · video corto</title>
+<style>
+@font-face{font-family:"Archivo";src:url(src/archivo.woff2) format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;}
+:root{
+  --ink:#14110C; --paper:#F4EFE4; --mute:#A39886; --rule:#3A332A;
+  --yel:#F0CF4A;            /* el amarillo de su logo */
+  --wa-bg:#EFE7DA; --wa-out:#D6F2C4; --wa-in:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ink);}
+body{font-family:"Archivo",sans-serif;color:var(--paper);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;}
+.scene{position:absolute;inset:0;visibility:hidden;overflow:hidden;background:var(--ink);}
+.pad{position:absolute;left:84px;right:84px;}
+.h{font-stretch:68%;font-weight:800;line-height:.92;letter-spacing:-.012em;text-wrap:balance;}
+.h em{font-style:normal;color:var(--yel);}
+.b{font-stretch:100%;font-weight:450;line-height:1.28;}
+.src{font-size:30px;font-weight:450;color:var(--mute);line-height:1.3;}
+.who{position:absolute;top:84px;left:84px;display:flex;align-items:center;gap:22px;font-size:34px;font-weight:600;}
+.who img{width:84px;height:84px;border-radius:50%;object-fit:cover;}
+.photo{position:absolute;overflow:hidden;border-radius:6px;}
+.photo img{display:block;width:576px;height:1024px;will-change:transform;}  /* tamaño original de sus videos, sin agrandar */
+
+/* 1 · gancho */
+#s1 .photo{top:200px;right:84px;width:576px;height:900px;}
+#s1 .num{top:1130px;font-size:260px;}
+#s1 .l2{top:1390px;font-size:84px;}
+#s1 .src{top:1740px;}
+
+/* 2 · sus burgers y lo que dice su gente */
+#s2 .strip{position:absolute;top:150px;left:0;display:flex;gap:18px;will-change:transform;}
+#s2 .strip figure{width:576px;}
+#s2 .strip .photo{position:relative;height:760px;}
+#s2 .strip .photo img{margin-top:-130px;}
+#s2 figcaption{font-stretch:68%;font-weight:800;font-size:64px;margin-top:20px;}
+#s2 .q{font-size:62px;font-weight:500;line-height:1.16;border-left:8px solid var(--yel);padding-left:36px;}
+#s2 .q1{top:1120px;} #s2 .q2{top:1290px;} #s2 .q3{top:1460px;}
+#s2 .src{top:1730px;}
+
+/* 3 · un solo WhatsApp (fondo amarillo) */
+#s3{background:var(--yel);color:var(--ink);}
+#s3 .h1{top:260px;font-size:140px;}
+#s3 .num{top:640px;font-size:215px;white-space:nowrap;}
+#s3 .quote{top:900px;font-size:62px;font-weight:500;}
+#s3 .l2{top:1240px;font-size:118px;}
+#s3 .src{top:1730px;color:#5E4C22;}
+
+/* 4 · la plancha */
+#s4 .photo{top:150px;left:252px;width:576px;height:860px;}
+#s4 .photo img{margin-top:-60px;}
+#s4 .h1{top:1080px;font-size:132px;}
+#s4 .src{top:1760px;}
+
+/* 5 · el chat */
+#s5 .h1{top:170px;font-size:134px;}
+#s5 .chat{position:absolute;left:84px;right:84px;top:620px;height:1000px;background:var(--wa-bg);border-radius:36px;padding:44px 40px;display:flex;flex-direction:column;gap:22px;color:#111;}
+.m{max-width:80%;padding:24px 30px 26px;border-radius:26px;font-size:40px;line-height:1.24;font-weight:450;}
+.m.c{align-self:flex-end;background:var(--wa-out);border-bottom-right-radius:8px;}
+.m.r{align-self:flex-start;background:var(--wa-in);border-bottom-left-radius:8px;}
+.m b{font-weight:700;}
+#s5 .src{top:1700px;}
+
+/* 6 · llega a cocina: tarjeta del panel */
+#s6 .h1{top:200px;font-size:150px;}
+#s6 .card{position:absolute;left:84px;right:84px;top:640px;background:#fff;color:#1A1A1A;border-radius:34px;overflow:hidden;}
+#s6 .card .top{background:#FF4C00;color:#fff;padding:44px 48px 40px;}
+#s6 .card .top b{display:block;font-size:72px;font-weight:700;letter-spacing:-.01em;}
+#s6 .card .top span{font-size:42px;opacity:.85;}
+#s6 .card .items{padding:24px 48px 0;}
+#s6 .card .it{font-size:72px;font-weight:700;padding:34px 0;border-bottom:3px dashed #ddd;}
+#s6 .card .it:last-child{border-bottom:0;}
+#s6 .card .addr{padding:16px 48px 0;font-size:42px;color:#555;}
+#s6 .card .btn{margin:36px 48px 48px;background:#FF4C00;color:#fff;border-radius:22px;text-align:center;font-size:56px;font-weight:700;padding:26px 0;}
+#s6 .src{top:1720px;}
+
+/* 7 · el panel del dueño */
+.shot{position:absolute;left:150px;top:560px;width:780px;height:1100px;border-radius:30px;overflow:hidden;border:3px solid var(--paper);background:#fff;}
+.shot img{width:780px;display:block;will-change:transform;}
+#s7 .h1{top:200px;font-size:150px;}
+#s7 .src{top:1740px;}
+
+/* 8 · ya trabajamos con */
+#s8 .h1{top:220px;font-size:132px;}
+#s8 .biz{top:620px;display:flex;align-items:center;gap:40px;}
+#s8 .biz img{width:200px;height:200px;border-radius:50%;}
+#s8 .biz b{font-stretch:68%;font-weight:800;font-size:96px;line-height:.95;display:block;}
+#s8 .biz span{font-size:36px;color:var(--mute);}
+#s8 .num{top:960px;font-size:260px;}
+#s8 .l2{top:1210px;font-size:60px;font-weight:450;line-height:1.25;}
+#s8 .src{top:1730px;}
+
+/* 9 · cierre */
+#s9 .h1{top:330px;font-size:210px;}
+#s9 .cta{top:1010px;font-size:54px;font-weight:450;line-height:1.25;color:#E9E1D6;}
+#s9 .wa{top:1250px;font-stretch:68%;font-weight:800;font-size:120px;line-height:1;}
+#s9 .wa small{display:block;font-stretch:100%;font-weight:500;font-size:34px;color:var(--mute);margin-bottom:18px;}
+#s9 .by{position:absolute;left:84px;bottom:110px;display:flex;align-items:center;gap:26px;font-size:40px;font-weight:500;color:#E9E1D6;}
+#s9 .by img{width:74px;height:84px;}
+#s9 .by b{font-weight:700;color:#fff;}
+</style>
+</head>
+<body>
+
+<section class="scene" id="s1">
+  <div class="who" data-in="0.05"><img src="src/logo.jpg" alt="">Para Paparrandas</div>
+  <div class="photo" data-in="0.15"><img id="p1" src="src/diego.jpg" alt=""></div>
+  <div class="pad h num" data-in="0.6">9,999</div>
+  <div class="pad h l2" data-in="1.1">vistas cuando Diego contó<br><em>por qué se llaman Paparrandas.</em></div>
+  <div class="pad src" data-in="1.6">Su TikTok @paparrandas, video del 10 de noviembre. Foto de ese mismo video.</div>
+</section>
+
+<section class="scene" id="s2">
+  <div class="strip">
+    <figure><div class="photo"><img src="src/americana.jpg" alt=""></div><figcaption>Americana</figcaption></figure>
+    <figure><div class="photo"><img src="src/crispy.jpg" alt=""></div><figcaption>Crispy Onion</figcaption></figure>
+    <figure><div class="photo"><img src="src/spicy.jpg" alt=""></div><figcaption>Spicy Jalapeño</figcaption></figure>
+  </div>
+  <div class="pad b q q1" data-in="0.8">“Las mejores hamburguesas”</div>
+  <div class="pad b q q2" data-in="1.4">“Recomendadisimas! Súper buenas”</div>
+  <div class="pad b q q3" data-in="2.0">“Me gustaron todas las veces que las pedí”</div>
+  <div class="pad src" data-in="2.4">Comentarios de su TikTok, palabra por palabra. Fotos de sus propios videos.</div>
+</section>
+
+<section class="scene" id="s3">
+  <div class="pad h h1" data-in="0">Cada publicación<br>termina igual:</div>
+  <div class="pad h num" data-in="0.55">3215-2946</div>
+  <div class="pad b quote" data-in="1.1">“Armá tu pedido al WhatsApp”</div>
+  <div class="pad h l2" data-in="1.9">Toda la gente llega al mismo número.</div>
+  <div class="pad src" data-in="2.4">Así cierran sus videos de TikTok de noviembre y diciembre.</div>
+</section>
+
+<section class="scene" id="s4">
+  <div class="photo" data-in="0"><img id="p4" src="src/cheese.jpg" alt=""></div>
+  <div class="pad h h1" data-in="0.55">Y mientras Diego está en la plancha, <em>¿quién contesta?</em></div>
+  <div class="pad src" data-in="1.2">Cuadro de su video de la Cheeseburger, 17 de noviembre.</div>
+</section>
+
+<section class="scene" id="s5">
+  <div class="pad h h1" data-in="0">Su WhatsApp toma<br><em>el pedido completo.</em></div>
+  <div class="chat" data-in="0.4">
+    <div class="m c" data-in="0.9">Buenas, ¿una Americana y una Spicy Jalapeño a domicilio?</div>
+    <div class="m r" data-in="1.9">¡Con gusto! Una <b>Americana</b> y una <b>Spicy Jalapeño</b>. ¿A qué dirección se las llevamos?</div>
+    <div class="m c" data-in="3.3">Col. Palmira, casa 12, portón café</div>
+    <div class="m r" data-in="4.3">Listo, su pedido ya está en cocina. Le avisamos cuando salga el delivery.</div>
+  </div>
+  <div class="pad src" data-in="0.9">Conversación de ejemplo, con los nombres de sus burgers.</div>
+</section>
+
+<section class="scene" id="s6">
+  <div class="pad h h1" data-in="0">Y llega ordenado <em>a la cocina.</em></div>
+  <div class="card" data-in="0.55">
+    <div class="top"><b>PED-1012 · Ana M.</b><span>7:05 p. m. · hace 1 min</span></div>
+    <div class="items"><div class="it">1 × Americana</div><div class="it">1 × Spicy Jalapeño</div></div>
+    <div class="addr">Col. Palmira, casa 12, portón café</div>
+    <div class="btn">Listo</div>
+  </div>
+  <div class="pad src" data-in="1.1">Así se ve un pedido en el panel de Casa Digital. Pedido de ejemplo.</div>
+</section>
+
+<section class="scene" id="s7">
+  <div class="pad h h1" data-in="0">Usted ve el día <em>en su celular.</em></div>
+  <div class="shot" data-in="0.55"><img id="shot7" src="src/panel-hoy.jpg" alt=""></div>
+  <div class="pad src" data-in="1.1">Panel real de Casa Digital. Las cifras son de ejemplo, no ventas de Paparrandas.</div>
+</section>
+
+<section class="scene" id="s8">
+  <div class="pad h h1" data-in="0">Ya trabajamos<br><em>en Tegucigalpa.</em></div>
+  <div class="pad biz" data-in="0.55"><img src="src/sabor-logo.jpg" alt=""><div><b>Con Sabor<br>a Pueblo</b><span>Comida tradicional hondureña</span></div></div>
+  <div class="pad h num" data-in="1.1">46.7K</div>
+  <div class="pad b l2" data-in="1.6">seguidores en TikTok. Nuestro asistente ya contesta en su WhatsApp.</div>
+  <div class="pad src" data-in="2.1">TikTok @consaborapueblohn, leído el 10 de diciembre de 2026.</div>
+</section>
+
+<section class="scene" id="s9">
+  <div class="pad h h1" data-in="0">¿Lo vemos con <em>su menú?</em></div>
+  <div class="pad b cta" data-in="1.09">Se lo armamos con sus burgers para que lo pruebe antes de decidir nada.</div>
+  <div class="pad wa" data-in="2.18"><small>Escríbanos por WhatsApp</small>+1 (765) 543-4251</div>
+  <div class="by" data-in="3.0"><img src="src/clientia.svg" alt=""><span><b>Casa Digital</b> by Clientia Tech</span></div>
+</section>
+
+<script>
+// "Stylish" (FASSounds), 110 BPM: cada corte cae en un compás.
+const P0 = 0.035, BAR = 4 * 60 / 110, K = k => P0 + BAR * k;
+const SCENES = [["s1",0,2.5],["s2",2.5,4.5],["s3",4.5,6.5],["s4",6.5,8],["s5",8,11],["s6",11,12.5],["s7",12.5,14.5],["s8",14.5,16.5],["s9",16.5,19.5]];
+const TOTAL = K(19.5);
+const EASE = "cubic-bezier(0.23,1,0.32,1)";
+const anims = [];
+function A(el, at, kf, dur = 700, easing = EASE) {
+  const a = el.animate(kf, { delay: at * 1000, duration: dur, fill: "both", easing });
+  a.pause(); anims.push(a); return a;
+}
+for (const [id, a, b] of SCENES) {
+  const sc = document.getElementById(id), t0 = K(a);
+  sc.dataset.a = t0; sc.dataset.b = K(b);
+  sc.querySelectorAll("[data-in]").forEach(el => {
+    A(el, t0 + parseFloat(el.dataset.in), [{ opacity: 0, transform: "translateY(28px) scale(.97)" }, { opacity: 1, transform: "none" }]);
+  });
+}
+const span = id => { const s = document.getElementById(id); return [parseFloat(s.dataset.a), (parseFloat(s.dataset.b) - parseFloat(s.dataset.a)) * 1000]; };
+// paneos lentos (lineales). Las fotos solo se achican o se mueven, nunca pasan de su tamaño original.
+{ const [t, d] = span("s1"); A(document.getElementById("p1"), t, [{ transform: "scale(1)" }, { transform: "scale(.94)" }], d, "linear"); }
+{ const [t, d] = span("s2"); A(document.querySelector("#s2 .strip"), t, [{ transform: "translateX(84px)" }, { transform: "translateX(-760px)" }], d, "linear"); }
+{ const [t, d] = span("s4"); A(document.getElementById("p4"), t, [{ transform: "translateY(0)" }, { transform: "translateY(-80px)" }], d, "linear"); }
+{ const [t, d] = span("s7"); A(document.getElementById("shot7"), t + 1.3, [{ transform: "translateY(0)" }, { transform: "translateY(-420px)" }], d - 1500, "cubic-bezier(0.77,0,0.175,1)"); }
+window.TOTAL = TOTAL;
+window.seek = t => {
+  for (const [id] of SCENES) { const s = document.getElementById(id); s.style.visibility = (t >= +s.dataset.a && t < +s.dataset.b) ? "visible" : "hidden"; }
+  if (t >= +document.getElementById("s9").dataset.a) document.getElementById("s9").style.visibility = "visible";
+  for (const a of anims) a.currentTime = t * 1000;
+};
+const q = new URLSearchParams(location.search).get("t");
+document.fonts.ready.then(() => { window.READY = true; seek(q ? +q : 0); });
+</script>
+</body>
+</html>
