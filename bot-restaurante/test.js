@@ -1311,6 +1311,16 @@ test("menú guardado del panel: la fecha de la pierna y la descripción salen de
   assert.equal(p.encargo.hasta, "2026-12-18"); assert.equal(p.precio, 330); assert.match(p.desc, /HORNEADA/);
 });
 
+test("menú guardado en el panel: un producto nuevo del archivo (chiles rellenos) igual aparece", () => {
+  const { menuGuardadoCon, aplicarMenu } = require("./negocio");
+  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const g = JSON.parse(JSON.stringify(N._crudo.menu)).map(c => ({ ...c, items: c.items.filter(i => i.id !== "chiles-rellenos") }));
+  aplicarMenu(N, menuGuardadoCon(N, g));
+  const ch = N.items.find(i => i.id === "chiles-rellenos");
+  assert.ok(ch, "falta el producto nuevo"); assert.equal(ch.precio, 60);
+  assert.equal(N.items.filter(i => i.id === "chiles-rellenos").length, 1);
+});
+
 test("notas con fechas: el aviso de que se canceló la Villa Navideña se quita solo después del 14", () => {
   const { notasVigentes } = require("./ia");
   const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));

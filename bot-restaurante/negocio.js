@@ -345,7 +345,7 @@ const lineaTexto = (l, fmt = L) => `${l.cantidad} × ${l.nombre}${l.nota ? ` (${
 function menuGuardadoCon(N, guardado) {
   if (!Array.isArray(guardado)) return guardado;
   const delArchivo = new Map(((N._crudo || N).menu || []).flatMap(c => (c.items || []).map(it => [it.id, it])));
-  return guardado.map(c => ({ ...c, items: (c.items || []).map(it => {
+  const menu = guardado.map(c => ({ ...c, items: (c.items || []).map(it => {
     const f = it && delArchivo.get(it.id);
     if (!f) return it;
     const r = { ...f, id: it.id, nombre: it.nombre, precio: it.precio };
@@ -353,6 +353,15 @@ function menuGuardadoCon(N, guardado) {
     if (it.activo === false) r.activo = false; else delete r.activo;
     return r;
   }) }));
+  // products added to the file after the panel saved its menu (e.g. a new dish) still show up
+  const enGuardado = new Set(menu.flatMap(c => c.items.map(it => it && it.id)));
+  for (const c of ((N._crudo || N).menu || [])) {
+    const nuevos = (c.items || []).filter(it => !enGuardado.has(it.id));
+    if (!nuevos.length) continue;
+    const dest = menu.find(m => m.categoria === c.categoria);
+    if (dest) dest.items.push(...nuevos); else menu.push({ ...c, items: nuevos });
+  }
+  return menu;
 }
 function aplicarMenu(N, menu) {
   const p = preparar({ ...(N._crudo || N), menu });
