@@ -11,14 +11,29 @@ const { leerJSON, escribirJSON } = require("./cifrado");
 
 const ABIERTOS = ["por_pagar", "nuevo", "cocina"];
 const tel = t => String(t || "").replace(/\D/g, "");
+// joins two windows of the same chat: the new one usually starts with the tail of the old one
+const igual = (a, b) => a && b && a[0] === b[0] && !!a[1] === !!b[1];
+function unir(viejo, nuevo) {
+  viejo = viejo || []; nuevo = nuevo || [];
+  for (let k = Math.min(viejo.length, nuevo.length); k > 0; k--) {
+    let ok = true;
+    for (let i = 0; i < k && ok; i++) ok = igual(viejo[viejo.length - k + i], nuevo[i]);
+    if (ok) return viejo.concat(nuevo.slice(k));
+  }
+  return viejo.concat(nuevo);
+}
 
 function createStore(dir, { ttlHours = 24, archivoDias = 30, now = () => Date.now(), cifra = null } = {}) {
-  const f = dir ? { pedidos: path.join(dir, "pedidos.json"), sessions: path.join(dir, "sessions.json"), resumen: path.join(dir, "resumen.json"), archivo: path.join(dir, "archivo") } : null;
+  const f = dir ? { pedidos: path.join(dir, "pedidos.json"), sessions: path.join(dir, "sessions.json"), resumen: path.join(dir, "resumen.json"), historial: path.join(dir, "historial.json"), archivo: path.join(dir, "archivo") } : null;
   const read = (file, empty) => leerJSON(file, empty, cifra);
   const write = (file, data) => escribirJSON(file, data, cifra, 1);
 
   const pedidos = f ? read(f.pedidos, []) : [];
   const sessions = new Map(Object.entries(f ? read(f.sessions, {}) : {}));
+  // every chat since the bot started (sessions are dropped after 48 h): tel -> { updated, convo } (last 400 messages per chat)
+  const historial = f ? read(f.historial, {}) : {};
+  const alHistorial = (key, s) => { const k = tel(key) || key, h = historial[k] || { convo: [] };
+    h.convo = unir(h.convo, s.convo).slice(-400); h.updated = s.updated; historial[k] = h; };
   // next order number: global, so two customers never get the same PED number
   const resumen = { seq: 0, faltas: {}, nombres: {}, ...(f ? read(f.resumen, {}) : {}) };
   let seq = pedidos.reduce((m, l) => Math.max(m, +String(l.n || "").replace(/\D/g, "") || 0), Math.max(1000, resumen.seq));
@@ -53,6 +68,7 @@ function createStore(dir, { ttlHours = 24, archivoDias = 30, now = () => Date.no
     const old = Date.now() - ttlHours * 2 * 3600e3;          // drop conversations idle for two TTLs
     for (const [k, v] of sessions) if ((v.updated || 0) < old) sessions.delete(k);
     write(f.sessions, Object.fromEntries(sessions));
+    write(f.historial, historial);
     archivar();
     write(f.pedidos, pedidos);
   }
@@ -68,9 +84,20 @@ function createStore(dir, { ttlHours = 24, archivoDias = 30, now = () => Date.no
       if (s && Date.now() - (s.updated || 0) > ttlHours * 3600e3) { sessions.delete(key); return null; }
       return s || null;
     },
-    setSession(key, s) { s.updated = Date.now(); sessions.set(key, s); later(); },
+    setSession(key, s) { s.updated = Date.now(); sessions.set(key, s); alHistorial(key, s); later(); },
     deleteSession(key) { sessions.delete(key); later(); },
     // every chat still kept (up to two TTLs), newest first: for the panel's "Descargar conversaciones"
+    // everything kept since the start: the history file, plus the chat copies saved with each order/alert (also archived months)
+    todo() {
+      const t = {};
+      const meter = (k, upd, convo) => { k = tel(k) || k; if (!convo || !convo.length) return; const x = t[k] || { tel: k, updated: 0, convo: [] }; x.convo = unir(x.convo, convo); x.updated = Math.max(x.updated, upd || 0); t[k] = x; };
+      const viejos = [];
+      if (f && fs.existsSync(f.archivo)) for (const a of fs.readdirSync(f.archivo).filter(n => /^pedidos-.*\.json$/.test(n)).sort()) viejos.push(...read(path.join(f.archivo, a), []));
+      for (const p of viejos.concat(pedidos).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))) meter(p.tel, new Date(p.fecha).getTime(), p.convo);
+      for (const [k, h] of Object.entries(historial)) meter(k, h.updated, h.convo);
+      for (const [k, s] of sessions) meter(k, s.updated, s.convo);
+      return Object.values(t).sort((a, b) => b.updated - a.updated);
+    },
     conversaciones: () => [...sessions.entries()].filter(([, s]) => (s.convo || []).length).map(([tel, s]) => ({ tel, updated: s.updated || 0, convo: s.convo })).sort((a, b) => b.updated - a.updated),
     addPedido(p) { pedidos.push(p); flush(); return p; },
     getPedido: n => pedidos.find(p => p.n === n) || null,

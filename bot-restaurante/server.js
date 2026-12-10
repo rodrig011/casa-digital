@@ -615,10 +615,11 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (sinSesion(req, res)) return;
     bitacora.anotar("conversaciones", { correo: panel.usuarioDe(req).correo, ip: req.ip });
     const hora = t => new Date(t).toLocaleString("es-HN", { timeZone: "America/Tegucigalpa", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-    const chats = store.conversaciones();
-    const txt = `Conversaciones de ${negocio.nombre} (últimas 48 horas, hasta 40 mensajes por chat). Descargado ${hora(now())}.\nLo que el dueño contestó a mano desde su app sale como «Dueño:» (desde el 7 de diciembre).\n\n`
+    const todo = req.query.todo === "1";
+    const chats = todo ? store.todo() : store.conversaciones();
+    const txt = `Conversaciones de ${negocio.nombre} (${todo ? "todo lo guardado desde que empezó el bot" : "últimas 48 horas, hasta 40 mensajes por chat"}). Descargado ${hora(now())}.\nLo que el dueño contestó a mano desde su app sale como «Dueño:» (desde el 7 de diciembre).\n\n`
       + (chats.map(c => `=== ${c.tel} · último mensaje ${hora(c.updated)} ===\n` + c.convo.map(([t, cliente]) => { t = String(t); const d = !cliente && t.startsWith("(Dueño) "); return `${cliente ? "Cliente" : d ? "Dueño" : "Bot"}: ${(d ? t.slice(8) : t).replace(/\n+/g, "\n    ")}`; }).join("\n")).join("\n\n") || "No hay conversaciones guardadas.") + "\n";
-    res.set("Content-Disposition", `attachment; filename="conversaciones-${now().toISOString().slice(0, 10)}.txt"`).type("text/plain; charset=utf-8").send(txt);
+    res.set("Content-Disposition", `attachment; filename="conversaciones-${todo ? "todo-" : ""}${now().toISOString().slice(0, 10)}.txt"`).type("text/plain; charset=utf-8").send(txt);
   });
   // the business's logo (public: it is on the login page). Only an .svg or .png inside negocios/, served so it can't run anything
   const logoArchivo = negocio.logo && /^negocios\/[\w-]+\.(svg|png)$/.test(negocio.logo) ? path.join(__dirname, negocio.logo) : null;

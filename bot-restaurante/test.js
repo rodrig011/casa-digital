@@ -1371,6 +1371,20 @@ test("panel: Descargar conversaciones baja lo que escribió cada cliente y lo qu
   } finally { ctx.srv.close(); }
 });
 
+test("store: el historial guarda cada chat completo aunque la conversación se borre a las 48 h", () => {
+  const { createStore } = require("./store");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const st = createStore(dir);
+  const s = { convo: [["hola", 1], ["¡Hola!", 0]] }; st.setSession("50491112222", s);
+  s.convo = s.convo.concat([["precio pierna", 1], ["L 320 la libra", 0]]); st.setSession("50491112222", s);
+  st.addPedido({ n: "AS-1", tipo: "persona", tel: "+50493334444", fecha: "2026-11-21T16:00:00Z", estado: "atendido", convo: [["quiero 5 libras", 1], ["Una persona le escribe", 0]] });
+  st.deleteSession("50491112222"); st.flush();
+  const st2 = createStore(dir), todo = st2.todo();
+  const a = todo.find(c => c.tel === "50491112222"), b = todo.find(c => c.tel === "50493334444");
+  assert.deepEqual(a.convo.map(m => m[0]), ["hola", "¡Hola!", "precio pierna", "L 320 la libra"], "sin repetir mensajes");
+  assert.equal(b.convo[0][0], "quiero 5 libras");
+});
+
 test("panel: Cerrar sin avisar cancela un pedido viejo sin escribirle al cliente", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const ctx = await montar(dir, { negocio: "negocios/libbys-cajun.json" });
