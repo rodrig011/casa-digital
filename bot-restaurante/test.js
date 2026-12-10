@@ -1321,6 +1321,15 @@ test("menú guardado en el panel: un producto nuevo del archivo (chiles rellenos
   assert.equal(N.items.filter(i => i.id === "chiles-rellenos").length, 1);
 });
 
+test("menú guardado con «conocidos»: lo que el dueño quitó en el panel no vuelve, lo nuevo del archivo sí", () => {
+  const { menuGuardadoCon, aplicarMenu } = require("./negocio");
+  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const sin = id => JSON.parse(JSON.stringify(N._crudo.menu)).map(c => ({ ...c, items: c.items.filter(i => i.id !== id && i.id !== "chiles-rellenos") }));
+  aplicarMenu(N, menuGuardadoCon(N, { menu: sin("tortillas"), conocidos: ["cerdito", "chicharron-libra", "chicharron-media", "guacamole", "tortillas", "pierna"] }));
+  assert.ok(N.items.find(i => i.id === "chiles-rellenos"), "el nuevo aparece");
+  assert.ok(!N.items.find(i => i.id === "tortillas"), "el quitado no vuelve");
+});
+
 test("notas con fechas: el aviso de que se canceló la Villa Navideña se quita solo después del 14", () => {
   const { notasVigentes } = require("./ia");
   const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));

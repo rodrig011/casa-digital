@@ -342,7 +342,15 @@ const lineaTexto = (l, fmt = L) => `${l.cantidad} × ${l.nombre}${l.nota ? ` (${
 // menu.json (saved from the panel) only owns what the panel edits: name, price, category, branches, available.
 // Everything else (description, minimum, deposit, Christmas order dates) comes from the business file, so a fix there
 // reaches the bot even after the owner saved the menu once from the panel.
+// Saved as { menu, conocidos }: conocidos = the file's product ids when the panel saved, so a product added to
+// the file later (e.g. a new dish) still shows up, while one the owner removed in the panel stays removed.
+// An old save (a bare list) gets every file product it lacks.
 function menuGuardadoCon(N, guardado) {
+  let conocidos = null;
+  if (guardado && !Array.isArray(guardado) && Array.isArray(guardado.menu)) {
+    conocidos = Array.isArray(guardado.conocidos) ? new Set(guardado.conocidos) : null;
+    guardado = guardado.menu;
+  }
   if (!Array.isArray(guardado)) return guardado;
   const delArchivo = new Map(((N._crudo || N).menu || []).flatMap(c => (c.items || []).map(it => [it.id, it])));
   const menu = guardado.map(c => ({ ...c, items: (c.items || []).map(it => {
@@ -356,7 +364,7 @@ function menuGuardadoCon(N, guardado) {
   // products added to the file after the panel saved its menu (e.g. a new dish) still show up
   const enGuardado = new Set(menu.flatMap(c => c.items.map(it => it && it.id)));
   for (const c of ((N._crudo || N).menu || [])) {
-    const nuevos = (c.items || []).filter(it => !enGuardado.has(it.id));
+    const nuevos = (c.items || []).filter(it => !enGuardado.has(it.id) && !(conocidos && conocidos.has(it.id)));
     if (!nuevos.length) continue;
     const dest = menu.find(m => m.categoria === c.categoria);
     if (dest) dest.items.push(...nuevos); else menu.push({ ...c, items: nuevos });
@@ -509,4 +517,5 @@ const MSG_SATURADO = "Ahorita estamos saturados y no podemos tomar pedidos por a
 const textoSaturado = N => N.saturado && N.saturado.activo ? (N.saturado.mensaje || MSG_SATURADO) : null;
 const textoPausa = N => N.pausa && N.pausa.activo ? (N.pausa.mensaje || `En este momento ${N.nombre} no está tomando pedidos por WhatsApp. Por favor escríbanos más tarde.`) : null;
 
-module.exports = { horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
+function idsDelMenu(menu) { return (menu || []).flatMap(c => (c.items || []).map(it => it.id)); }
+module.exports = { idsDelMenu, horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
