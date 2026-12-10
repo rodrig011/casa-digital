@@ -24,7 +24,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const express = require("express");
 const twilio = require("twilio");
-const { cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuGuardadoCon, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado } = require("./negocio");
+const { cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuGuardadoCon, idsDelMenu, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado } = require("./negocio");
 const { createPasarela } = require("./pagos");
 const { createEngine, toText } = require("./engine");
 const { createStore } = require("./store");
@@ -109,6 +109,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const cartaPanel = () => negocio.menu.flatMap(c => (c.items || []).map(it => ({ id: it.id, nombre: it.nombre, categoria: c.categoria, precio: +it.precio, sucursales: it.sucursales || null, activo: it.activo !== false, ...(it.encargo ? { encargo: it.encargo.fecha || "" } : {}), ...(+it.minimo > 1 ? { minimo: +it.minimo } : {}) })));
   // the menu the owner edited in the panel wins over the file's (prices, products, where each one is sold)
   const archivoMenu = cfg.dataDir ? path.join(cfg.dataDir, "menu.json") : null;
+  const idsArchivo = idsDelMenu((negocio._crudo || negocio).menu);   // the file's products, before the panel's save
   if (archivoMenu && fs.existsSync(archivoMenu)) {
     try { aplicarMenu(negocio, menuGuardadoCon(negocio, leerJSON(archivoMenu, null, cifra))); }
     catch (e) { console.log(`Aviso: no se pudo usar el menú guardado desde el panel (${e.message}); uso el del archivo.`); }
@@ -671,7 +672,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (origen && origen !== `${req.protocol}://${req.get("host")}`) return res.status(403).json({ error: "origen no permitido" });
     try { aplicarMenu(negocio, menuDesdePanel(negocio, (req.body || {}).productos)); }
     catch (e) { return res.status(400).json({ error: e.message.replace(/^Revise el archivo del negocio: /, "") }); }
-    if (archivoMenu) escribirJSON(archivoMenu, negocio.menu, cifra, 1);
+    if (archivoMenu) escribirJSON(archivoMenu, { menu: negocio.menu, conocidos: idsArchivo }, cifra, 1);
     const correo = panel.usuarioDe(req).correo;
     bitacora.anotar("menu", { correo, como: `${negocio.items.length} ${negocio.items.length === 1 ? "producto disponible" : "productos disponibles"}`, ip: req.ip });
     log(`[panel] menú: ${negocio.items.map(i => `${i.nombre} ${negocio.L(i.precio)}`).join(", ")} (${correo})`);
