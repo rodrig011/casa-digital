@@ -11,7 +11,7 @@ Todo sale de su propio TikTok @paparrandas (leído el 10 dic 2026) y de la captu
 ## Cómo reciben pedidos
 - WhatsApp **+504 3215-2946** (en la bio y en casi todos los videos: "Armá tu pedido al WhatsApp").
 - Delivery propio y pick up. También en PedidosYa y Bip Bip.
-- No se encontró dirección pública. Dos comentarios del 8 dic preguntan "Ubicación?" y "dónde queda"; otro pregunta "Y tiene menú para eventos?". Sí contestan los comentarios.
+- No se encontró dirección pública. Dos comentarios del 8 dic preguntan "Ubicación?" y "dónde queda"; otro pregunta "Y tiene menú para eventos?". Sí contestan los comentarios. "Ubicación?" no tiene respuesta pública en ningún lado: es un dolor real que el bot contestaría (o pasaría a Diego).
 
 ## Productos (nombres tal como ellos los escriben)
 - **Cheeseburger**: carne smash, queso americano, pepinillos, pan brioche.
@@ -33,7 +33,9 @@ Todo sale de su propio TikTok @paparrandas (leído el 10 dic 2026) y de la captu
 Comentarios reales: "Las mejores hamburguesas", "Recomendadisimas! Súper buenas", "Me gustaron todas las veces que las pedí".
 
 ## Ángulo
-Negocio chico donde el dueño cocina. Todo su marketing manda la gente al WhatsApp. Mientras Diego está en la plancha, alguien tiene que contestar, anotar la orden y la dirección. Propuesta: el WhatsApp toma el pedido completo (burger, papas, dirección, delivery o pick up) y lo pasa ordenado a la cocina; Diego ve el día en su celular. Contesta solo "dónde quedan" y horarios. Plan probable: Pedidos.
+Negocio chico donde el dueño cocina. Todo su marketing manda la gente al WhatsApp. Mientras Diego está en la plancha, alguien tiene que contestar, anotar la orden y la dirección. Propuesta: el WhatsApp toma el pedido completo (burger, papas, dirección, delivery o pick up) y lo pasa ordenado a la cocina; Diego ve el día en su celular. Contesta solo "dónde quedan" y horarios.
+
+Primer WhatsApp (revisado por el consejo, va al 3215-2946): "Buenas, le escribe Rodrigo Herrera, de Casa Digital (Clientia Tech). Vi el video donde cuenta por qué se llaman Paparrandas, y que todas sus publicaciones mandan a pedir por este WhatsApp. Armamos un WhatsApp que toma el pedido completo (burger, dirección, delivery o pick up) y se lo pasa ordenado a la cocina, y usted ve el día desde el celular. Ya trabajamos con Con Sabor a Pueblo aquí en Tegucigalpa. Le hice un video corto de cómo se vería con sus burgers, ¿se lo mando? Si no es Diego quien lee esto, ¿me haría el favor de pasárselo?" Plan probable: Pedidos.
 
 No decir: nada de comisiones de las apps (no tenemos cifras), ninguna promesa de ventas, ningún precio nuestro.
 
