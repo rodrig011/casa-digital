@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es-HN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedidos · Con Sabor a Pueblo</title>
+<meta name="description" content="Arme su pedido de Con Sabor a Pueblo y mándelo por WhatsApp.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FEBE29">
+<link rel="icon" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --marca: #FEBE29;
+    --tinta: #201E1E;
+    --papel: #fbf7ee;
+    --carta: #ffffff;
+    --linea: #e9e1cf;
+    --suave: #6f6a60;
+    --ok: #1f7a3f;
+    --aviso: #8a5a00;
+    --r: 14px;
+    --sale: cubic-bezier(.32,.72,0,1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 16px/1.45 "Archivo", system-ui, sans-serif; font-variation-settings: "wdth" 100; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  img { display: block; max-width: 100%; }
+  .envoltura { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+  /* encabezado */
+  header.tope { background: var(--marca); padding: calc(18px + env(safe-area-inset-top)) 0 22px; border-bottom: 2px solid var(--tinta); }
+  .marca { display: flex; gap: 14px; align-items: center; }
+  .marca img { width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 2px solid var(--tinta); }
+  h1 { margin: 0; font-size: 30px; line-height: 1; font-weight: 900; font-variation-settings: "wdth" 70; text-transform: uppercase; letter-spacing: .01em; }
+  .lugar { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+  .datos-local { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ficha { font-size: 13px; font-weight: 600; background: rgba(255,255,255,.55); border: 1.5px solid var(--tinta); border-radius: 999px; padding: 5px 11px; color: var(--tinta); text-decoration: none; }
+
+  .aviso { margin: 16px 0 0; padding: 12px 14px; border-radius: var(--r); border: 1.5px solid var(--tinta); background: #fff; font-size: 15px; }
+  .aviso b { display: block; margin-bottom: 2px; }
+  .aviso[hidden] { display: none; }
+
+  /* secciones */
+  nav.saltos { position: sticky; top: 0; z-index: 5; background: var(--papel); border-bottom: 1px solid var(--linea); }
+  nav.saltos .envoltura { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+  nav.saltos a { flex: none; font-size: 14px; font-weight: 700; color: var(--tinta); text-decoration: none; padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--linea); background: #fff; }
+  h2 { margin: 28px 0 12px; font-size: 22px; font-weight: 900; font-variation-settings: "wdth" 75; text-transform: uppercase; }
+  .sub { margin: -6px 0 14px; color: var(--suave); font-size: 14px; }
+
+  .plato { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r); overflow: hidden; margin-bottom: 14px; }
+  .plato .foto { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; background: #efe7d6; }
+  .plato .cuerpo { padding: 14px 14px 6px; }
+  .plato h3 { margin: 0; font-size: 19px; font-weight: 800; font-variation-settings: "wdth" 90; }
+  .plato p { margin: 4px 0 0; color: var(--suave); font-size: 15px; }
+  .opcion { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--linea); }
+  .opcion:first-of-type { border-top: 0; }
+  .opcion .nom { font-weight: 600; }
+  .opcion .precio { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .opcion .min { display: block; font-size: 13px; color: var(--suave); font-weight: 500; }
+
+  .contador { display: flex; align-items: center; border: 1.5px solid var(--tinta); border-radius: 999px; overflow: hidden; flex: none; }
+  .contador button { width: 44px; height: 40px; border: 0; background: #fff; font-size: 22px; line-height: 1; font-weight: 700; }
+  .contador button:active { background: var(--marca); }
+  .contador button:disabled { color: #bbb; }
+  .contador output { min-width: 30px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .agregar { height: 40px; padding: 0 16px; border: 1.5px solid var(--tinta); border-radius: 999px; background: #fff; font-weight: 800; flex: none; transition: transform .12s ease; }
+  .agregar:active { transform: scale(.96); background: var(--marca); }
+  @media (hover: hover) and (pointer: fine) { .agregar:hover, .contador button:hover { background: var(--marca); } }
+
+  .extras { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r); }
+  .cerrado { color: var(--suave); font-size: 15px; padding: 0 0 8px; }
+
+  /* barra de abajo */
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--papel) 70%, rgba(251,247,238,0)); transform: translateY(0); transition: transform .3s var(--sale); }
+  .barra[aria-hidden="true"] { transform: translateY(120%); }
+  .barra button { width: 100%; max-width: 608px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 56px; border: 0; border-radius: 999px; background: var(--tinta); color: #fff; padding: 0 8px 0 22px; font-weight: 800; font-size: 17px; }
+  .barra button:active { transform: scale(.98); }
+  .barra .cuenta { background: var(--marca); color: var(--tinta); border-radius: 999px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
+
+  /* hoja del pedido */
+  .fondo { position: fixed; inset: 0; z-index: 20; background: rgba(20,18,16,.45); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .fondo.abierto { opacity: 1; pointer-events: auto; }
+  .hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--papel); border-radius: 22px 22px 0 0; transform: translateY(105%); transition: transform .38s var(--sale); padding: 8px 0 calc(20px + env(safe-area-inset-bottom)); }
+  .hoja.abierta { transform: translateY(0); }
+  .hoja .asa { width: 42px; height: 5px; border-radius: 3px; background: #d6ccb8; margin: 4px auto 6px; }
+  .hoja h2 { margin-top: 10px; }
+  .hoja .cerrar { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--linea); background: #fff; font-size: 20px; }
+  .linea { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--linea); }
+  .linea span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .total { display: flex; justify-content: space-between; padding: 12px 0 4px; font-size: 20px; font-weight: 900; }
+  label.campo { display: block; margin-top: 16px; font-weight: 700; font-size: 15px; }
+  label.campo small { font-weight: 500; color: var(--suave); }
+  input[type=text], textarea { width: 100%; margin-top: 6px; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #cfc5b0; background: #fff; color: var(--tinta); }
+  input:focus, textarea:focus { outline: 2px solid var(--tinta); outline-offset: 1px; border-color: var(--tinta); }
+  textarea { resize: vertical; min-height: 64px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { border: 1.5px solid #cfc5b0; background: #fff; border-radius: 12px; padding: 10px 14px; text-align: left; font-weight: 700; }
+  .chip small { display: block; font-weight: 500; color: var(--suave); font-size: 13px; }
+  .chip[aria-pressed="true"] { border-color: var(--tinta); background: var(--marca); }
+  .chip:disabled { opacity: .45; }
+  .esqueleto { height: 52px; width: 150px; border-radius: 12px; background: linear-gradient(90deg, #eee6d4 0%, #f7f1e4 50%, #eee6d4 100%); background-size: 200% 100%; animation: brillo 1.2s linear infinite; }
+  @keyframes brillo { to { background-position: -200% 0; } }
+  .nota-pago { margin: 16px 0 0; font-size: 14px; color: var(--suave); }
+  .enviar { margin-top: 18px; width: 100%; height: 56px; border: 0; border-radius: 999px; background: #1f7a3f; color: #fff; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .enviar:disabled { background: #9a9a9a; }
+  .enviar:active:not(:disabled) { transform: scale(.98); }
+  .error { color: #a12a1a; font-size: 14px; font-weight: 600; margin-top: 8px; }
+  .vaciar { margin-top: 10px; width: 100%; background: none; border: 0; color: var(--suave); text-decoration: underline; font-size: 14px; padding: 8px; }
+  .listo { text-align: center; padding: 18px 0 6px; }
+  .listo .chulo { width: 56px; height: 56px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 30px; display: grid; place-items: center; margin: 0 auto 10px; }
+  .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 30; transform: translate(-50%, 20px); opacity: 0; background: var(--tinta); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; max-width: calc(100% - 32px); transition: opacity .2s ease, transform .25s var(--sale); pointer-events: none; }
+  .toast.ver { opacity: 1; transform: translate(-50%, 0); }
+  footer { text-align: center; color: var(--suave); font-size: 13px; padding: 26px 0 10px; }
+  footer a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="tope">
+  <div class="envoltura">
+    <div class="marca">
+      <img src="img/logo.svg" alt="" width="64" height="64">
+      <div>
+        <h1>Con Sabor a Pueblo</h1>
+        <p class="lugar" id="lugar"></p>
+      </div>
+    </div>
+    <div class="datos-local" id="datosLocal"></div>
+    <div class="aviso" id="demo" hidden><b>Página de demostración.</b>Menú y precios reales, pero el pedido le llega a Clientia Tech por WhatsApp, no al restaurante.</div>
+    <div class="aviso" id="estado" hidden></div>
+  </div>
+</header>
+<nav class="saltos" aria-label="Secciones"><div class="envoltura" id="saltos"></div></nav>
+<main class="envoltura" id="menu"></main>
+<footer class="envoltura">Demostración de Clientia Tech con el menú real de Con Sabor a Pueblo.<br>Página de pedidos por <a href="https://clientiatech.com" rel="noopener">Clientia Tech</a></footer>
+
+<div class="barra" id="barra" aria-hidden="true"><button type="button" id="verPedido"><span id="barraTxt">Ver su pedido</span><span class="cuenta" id="barraTotal">L 0</span></button></div>
+<div class="fondo" id="fondo"></div>
+<section class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaTitulo" aria-hidden="true">
+  <div class="asa"></div>
+  <button class="cerrar" type="button" id="cerrar" aria-label="Cerrar">×</button>
+  <div class="envoltura" id="hojaCuerpo"></div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="config" type="application/json">{"slug":"con-sabor-a-pueblo","nombre":"Con Sabor a Pueblo","lugar":"Tegucigalpa · Col. Palmira","whatsapp":"17655434251","api":null,"color":"#FEBE29","tinta":"#201E1E","logo":"img/logo.svg","categorias":{"Sábados":"Viernes y sábados"},"grupos":[{"titulo":"Cerdito chuko","ids":["cerdito"],"foto":"img/cerdito-chuko.webp","texto":"Plato con tajadas, repollo encurtido, aderezos y el cerdito horneado desmechado encima."},{"titulo":"Chicharrón de panceta","ids":["chicharron-libra","chicharron-media"],"etiquetas":{"chicharron-libra":"La libra","chicharron-media":"Media libra"},"foto":"img/chicharron.webp","texto":"Se le pueden agregar tortillas y guacamole."},{"titulo":"Chiles rellenos de cerdo y bacon","ids":["chiles-rellenos"],"etiquetas":{"chiles-rellenos":"Cada chile"}},{"titulo":"Pierna de cerdo horneada","ids":["pierna"],"etiquetas":{"pierna":"Precio por libra"},"texto":"Horneada y deshuesada, lista para comer. Solo la carne, sin acompañamientos. Se aparta con el 50 %. Solo para recoger."}],"extras":["guacamole","tortillas"],"nombresExtras":{"guacamole":"Guacamole","tortillas":"Tortillas"},"demo":true,"domicilio":false,"cobroAntes":true,"encargoOtras":{"pierna":["2026-12-31"]},"diasSemana":[5,6],"respaldo":{"nombre":"Con Sabor a Pueblo","pedidos":{"abierto":true},"domicilio":false,"sucursales":[{"id":"tegucigalpa","nombre":"Tegucigalpa","direccion":"Col. Palmira, dos cuadras abajo del edificio rojo, frente al edificio Italia","horario":"Viernes y sábados, 10:00 a. m. a 4:00 p. m.","mapa":"https://maps.app.goo.gl/7h8cde5k3zhsHGdj8"}],"menu":[{"categoria":"Sábados","items":[{"id":"cerdito","nombre":"Cerdito chuko","precio":220},{"id":"chicharron-libra","nombre":"Chicharrón de panceta (libra)","precio":320},{"id":"chicharron-media","nombre":"Chicharrón de panceta (media libra)","precio":160},{"id":"chiles-rellenos","nombre":"Chiles rellenos de cerdo y bacon","precio":60},{"id":"guacamole","nombre":"Guacamole (extra)","precio":90},{"id":"tortillas","nombre":"Tortillas (extra)","precio":12}]},{"categoria":"Encargos de Navidad","items":[{"id":"pierna","nombre":"Pierna de cerdo horneada deshuesada (libra)","precio":320,"minimo":5,"anticipo":50,"encargo":{"fechas":[{"fecha":"2026-12-24","etiqueta":"jueves 24 de diciembre"},{"fecha":"2026-12-31","etiqueta":"jueves 31 de diciembre"}],"hasta":"2026-12-18","soloRecoger":true}}]}],"dias":[],"cobroAntes":true},"dias":{"semana":[5,6],"anticipacion":2}}</script>
+<script>
+(() => {
+  const C = JSON.parse(document.getElementById("config").textContent);
+  let D = C.respaldo;               // lo que se sabía al publicar la página; se cambia por lo del bot apenas contesta
+  let vivo = false;                 // true cuando el bot ya contestó (días con cupo, si se toman pedidos)
+  const $ = id => document.getElementById(id);
+  const L = n => "L " + Number(n).toLocaleString("en-US");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const GUARDA = "pedido-" + C.slug;
+  let carrito = {};
+  try { carrito = JSON.parse(localStorage.getItem(GUARDA) || "{}") || {}; } catch (e) {}
+  const form = { dia: "", entrega: "recoger", nombre: "", direccion: "", nota: "" };
+  try { Object.assign(form, JSON.parse(localStorage.getItem(GUARDA + "-datos") || "{}"), { dia: "" }); } catch (e) {}
+
+  const items = () => D.menu.flatMap(c => c.items.map(i => ({ ...i, categoria: c.categoria })));
+  const item = id => items().find(i => i.id === id);
+  const guardar = () => { try { localStorage.setItem(GUARDA, JSON.stringify(carrito)); localStorage.setItem(GUARDA + "-datos", JSON.stringify({ nombre: form.nombre, direccion: form.direccion })); } catch (e) {} };
+  const hoyHN = () => new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
+  const encargoAbierto = it => it.encargo && hoyHN() <= it.encargo.hasta;
+  const lineas = () => Object.entries(carrito).map(([id, n]) => ({ it: item(id), n })).filter(x => x.it && x.n > 0);
+  const esEncargo = () => lineas().some(x => x.it.encargo);
+  const total = () => lineas().reduce((a, x) => a + x.it.precio * x.n, 0);
+  const etiqueta = (id, g) => (g.etiquetas && g.etiquetas[id]) || (C.nombresExtras && C.nombresExtras[id]) || item(id).nombre;
+  const fechaTxt = f => { const d = new Date(f + "T12:00:00Z"); return d.toLocaleDateString("es-HN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).replace(",", ""); };
+
+  function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("ver"), 2600); }
+
+  // ---- encabezado ----
+  function encabezado() {
+    const s = D.sucursales[0] || {};
+    $("lugar").textContent = C.lugar || s.nombre || "";
+    $("datosLocal").innerHTML = [s.horario ? `<span class="ficha">${esc(s.horario)}</span>` : "", s.mapa ? `<a class="ficha" href="${esc(s.mapa)}" target="_blank" rel="noopener">Ver ubicación</a>` : ""].join("");
+    const P = D.pedidos || { abierto: true };
+    const e = $("estado");
+    if (!vivo || P.abierto) { e.hidden = true; return; }
+    e.hidden = false;
+    e.innerHTML = P.motivo === "saturado"
+      ? `<b>Hoy no estamos tomando pedidos por aquí.</b>${esc(P.mensaje || "")}`
+      : `<b>El dueño confirma cada pedido por WhatsApp.</b>Puede armar y mandar su pedido; le contestan por ahí. Todavía no queda anotado hasta que se lo confirmen.`;
+  }
+
+  // ---- menú ----
+  function contador(id) {
+    const it = item(id), n = carrito[id] || 0, min = it.minimo || 1;
+    if (!n) return `<button class="agregar" type="button" data-mas="${id}" aria-label="Agregar ${esc(it.nombre)}">Agregar</button>`;
+    return `<div class="contador"><button type="button" data-menos="${id}" aria-label="Quitar uno">−</button><output aria-live="polite">${n}</output><button type="button" data-mas="${id}" aria-label="Agregar uno">+</button></div>`;
+  }
+  function opcion(id, g) {
+    const it = item(id);
+    if (!it) return "";
+    const cerrado = it.encargo && !encargoAbierto(it);
+    const extra = it.minimo > 1 ? `<span class="min">Mínimo ${it.minimo}</span>` : "";
+    return `<div class="opcion"><div><span class="nom">${esc(etiqueta(id, g))}</span>${extra}</div><div style="display:flex;align-items:center;gap:12px"><span class="precio">${L(it.precio)}</span>${cerrado ? "" : contador(id)}</div></div>`;
+  }
+  function pintarMenu() {
+    const usados = new Set();
+    const secciones = D.menu.map((cat, k) => {
+      const ids = cat.items.map(i => i.id);
+      const grupos = (C.grupos || []).filter(g => g.ids.some(id => ids.includes(id)));
+      grupos.forEach(g => g.ids.forEach(id => usados.add(id)));
+      const extras = ids.filter(id => (C.extras || []).includes(id));
+      extras.forEach(id => usados.add(id));
+      const sueltos = ids.filter(id => !usados.has(id));
+      const enc = cat.items.find(i => i.encargo);
+      let sub = "";
+      if (enc) {
+        const fechas = enc.encargo.fechas.map(f => fechaTxt(f.fecha)).join(" o ");
+        sub = encargoAbierto(enc) ? `Para el ${fechas}. Pedidos hasta el ${fechaTxt(enc.encargo.hasta).replace(/^\S+ /, "")}.` : `Ya se cerraron los pedidos para el ${fechas}.`;
+      }
+      const html = grupos.map(g => `<article class="plato">${g.foto ? `<img class="foto" src="${esc(g.foto)}" alt="${esc(g.titulo)}" loading="${k ? "lazy" : "eager"}">` : ""}<div class="cuerpo"><h3>${esc(g.titulo)}</h3>${g.texto ? `<p>${esc(g.texto)}</p>` : ""}</div>${g.ids.map(id => opcion(id, g)).join("")}</article>`).join("")
+        + sueltos.map(id => `<article class="plato"><div class="cuerpo"><h3>${esc(item(id).nombre)}</h3></div>${opcion(id, {})}</article>`).join("")
+        + (extras.length ? `<h3 style="margin:18px 0 8px;font-size:16px">Extras</h3><div class="extras">${extras.map(id => opcion(id, {})).join("")}</div>` : "");
+      const titulo = (C.categorias && C.categorias[cat.categoria]) || cat.categoria;
+      return { id: "cat-" + k, titulo, html: `<section id="cat-${k}"><h2>${esc(titulo)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${html}</section>` };
+    });
+    $("menu").innerHTML = secciones.map(s => s.html).join("");
+    $("saltos").innerHTML = secciones.length > 1 ? secciones.map(s => `<a href="#${s.id}">${esc(s.titulo)}</a>`).join("") : "";
+    $("saltos").parentElement.hidden = secciones.length < 2;
+  }
+  function pintarBarra() {
+    const ls = lineas(), n = ls.reduce((a, x) => a + (x.it.minimo > 1 ? 1 : x.n), 0);
+    $("barra").setAttribute("aria-hidden", ls.length ? "false" : "true");
+    $("barraTxt").textContent = `Ver su pedido · ${n} ${n === 1 ? "producto" : "productos"}`;
+    $("barraTotal").textContent = L(total());
+  }
+  function cambiar(id, d) {
+    const it = item(id);
+    if (!it) return;
+    if (d > 0 && !carrito[id]) {
+      // la pierna (encargo) va en un pedido aparte: así la toma el bot
+      const otro = lineas().find(x => !!x.it.encargo !== !!it.encargo);
+      if (otro) { toast(it.encargo ? "La pierna es un encargo aparte. Mande primero su pedido o vacíelo." : "Este pedido es de encargo. Mándelo primero o vacíelo para pedir otra cosa."); return; }
+      carrito[id] = it.minimo || 1;
+    } else {
+      const n = (carrito[id] || 0) + d;
+      carrito[id] = n < (it.minimo || 1) ? 0 : Math.min(99, n);
+      if (!carrito[id]) delete carrito[id];
+    }
+    guardar(); pintarMenu(); pintarBarra();
+    if ($("hoja").classList.contains("abierta")) pintarHoja();
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-mas],[data-menos]");
+    if (!b) return;
+    cambiar(b.dataset.mas || b.dataset.menos, b.dataset.mas ? 1 : -1);
+  });
+
+  // ---- días ----
+  function diasNormales() {
+    if (vivo) return D.dias.map(d => ({ fecha: d.fecha, etiqueta: d.etiqueta, libres: (d.libres.find(x => x.sucursal === (D.sucursales[0] || {}).id) || d.libres[0] || {}).libres }));
+    // sin respuesta del bot: los próximos días que vende, según el archivo (el bot revisa igual al recibir el pedido)
+    const R = C.dias || { semana: [], anticipacion: 0 }, out = [], hoy = Date.parse(hoyHN() + "T12:00:00Z");
+    for (let k = R.anticipacion; k <= 14 && out.length < 3; k++) {
+      const d = new Date(hoy + k * 864e5);
+      if (R.semana.includes(d.getUTCDay())) out.push({ fecha: d.toISOString().slice(0, 10), etiqueta: fechaTxt(d.toISOString().slice(0, 10)) });
+    }
+    return out;
+  }
+  function opcionesDia() {
+    if (esEncargo()) { const it = lineas().find(x => x.it.encargo).it; return encargoAbierto(it) ? it.encargo.fechas.map(f => ({ fecha: f.fecha, etiqueta: f.etiqueta })) : []; }
+    return diasNormales();
+  }
+
+  // ---- hoja del pedido ----
+  let enviado = false;
+  function pintarHoja() {
+    const ls = lineas(), P = D.pedidos || { abierto: true };
+    if (enviado) {
+      $("hojaCuerpo").innerHTML = `<div class="listo"><div class="chulo">✓</div><h2 id="hojaTitulo" style="margin:0 0 6px">Ya casi</h2><p>Se abrió WhatsApp con su pedido escrito. Solo dele <b>Enviar</b>.<br>${C.demo ? "Es una demostración: el mensaje le llega a Clientia Tech, no al restaurante." : `Le contestan ahí mismo con su número de pedido${D.cobroAntes ? " y los datos para pagar" : ""}.`}</p></div><button class="enviar" type="button" id="otraVez">Abrir WhatsApp otra vez</button><button class="vaciar" type="button" id="nuevo">Hacer otro pedido</button>`;
+      $("otraVez").onclick = () => abrirWhatsApp();
+      $("nuevo").onclick = () => { carrito = {}; enviado = false; guardar(); pintarMenu(); pintarBarra(); cerrarHoja(); };
+      return;
+    }
+    if (!ls.length) { cerrarHoja(); return; }
+    const dias = opcionesDia();
+    if (form.dia && !dias.some(d => d.fecha === form.dia)) form.dia = "";
+    if (!form.dia && dias.length === 1) form.dia = dias[0].fecha;
+    const enc = esEncargo(), encIt = enc && ls.find(x => x.it.encargo).it;
+    const puedeDomicilio = D.domicilio && !(encIt && encIt.encargo.soloRecoger);
+    if (!puedeDomicilio) form.entrega = "recoger";
+    const suc = D.sucursales[0] || {};
+    const cargandoDias = !!C.api && !vivo && !enc && !cargaFallo;
+    $("hojaCuerpo").innerHTML = `
+      <h2 id="hojaTitulo">Su pedido</h2>
+      ${ls.map(x => `<div class="linea"><span>${x.n} × ${esc(x.it.nombre)}</span><span>${L(x.it.precio * x.n)}</span></div>`).join("")}
+      <div class="total"><span>Total</span><span>${L(total())}</span></div>
+      ${enc && encIt.anticipo ? `<p class="sub" style="margin:0">Se aparta con el ${encIt.anticipo} %: ${L(Math.ceil(total() * encIt.anticipo / 100))}.</p>` : ""}
+      <label class="campo">${enc ? "¿Para qué día?" : "¿Para cuándo?"}</label>
+      <div class="chips" id="dias">${cargandoDias ? `<div class="esqueleto"></div><div class="esqueleto"></div>` : dias.length ? dias.map(d => { const lleno = d.libres === 0; return `<button type="button" class="chip" data-dia="${d.fecha}" aria-pressed="${form.dia === d.fecha}" ${lleno ? "disabled" : ""}>${esc(d.etiqueta.replace(/^\p{L}/u, c => c.toUpperCase()))}${lleno ? "<small>Ya no hay cupo</small>" : d.libres != null && d.libres <= 10 ? `<small>Quedan ${d.libres}</small>` : ""}</button>`; }).join("") : `<p class="cerrado">Por ahora no hay días abiertos para pedir. Escríbanos por WhatsApp.</p>`}</div>
+      ${puedeDomicilio ? `<label class="campo">¿Cómo lo quiere?</label><div class="chips"><button type="button" class="chip" data-entrega="recoger" aria-pressed="${form.entrega === "recoger"}">Lo paso a recoger</button><button type="button" class="chip" data-entrega="domicilio" aria-pressed="${form.entrega === "domicilio"}">A domicilio<small>El envío se lo dicen por WhatsApp</small></button></div>` : `<p class="nota-pago">Para recoger en ${esc(suc.direccion || suc.nombre || "el local")}.</p>`}
+      ${form.entrega === "domicilio" ? `<label class="campo" for="direccion">Dirección <small>(colonia, calle, casa y una seña)</small></label><textarea id="direccion" autocomplete="street-address">${esc(form.direccion)}</textarea>` : ""}
+      <label class="campo" for="nombre">¿A nombre de quién?</label>
+      <input type="text" id="nombre" autocomplete="name" value="${esc(form.nombre)}" maxlength="60">
+      <label class="campo" for="nota">Algo más <small>(opcional)</small></label>
+      <textarea id="nota" maxlength="200" placeholder="Por ejemplo: sin repollo">${esc(form.nota)}</textarea>
+      <p class="nota-pago">${C.demo ? "Demostración: no se cobra nada. En el servicio real, al mandar su pedido le llega por WhatsApp su número de pedido" + (D.cobroAntes ? " y los datos para pagar por transferencia." : ".") : D.cobroAntes ? "Se paga por transferencia. Al mandar su pedido le llegan por WhatsApp su número de pedido y los datos para pagar." : "Al mandar su pedido le contestan por WhatsApp con su número de pedido."}</p>
+      <div class="error" id="falta" role="alert"></div>
+      <button class="enviar" type="button" id="enviar" ${P.abierto === false && P.motivo === "saturado" ? "disabled" : ""}>Enviar pedido por WhatsApp</button>
+      <button class="vaciar" type="button" id="vaciar">Vaciar pedido</button>`;
+    $("hojaCuerpo").querySelectorAll("[data-dia]").forEach(b => b.onclick = () => { form.dia = b.dataset.dia; pintarHoja(); });
+    $("hojaCuerpo").querySelectorAll("[data-entrega]").forEach(b => b.onclick = () => { form.entrega = b.dataset.entrega; pintarHoja(); });
+    ["nombre", "nota", "direccion"].forEach(k => { const el = $(k); if (el) el.oninput = () => { form[k] = el.value; guardar(); }; });
+    $("vaciar").onclick = () => { carrito = {}; guardar(); pintarMenu(); pintarBarra(); cerrarHoja(); };
+    $("enviar").onclick = enviar;
+  }
+  function mensaje() {
+    const ls = lineas(), dias = opcionesDia(), d = dias.find(x => x.fecha === form.dia), suc = D.sucursales[0] || {};
+    return ["Hola, quiero hacer este pedido desde la página:", "",
+      ...ls.map(x => `• ${x.n} × ${x.it.nombre}`), "",
+      d ? `Para: ${d.etiqueta}` : null,
+      form.entrega === "domicilio" ? `Entrega: A domicilio: ${form.direccion.trim().replace(/\s*\n\s*/g, ", ")}` : `Entrega: Recoger en ${suc.nombre || ""}`,
+      `A nombre de: ${form.nombre.trim()}`,
+      form.nota.trim() ? `Nota: ${form.nota.trim().replace(/\s*\n\s*/g, " ")}` : null, "",
+      `Total: ${L(total())}`].filter(x => x !== null).join("\n");
+  }
+  function abrirWhatsApp() { location.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(mensaje())}`; }
+  function enviar() {
+    const falta = [];
+    if (opcionesDia().length && !form.dia) falta.push("escoja el día");
+    if (!opcionesDia().length && (C.dias || esEncargo())) falta.push("no hay días abiertos para pedir");
+    if (!form.nombre.trim()) falta.push("escriba su nombre");
+    if (form.entrega === "domicilio" && form.direccion.trim().length < 8) falta.push("escriba la dirección");
+    if (falta.length) { $("falta").textContent = "Falta: " + falta.join(", ") + "."; return; }
+    enviado = true; guardar(); pintarHoja(); abrirWhatsApp();
+  }
+  function abrirHoja() { pintarHoja(); $("fondo").classList.add("abierto"); $("hoja").classList.add("abierta"); $("hoja").setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; }
+  function cerrarHoja() { $("fondo").classList.remove("abierto"); $("hoja").classList.remove("abierta"); $("hoja").setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
+  $("verPedido").onclick = abrirHoja;
+  $("cerrar").onclick = cerrarHoja;
+  $("fondo").onclick = cerrarHoja;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarHoja(); });
+
+  // ---- arranque: se pinta con lo guardado y se actualiza con el bot ----
+  let cargaFallo = false;
+  function todo() { encabezado(); pintarMenu(); for (const id of Object.keys(carrito)) if (!item(id)) delete carrito[id]; pintarBarra(); if ($("hoja").classList.contains("abierta")) pintarHoja(); }
+  todo();
+  if (C.demo) { const e = $("demo"); e.hidden = false; }
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+  if (C.api) fetch(C.api, { signal: ctl.signal, cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { if (j && Array.isArray(j.menu)) { D = j; vivo = true; todo(); } })
+    .catch(() => { cargaFallo = true; if ($("hoja").classList.contains("abierta")) pintarHoja(); });
+})();
+</script>
+</body>
+</html>

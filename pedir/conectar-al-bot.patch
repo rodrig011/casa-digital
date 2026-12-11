@@ -1,0 +1,333 @@
+diff --git a/bot-restaurante/avisos.js b/bot-restaurante/avisos.js
+index 79e6454..84ee15f 100644
+--- a/bot-restaurante/avisos.js
++++ b/bot-restaurante/avisos.js
+@@ -35,6 +35,8 @@ function fichaTexto(p, fmt = L, relevo = false) {
+       p.faltas ? `⚠️ Este número no vino a recoger ${p.faltas === 1 ? "1 vez" : p.faltas + " veces"} antes` : null,
+       `👤 ${p.nombre || "Sin nombre"} · +${digits(p.tel)}`,
+       ...(p.lineas || []).map(l => lineaTexto(l, fmt)),
++      p.nota ? `📝 ${p.nota}` : null,
++      p.origen === "pagina" ? "🌐 Lo armó en la página de pedidos" : null,
+       `💰 Total ${fmt(p.total)}`,
+       p.entrega === "domicilio" ? `🛵 A domicilio: ${p.direccion}${p.envio != null ? ` · envío ${fmt(p.envio)} (total ${fmt(p.total + p.envio)})` : ""}` : p.tanda || espera || p.encargo ? "📍 Lo recoge" : p.hora ? `🕒 Recoge: ${p.hora}` : null,
+       !porPagar && !espera && p.estado !== "por_envio" ? "👉 Cuando esté listo, conteste *listo*" : null,
+diff --git a/bot-restaurante/ia.js b/bot-restaurante/ia.js
+index ae9887d..d6afa09 100644
+--- a/bot-restaurante/ia.js
++++ b/bot-restaurante/ia.js
+@@ -42,7 +42,7 @@ ${N.domicilio.propio && N.repartidores && N.repartidores.length ? "- En Honduras
+ - Cuando confirme, llame a crear_pedido una sola vez y dé el número de pedido que le devuelve. Diga que le avisan por este chat cuando esté listo.
+ - Si crear_pedido devuelve "cobro", el pedido no va a cocina hasta que se pague: copie esos datos de pago tal cual, sin cambiarlos, y pida la foto del comprobante por este chat.
+ - Nunca calcule ni invente precios, promociones ni descuentos: el total sale de crear_pedido o de los precios de ver_menu.
+-${N.items.some(i => i.sucursales) ? "- Algunos productos solo se venden en una sucursal (solo_en en ver_menu): ofrezca solo los de la sucursal del cliente.\n" : ""}${N.items.some(i => i.minimo > 1) ? "- Respete el pedido mínimo de cada producto (minimo en ver_menu).\n" : ""}${N.items.some(i => i.encargo) ? "- Los productos con encargo en ver_menu son para una fecha fija, se piden en un pedido aparte y solo hasta la fecha que dice. En crear_pedido ponga esa fecha.\n" : ""}${N.cobro.activo && !N.cobro.domicilio ? "- Los pedidos a domicilio no pagan antes: se le paga al repartidor al recibir.\n" : ""}${N.cupos ? `
++${N.items.some(i => i.sucursales) ? "- Algunos productos solo se venden en una sucursal (solo_en en ver_menu): ofrezca solo los de la sucursal del cliente.\n" : ""}${N.items.some(i => i.minimo > 1) ? "- Respete el pedido mínimo de cada producto (minimo en ver_menu).\n" : ""}${N.items.some(i => i.encargo) ? "- Los productos con encargo en ver_menu son para una fecha fija, se piden en un pedido aparte y solo hasta la fecha que dice. En crear_pedido ponga esa fecha (o la de tambien_para que el cliente escoja).\n" : ""}${N.cobro.activo && !N.cobro.domicilio ? "- Los pedidos a domicilio no pagan antes: se le paga al repartidor al recibir.\n" : ""}${N.cupos ? `
+ Cómo funcionan los cupos:
+ - Se vende por adelantado, por tandas. Cada combo usa cupos según sus personas (lo dice ver_menu); los adicionales no usan cupo y van con un combo.
+ - Use ver_cupos${N.cupos.porSucursal ? " (con la sucursal)" : ""} antes de ofrecer días${N.cupos.tandas.length > 1 ? " o tandas, y ofrezca solo tandas con cupos suficientes" : ""}. No prometa un día que ver_cupos no devuelve.${N.cupos.porPedido ? `\n- Cada pedido aparta un lugar: hay un tope de ${N.cupos.porTanda} apartados por día${N.cupos.porSucursal ? " en cada sucursal" : ""}.` : ""}
+@@ -128,7 +128,7 @@ function ejecutar(N, name, input, ctx) {
+   switch (name) {
+     case "ver_menu": return { menu: N.items.map(i => ({ id: i.id, nombre: i.nombre, categoria: i.categoria, ...(i.desc ? { descripcion: i.desc } : {}), precio: N.L(i.precio), ...(N.cupos && !N.cupos.porPedido ? { cupos: i.cupos } : {}),
+       ...(i.sucursales ? { solo_en: i.sucursales.map(x => b(x).nombre) } : {}), ...(i.minimo > 1 ? { minimo: i.minimo } : {}),
+-      ...(i.encargo ? { encargo: { para: i.encargo.etiqueta, fecha: i.encargo.fecha, pedidos_hasta: i.encargo.hasta, ...(i.encargo.soloRecoger ? { solo_para_recoger: "ese día no hay envíos" } : {}) } } : {}), ...(i.anticipo != null && N.cobro.activo ? { anticipo: i.anticipo + "%" } : {}) })) };
++      ...(i.encargo ? { encargo: { para: i.encargo.etiqueta, fecha: i.encargo.fecha, ...(i.encargo.otras ? { tambien_para: i.encargo.fechas.slice(1).map(x => `${x.etiqueta} (${x.fecha})`) } : {}), pedidos_hasta: i.encargo.hasta, ...(i.encargo.soloRecoger ? { solo_para_recoger: "ese día no hay envíos" } : {}) } } : {}), ...(i.anticipo != null && N.cobro.activo ? { anticipo: i.anticipo + "%" } : {}) })) };
+     case "ver_cupos": {
+       if (!N.cupos) return { error: "Este restaurante no vende por cupos." };
+       const dias = fechasCupos(N, ctx.now).map(f => ({ fecha: f.fecha, dia: f.etiqueta, tandas: N.cupos.tandas.map(t => ({ tanda: t, libres: Math.max(0, libre(N, ctx, f.fecha, t, input.sucursal)) })) }));
+@@ -154,7 +154,7 @@ function ejecutar(N, name, input, ctx) {
+       const direccion = N.domicilio.propio ? String(input.direccion || "").trim().slice(0, 200) : "";
+       if (enc && enc.soloRecoger && direccion) return { error: `El ${enc.etiqueta} no hay envíos: este encargo es solo para recoger. Dígaselo al cliente y cree el pedido sin dirección.` };
+       let cup = null;
+-      if (enc) cup = { encargo: true, dia: enc.etiqueta, diaFecha: enc.fecha };
++      if (enc) { const f = (enc.fechas || []).find(x => x.fecha === input.fecha) || { fecha: enc.fecha, etiqueta: enc.etiqueta }; cup = { encargo: true, dia: f.etiqueta, diaFecha: f.fecha }; }
+       else if (N.cupos) {
+         if (!input.tanda && N.cupos.tandas.length === 1) input.tanda = N.cupos.tandas[0];
+         const cupos = cuposDe(N, input.productos);
+diff --git a/bot-restaurante/negocio.js b/bot-restaurante/negocio.js
+index 98ba713..2156354 100644
+--- a/bot-restaurante/negocio.js
++++ b/bot-restaurante/negocio.js
+@@ -214,13 +214,18 @@ function textoCobro(negocio, n, total, monto = total) {
+ // Encargos (opcional, por producto): se piden con tiempo para una fecha fija, por ejemplo la pierna del 24 de diciembre.
+ //   "encargo": { "fecha": "2026-12-24", "hasta": "2026-12-15" }  -> se entrega ese día; se reciben pedidos hasta "hasta" (inclusive)
+ //   "soloRecoger": true -> ese día no hay envíos: el bot no ofrece domicilio para el encargo
++//   "otras": ["2026-12-31"] -> también se entrega esos días (el cliente escoge; "hasta" vale para todas)
+ // No usan los cupos de los días normales y van en un pedido aparte.
+ function prepararEncargo(e, id, errores) {
+   if (!e) return null;
+   const f = /^\d{4}-\d{2}-\d{2}$/;
+   if (!f.test(String(e.fecha || "")) || (e.hasta && !f.test(String(e.hasta)))) { errores.push(`${id}: encargo necesita "fecha" (y "hasta") como AAAA-MM-DD`); return null; }
+-  const d = new Date(e.fecha + "T12:00:00Z");
+-  return { fecha: e.fecha, hasta: e.hasta || e.fecha, etiqueta: `${DIAS_TXT[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`, ...(e.soloRecoger ? { soloRecoger: true } : {}) };
++  const otras = Array.isArray(e.otras) ? e.otras.map(String) : [];
++  if (otras.some(x => !f.test(x))) { errores.push(`${id}: encargo "otras" son fechas AAAA-MM-DD`); return null; }
++  const et = x => { const d = new Date(x + "T12:00:00Z"); return `${DIAS_TXT[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
++  // fechas: the main date plus "otras" (the pierna is for the 24th and also the 31st); the customer picks one
++  const fechas = [...new Set([e.fecha, ...otras])].map(x => ({ fecha: x, etiqueta: et(x) }));
++  return { fecha: e.fecha, hasta: e.hasta || e.fecha, etiqueta: et(e.fecha), ...(otras.length ? { otras: fechas.slice(1).map(x => x.fecha) } : {}), fechas, ...(e.soloRecoger ? { soloRecoger: true } : {}) };
+ }
+ const hoyHN = now => new Date(new Date(now || Date.now()).getTime() - 6 * 3600e3).toISOString().slice(0, 10);
+ const vendeEn = (it, sucursalId) => !it.sucursales || !sucursalId || it.sucursales.includes(sucursalId);
+diff --git a/bot-restaurante/negocios/con-sabor-a-pueblo.json b/bot-restaurante/negocios/con-sabor-a-pueblo.json
+index a9bd496..2404957 100644
+--- a/bot-restaurante/negocios/con-sabor-a-pueblo.json
++++ b/bot-restaurante/negocios/con-sabor-a-pueblo.json
+@@ -71,6 +71,7 @@
+           "anticipo": 50,
+           "encargo": {
+             "fecha": "2026-12-24",
++            "otras": ["2026-12-31"],
+             "hasta": "2026-12-18",
+             "soloRecoger": true
+           },
+diff --git a/bot-restaurante/pagina.js b/bot-restaurante/pagina.js
+new file mode 100644
+index 0000000..4fefed4
+--- /dev/null
++++ b/bot-restaurante/pagina.js
+@@ -0,0 +1,112 @@
++// Página de pedidos (clientiatech.com/pedir/<cliente>/): el cliente arma su pedido en la página y le da "Enviar por WhatsApp".
++// WhatsApp se abre con el pedido ya escrito y el cliente lo manda al número del negocio. El bot reconoce ese mensaje
++// SIN usar la IA: lee los productos por su nombre exacto, saca el total con los precios del menú (nunca los del texto),
++// crea el pedido igual que crear_pedido (mismos cupos, mínimos, encargos y cobro) y contesta con el número de pedido.
++// Si algo no cuadra (un producto que ya no está, un día lleno), no inventa: le avisa al dueño y le dice al cliente qué pasó.
++//
++// El mensaje que arma la página (pedir/plantilla.html) es este; cualquier cambio aquí va también allá:
++//   Hola, quiero hacer este pedido desde la página:
++//
++//   • 2 × Cerdito chuko
++//   • 1 × Chicharrón de panceta (libra)
++//
++//   Para: sábado 12 de diciembre
++//   Entrega: Recoger en Tegucigalpa            (o "A domicilio: <dirección>")
++//   A nombre de: Juan Pérez
++//   Nota: sin repollo
++//
++//   Total: L 540
++const { norm, fechasCupos, topeDe, textoPausa, textoSaturado } = require("./negocio");
++const { ejecutar } = require("./ia");
++
++const MARCA = /pedido desde la p[aá]gina/i;
++
++// the page's message -> { productos, fecha, para, sucursal, direccion, nombre, nota, desconocidos } or null if it is not one
++function leer(N, text) {
++  const t = String(text || "");
++  if (!MARCA.test(t.split("\n").slice(0, 3).join(" "))) return null;
++  const productos = [], desconocidos = [];
++  let para = "", entrega = "", nombre = "", nota = "";
++  for (const raw of t.split("\n")) {
++    const l = raw.trim();
++    let m;
++    if ((m = l.match(/^[•\-*·]\s*(\d{1,3})\s*[×xX]\s*(.+?)\s*$/))) {
++      const nom = m[2].replace(/\s+·\s+L\s?[\d,.]+$/, "").trim();
++      const it = N.items.find(i => norm(i.nombre) === norm(nom));
++      if (it) productos.push({ id: it.id, cantidad: Math.max(1, Math.min(99, +m[1])) });
++      else desconocidos.push(nom.slice(0, 80));
++    } else if ((m = l.match(/^para:\s*(.+)$/i))) para = m[1].trim().slice(0, 60);
++    else if ((m = l.match(/^entrega:\s*(.+)$/i))) entrega = m[1].trim().slice(0, 240);
++    else if ((m = l.match(/^a nombre de:\s*(.+)$/i))) nombre = m[1].trim().slice(0, 60);
++    else if ((m = l.match(/^nota:\s*(.+)$/i))) nota = m[1].trim().slice(0, 200);
++  }
++  if (!productos.length && !desconocidos.length) return null;
++  const dom = entrega.match(/^a domicilio:?\s*(.*)$/i);
++  const suc = N.sucursales.find(s => norm(entrega).includes(norm(s.nombre))) || N.sucursales[0];
++  return { productos, desconocidos, para, nombre, nota, sucursal: suc.id, direccion: dom ? (dom[1] || "").trim() : "" };
++}
++
++// the date label the page wrote ("sábado 12 de diciembre") -> AAAA-MM-DD among the days the bot still sells (or the encargo dates)
++function fechaDe(N, o, now) {
++  const p = norm(o.para);
++  if (!p) return null;
++  const encs = o.productos.map(x => N.items.find(i => i.id === x.id)).filter(i => i && i.encargo);
++  const opciones = encs.length ? encs[0].encargo.fechas || [{ fecha: encs[0].encargo.fecha, etiqueta: encs[0].encargo.etiqueta }] : fechasCupos(N, now);
++  const f = opciones.find(x => norm(x.etiqueta) === p || x.fecha === o.para);
++  return f ? f.fecha : null;
++}
++
++// what the page needs to show (public, no customer data): menu, prices, days with free cupos, if orders are open
++function datos(N, now, ocupados) {
++  const pausa = N.modoBot === "apagado" ? "apagado" : textoSaturado(N) ? "saturado" : textoPausa(N) ? "pausa" : null;
++  const C = N.cupos;
++  return {
++    nombre: N.nombre,
++    moneda: "L",
++    pedidos: pausa ? { abierto: false, motivo: pausa, mensaje: pausa === "apagado" ? "" : textoSaturado(N) || textoPausa(N) } : { abierto: true },
++    domicilio: !!(N.domicilio && N.domicilio.propio && !N.domicilio.hoyNo),
++    sucursales: N.sucursales.map(s => ({ id: s.id, nombre: s.nombre, direccion: s.direccion || "", horario: s.horario || "", mapa: s.mapa || "" })),
++    menu: N.menu.map(c => ({ categoria: c.categoria, items: (c.items || []).map(i => N.items.find(x => x.id === i.id)).filter(Boolean).map(i => ({
++      id: i.id, nombre: i.nombre, precio: i.precio, ...(i.minimo > 1 ? { minimo: i.minimo } : {}), ...(i.anticipo ? { anticipo: i.anticipo } : {}),
++      ...(i.encargo ? { encargo: { fechas: i.encargo.fechas || [{ fecha: i.encargo.fecha, etiqueta: i.encargo.etiqueta }], hasta: i.encargo.hasta, soloRecoger: !!i.encargo.soloRecoger } } : {}),
++    })) })).filter(c => c.items.length),
++    dias: C ? fechasCupos(N, now).map(f => ({ ...f, libres: N.sucursales.map(s => ({ sucursal: s.id, libres: Math.max(0, C.tandas.reduce((a, t) => a + topeDe(C, s.id) - (ocupados ? ocupados(f.fecha, t, s.id) : 0), 0)) })) })) : [],
++    cobroAntes: !!(N.cobro && N.cobro.activo),
++  };
++}
++
++// one page order -> { texto, pedido?, persona? } (server.js saves them and answers)
++function tomar(N, o, { now, numero, faltas = 0, ocupados, duplicado, nombre: conocido }) {
++  const L = N.L;
++  const fallo = (texto, motivo) => ({ texto, persona: motivo });
++  if (N.modoBot === "apagado") return { texto: null };
++  const sat = textoSaturado(N), pau = textoPausa(N);
++  if (sat) return { texto: sat };
++  // paused: nothing is taken, but the owner gets the whole order in the notice and answers it himself
++  if (pau) {
++    const res = o.productos.map(x => `${x.cantidad} × ${N.items.find(i => i.id === x.id).nombre}`).concat(o.desconocidos).join(", ");
++    return fallo(pau, `Pedido desde la página (pedidos en pausa): ${res}${o.para ? ` · para ${o.para}` : ""}${o.direccion ? ` · a domicilio: ${o.direccion}` : ""}${o.nota ? ` · nota: ${o.nota}` : ""}`.slice(0, 200));
++  }
++  if (o.desconocidos.length) return fallo(`No encontramos en el menú: ${o.desconocidos.join(", ")}. Puede que haya cambiado. El dueño revisa su pedido y le escribe por aquí; todavía no está anotado.`, `Pedido desde la página con productos que no están en el menú (${o.desconocidos.join(", ")})`);
++  const conDia = !!N.cupos || o.productos.some(x => { const i = N.items.find(y => y.id === x.id); return i && i.encargo; });
++  const fecha = conDia ? fechaDe(N, o, now) : null;
++  if (conDia && !fecha) return fallo(`Ya no se puede pedir para ${o.para || "ese día"}. Abra la página otra vez para ver los días disponibles, o escríbanos por aquí. Su pedido todavía no está anotado.`, `Pedido desde la página para un día que ya no está abierto (${o.para || "sin día"})`);
++  const ctx = { numero, faltas, ocupados, duplicado, now, nombre: conocido, pedido: null, persona: null, reservacion: null };
++  const r = ejecutar(N, "crear_pedido", { nombre: o.nombre || conocido || "", productos: o.productos, sucursal: o.sucursal, ...(fecha ? { fecha } : { hora: "Lo antes posible" }), ...(o.direccion ? { direccion: o.direccion } : {}) }, ctx);
++  if (r.error) {
++    // the checks that speak to the customer (minimum, closed encargo, full day) go as they are; anything else goes to the owner
++    const claro = /mínimo|cerraron|cerrada|no tenemos|no hay envíos|cupos libres/.test(r.error);
++    const txt = claro ? r.error.replace(/\s*(Ofrezca|Use|Dígaselo)[^.]*\.?/g, "").trim() : "No pudimos anotar su pedido automáticamente.";
++    return fallo(`${txt} Su pedido todavía no está anotado: el dueño lo revisa y le escribe por aquí.`, `Pedido desde la página que no se pudo anotar: ${r.error.slice(0, 160)}`);
++  }
++  if (r.ya_existia) return { texto: `Ese pedido ya lo teníamos: es el *${r.numero}* (${r.total}). No lo anotamos dos veces.` };
++  const p = ctx.pedido;
++  if (o.nota) p.nota = o.nota;
++  p.origen = "pagina";
++  const lineas = p.lineas.map(l => `${l.cantidad} × ${l.nombre} · ${L(l.subtotal)}`).join("\n");
++  const cuando = p.encargo ? `Encargo para el ${p.dia}, para recoger en ${p.sucursal}.` : p.entrega === "domicilio" ? `A domicilio: ${p.direccion}` : p.dia ? `Para el ${p.dia}, para recoger en ${p.sucursal}.` : `Para recoger en ${p.sucursal}.`;
++  const sigue = r.cobro ? `Para confirmarlo:\n${r.cobro}` : p.entrega === "domicilio" && N.repartidores && N.repartidores.length ? "En un momento le decimos por aquí cuánto es el envío." : r.pago ? r.pago : "Le avisamos por aquí cuando esté listo.";
++  return { texto: `✅ Recibimos su pedido *${p.n}*\n\n${lineas}\nTotal: *${L(p.total)}*\n${cuando}\n\n${sigue}`, pedido: p };
++}
++
++module.exports = { leer, datos, tomar, MARCA };
+diff --git a/bot-restaurante/server.js b/bot-restaurante/server.js
+index 6802269..91f7a1e 100644
+--- a/bot-restaurante/server.js
++++ b/bot-restaurante/server.js
+@@ -34,6 +34,7 @@ const { createNotifier, fichaTexto, waAddr, digits } = require("./avisos");
+ const { createRepartos, prepararRepartidores, idsRepartidores } = require("./repartos");
+ const { createUsuarios, montarPanel } = require("./auth");
+ const { createIA, MODELO } = require("./ia");
++const pagina = require("./pagina");
+ const { cabeceras, soloHttps, createLimite } = require("./seguridad");
+ const { montarDemo } = require("./demo");
+ const { createUbicacion } = require("./ubicacion");
+@@ -409,7 +410,8 @@ function createApp(cfg = loadConfig(), deps = {}) {
+   function conBienvenida(from, out, text = "") {
+     const msg = String(negocio.bienvenida || "").trim();
+     const soloPausa = textoPausa(negocio) && !(ia && negocio.modoBot !== "menu");
+-    if (!msg || !Array.isArray(out) || !out.length || esNegocio(from) || repartos.deTel(from) || soloPausa) return out;
++    // an order from the ordering page doesn't get the welcome: the customer already saw the menu there
++    if (!msg || !Array.isArray(out) || !out.length || esNegocio(from) || repartos.deTel(from) || soloPausa || pagina.leer(negocio, text)) return out;
+     const sess = store.getSession(from) || { state: null, convo: [] };
+     if (sess.bienvenida && now() - new Date(sess.bienvenida) < 12 * 3600e3) return out;
+     sess.bienvenida = now().toISOString(); store.setSession(from, sess);
+@@ -434,6 +436,19 @@ function createApp(cfg = loadConfig(), deps = {}) {
+     return [{ text: `✅ Se lo mandamos a +${digits(p.tel)} desde el número del negocio.` }];
+   }
+ 
++  function pedidoDePagina(from, text, o) {
++    const sess = store.getSession(from) || { state: null, convo: [] };
++    const r = pagina.tomar(negocio, o, { now: now(), numero: (pre = "PED") => numero(pre), faltas: faltasDe(from), ocupados, duplicado: c => duplicadoDe(from, c), nombre: store.nombre(from) });
++    if (!r.texto) return [];   // bot off: the owner reads the order in his app
++    sess.convo = (sess.convo || []).concat([[text, 1], [r.texto, 0]]).slice(-40);
++    // the AI sees it too, so "¿a qué hora lo recojo?" right after makes sense
++    sess.ia = (sess.ia || []).concat([{ role: "user", content: [{ type: "text", text: String(text).slice(0, 2000) }] }, { role: "assistant", content: [{ type: "text", text: r.texto }] }]);
++    if (r.pedido) guardar(r.pedido, from, sess.convo);
++    if (r.persona && (!sess.paginaAviso || now() - new Date(sess.paginaAviso) > 10 * 60e3)) { persona(r.persona, negocio.sucursales.find(s => s.id === o.sucursal)?.nombre || negocio.sucursales[0].nombre, from, sess.convo); sess.paginaAviso = now().toISOString(); }
++    store.setSession(from, sess);
++    return [{ text: r.texto.slice(0, 1590) }];
++  }
++
+   async function turnoUno(from, text, { foto, media, base, ubic = null, imagen = null, contexto = null, fotoId = null }) {
+     const rel = await relevo(from, text, contexto);
+     if (rel) return rel;
+@@ -450,6 +465,9 @@ function createApp(cfg = loadConfig(), deps = {}) {
+       return [{ text: "Recibimos muchos mensajes seguidos. En unos minutos le seguimos atendiendo por aquí." }];
+     }
+     if (esNegocio(from) && /^(pedidos|pendientes|agenda)$/i.test(text.trim())) return [{ text: pendientes().slice(0, 1590) }];
++    // an order built on the ordering page (pagina.js): taken without the AI, with the menu's prices
++    const web = !esNegocio(from) && !foto && pagina.leer(negocio, text);
++    if (web) return pedidoDePagina(from, text, web);
+     // topics the owner answers in person (Con Sabor a Pueblo: anything about San Pedro Sula): he gets the message, the bot says nothing about it
+     const der = !esNegocio(from) && derivarPor(negocio, text);
+     const saturado = !esNegocio(from) && negocio.modoBot !== "apagado" && textoSaturado(negocio);
+@@ -797,6 +815,11 @@ ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.col
+     log(`Demo con IA activa en /demo/chat para ${cfg.demoOrigenes.join(", ")}`);
+   }
+ 
++  // public data for the ordering page on clientiatech.com (menu, prices, open days, whether orders are open); no customer data
++  app.get("/pagina/datos", (req, res) => {
++    res.set({ "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" });
++    res.json(pagina.datos(negocio, now(), ocupados));
++  });
+   app.get("/", (req, res) => res.type("text/plain").send(`${negocio.nombre} · bot activo`));
+   ubicacion.montar(app, express);
+   // quick check of the AI demo, without secrets: is it on, is there a key
+diff --git a/bot-restaurante/test.js b/bot-restaurante/test.js
+index 5c2af01..4446888 100644
+--- a/bot-restaurante/test.js
++++ b/bot-restaurante/test.js
+@@ -2057,3 +2057,65 @@ test("reenviar: tras una falla, el bot vuelve a mandar su última respuesta con
+     assert.equal((await (await post({ desde: "00:00", hasta: "23:59", probar: true })).json()).cuantos, 0, "no se manda dos veces");
+   } finally { ctx.srv.close(); }
+ });
++
++// ---------- página de pedidos (pagina.js): el pedido llega armado por WhatsApp y entra sin la IA ----------
++test("página de pedidos: el bot reconoce el pedido armado, lo anota con los precios del menú y avisa al dueño", async () => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
++  const negocio = preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")), cobro: { desde: 0, faltas: 0, domicilio: true, transferencia: "BAC, cuenta de ahorro 000, a nombre de Prueba", tarjeta: "" } });
++  const ia = { turn: async () => { throw new Error("la IA no se usa para un pedido de la página"); } };
++  const ctx = await montar(dir, {}, { negocio, ia });
++  try {
++    const msg = (...l) => ["Hola, quiero hacer este pedido desde la página:", "", ...l].join("\n");
++    // the total in the text is ignored: the menu's prices win
++    let r = await post(ctx, "/whatsapp", { From: "whatsapp:+50491110001", NumMedia: "0", Body: msg("• 2 × Cerdito chuko", "• 1 × Chicharrón de panceta (media libra)", "", "Para: sábado 24 de octubre", "Entrega: Recoger en Tegucigalpa", "A nombre de: ana pérez", "Nota: sin repollo", "", "Total: L 5") });
++    let t = textoDe(r.xml);
++    assert.match(t, /Recibimos su pedido \*PED-\d+\*/);
++    assert.match(t, /Total: \*L 600\*/);
++    assert.match(t, /sábado 24 de octubre/);
++    assert.match(t, /BAC, cuenta de ahorro 000/);
++    await ctx.app.locals.idle();
++    let ps = JSON.parse(fs.readFileSync(path.join(dir, "pedidos.json"), "utf8"));
++    assert.equal(ps.length, 1);
++    assert.equal(ps[0].estado, "por_pagar"); assert.equal(ps[0].origen, "pagina"); assert.equal(ps[0].nota, "sin repollo");
++    assert.equal(ps[0].nombre, "Ana pérez"); assert.equal(ps[0].diaFecha, "2026-10-24"); assert.equal(ps[0].total, 600);
++    assert.ok(ctx.sent.some(m => /Lo armó en la página/.test(m.body) && /sin repollo/.test(m.body)));
++
++    // the pierna for the 31st (encargo "otras"), with the 50% deposit
++    r = await post(ctx, "/whatsapp", { From: "whatsapp:+50491110002", NumMedia: "0", Body: msg("• 6 × Pierna de cerdo horneada deshuesada (libra)", "", "Para: jueves 31 de diciembre", "Entrega: Recoger en Tegucigalpa", "A nombre de: Luis") });
++    t = textoDe(r.xml);
++    assert.match(t, /Encargo para el jueves 31 de diciembre/);
++    assert.match(t, /Anticipo: \*L 960\*/);
++    ps = JSON.parse(fs.readFileSync(path.join(dir, "pedidos.json"), "utf8"));
++    assert.equal(ps.at(-1).diaFecha, "2026-12-31"); assert.equal(ps.at(-1).encargo, true);
++
++    // under the minimum: nothing is taken, the owner is told
++    r = await post(ctx, "/whatsapp", { From: "whatsapp:+50491110003", NumMedia: "0", Body: msg("• 3 × Pierna de cerdo horneada deshuesada (libra)", "", "Para: jueves 24 de diciembre", "A nombre de: Rosa") });
++    t = textoDe(r.xml);
++    assert.match(t, /mínimo/); assert.match(t, /todavía no está anotado/);
++    // a product that is not on the menu
++    r = await post(ctx, "/whatsapp", { From: "whatsapp:+50491110004", NumMedia: "0", Body: msg("• 1 × Sopa de mondongo", "", "Para: sábado 24 de octubre") });
++    assert.match(textoDe(r.xml), /No encontramos en el menú: Sopa de mondongo/);
++    await ctx.app.locals.idle();
++    ps = JSON.parse(fs.readFileSync(path.join(dir, "pedidos.json"), "utf8"));
++    assert.equal(ps.filter(p => p.tipo === "pedido").length, 2);
++    assert.equal(ps.filter(p => p.tipo === "persona").length, 2);
++
++    // public data for the page: CORS, menu with prices and the open days
++    const d = await fetch(ctx.base + "/pagina/datos");
++    assert.equal(d.headers.get("access-control-allow-origin"), "*");
++    const j = await d.json();
++    assert.equal(j.pedidos.abierto, true);
++    assert.ok(j.menu.flatMap(c => c.items).some(i => i.id === "chiles-rellenos" && i.precio === 60));
++    assert.deepEqual(j.menu.flatMap(c => c.items).find(i => i.id === "pierna").encargo.fechas.map(f => f.fecha), ["2026-12-24", "2026-12-31"]);
++    assert.equal(j.dias[0].fecha, "2026-10-24");
++    assert.ok(!JSON.stringify(j).includes("BAC"), "sin datos privados");
++
++    // orders paused from the panel: not taken, the owner gets it
++    negocio.pausa = { activo: true, mensaje: "Hoy no tomamos pedidos por aquí." };
++    r = await post(ctx, "/whatsapp", { From: "whatsapp:+50491110005", NumMedia: "0", Body: msg("• 1 × Cerdito chuko", "", "Para: sábado 24 de octubre") });
++    assert.match(textoDe(r.xml), /Hoy no tomamos pedidos por aquí/);
++    await ctx.app.locals.idle();
++    assert.match(JSON.parse(fs.readFileSync(path.join(dir, "pedidos.json"), "utf8")).at(-1).motivo, /pedidos en pausa\): 1 × Cerdito chuko · para sábado 24 de octubre/);
++    assert.equal((await (await fetch(ctx.base + "/pagina/datos")).json()).pedidos.abierto, false);
++  } finally { ctx.srv.close(); }
++});

@@ -1,0 +1,78 @@
+{
+  "_nota": "DEMO para Rodrigo (11-dic-2026): no está conectada al bot ni manda nada al número del restaurante. Menú y precios salen del archivo del bot; fotos reales de su TikTok; textos cortos sacados del archivo del bot. Para conectarla: quitar demo y aplicar pedir/conectar-al-bot.patch.",
+  "slug": "con-sabor-a-pueblo",
+  "nombre": "Con Sabor a Pueblo",
+  "lugar": "Tegucigalpa · Col. Palmira",
+  "whatsapp": "50431699031",
+  "api": "https://con-sabor-a-pueblo-bot.onrender.com/pagina/datos",
+  "negocio": "bot-restaurante/negocios/con-sabor-a-pueblo.json",
+  "color": "#FEBE29",
+  "tinta": "#201E1E",
+  "logo": "img/logo.svg",
+  "categorias": {
+    "Sábados": "Viernes y sábados"
+  },
+  "grupos": [
+    {
+      "titulo": "Cerdito chuko",
+      "ids": [
+        "cerdito"
+      ],
+      "foto": "img/cerdito-chuko.webp",
+      "texto": "Plato con tajadas, repollo encurtido, aderezos y el cerdito horneado desmechado encima."
+    },
+    {
+      "titulo": "Chicharrón de panceta",
+      "ids": [
+        "chicharron-libra",
+        "chicharron-media"
+      ],
+      "etiquetas": {
+        "chicharron-libra": "La libra",
+        "chicharron-media": "Media libra"
+      },
+      "foto": "img/chicharron.webp",
+      "texto": "Se le pueden agregar tortillas y guacamole."
+    },
+    {
+      "titulo": "Chiles rellenos de cerdo y bacon",
+      "ids": [
+        "chiles-rellenos"
+      ],
+      "etiquetas": {
+        "chiles-rellenos": "Cada chile"
+      }
+    },
+    {
+      "titulo": "Pierna de cerdo horneada",
+      "ids": [
+        "pierna"
+      ],
+      "etiquetas": {
+        "pierna": "Precio por libra"
+      },
+      "texto": "Horneada y deshuesada, lista para comer. Solo la carne, sin acompañamientos. Se aparta con el 50 %. Solo para recoger."
+    }
+  ],
+  "extras": [
+    "guacamole",
+    "tortillas"
+  ],
+  "nombresExtras": {
+    "guacamole": "Guacamole",
+    "tortillas": "Tortillas"
+  },
+  "demo": true,
+  "whatsappDemo": "17655434251",
+  "domicilio": false,
+  "cobroAntes": true,
+  "encargoOtras": {
+    "pierna": [
+      "2026-12-31"
+    ]
+  },
+  "diasSemana": [
+    5,
+    6
+  ]
+}
