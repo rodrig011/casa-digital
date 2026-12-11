@@ -1633,6 +1633,10 @@ test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra 
     const logo = await fetch(srv.base + "/panel/logo");
     assert.equal(logo.status, 200); assert.match(logo.headers.get("content-type"), /svg/); assert.match(logo.headers.get("content-security-policy"), /default-src 'none'/);
     assert.match(await (await fetch(srv.base + "/panel/entrar")).text(), /<img src="\/panel\/logo"/);
+    // and as the tab icon (favicon) of the login page and of /favicon.ico
+    assert.match(await (await fetch(srv.base + "/panel/entrar")).text(), /<link rel="icon" href="\/panel\/logo">/);
+    const fav = await fetch(srv.base + "/favicon.ico", { redirect: "manual" });
+    assert.equal(fav.status, 301); assert.equal(fav.headers.get("location"), "/panel/logo");
     const neg = await (await fetch(srv.base + "/api/negocio", { headers: { Cookie: await entrar(srv) } })).json();
     assert.equal(neg.logo, "/panel/logo");
   } finally { srv.srv.close(); }

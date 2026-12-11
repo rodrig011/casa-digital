@@ -862,6 +862,7 @@ async function cargar() {
   if (!todas().some(v => v[0] === vista)) vista = "hoy";
   $("#quien").onclick = $("#quien2").onclick = () => { vista = "seguridad"; try { localStorage.setItem("vista", vista); } catch {} pintar(); };
   document.title = `Panel · ${N.nombre}`;
+  if (N.logo) { const ic = document.querySelector("link[rel=icon]") || document.head.appendChild(Object.assign(document.createElement("link"), { rel: "icon" })); ic.href = N.logo; }   // the restaurant's logo as the tab icon
   $("#marca").textContent = $("#marca2").textContent = N.nombre;
   $("#sub").textContent = $("#sub2").textContent = `Panel del dueño${N.modoIA ? " · asistente con IA" : ""}`;
   for (const l of [$("#logo"), $("#logo2")]) { if (N.logo) { l.innerHTML = `<img src="${esc(N.logo)}" alt="">`; l.classList.add("img"); } else l.textContent = (N.nombre || "?").trim()[0].toUpperCase(); l.style.setProperty("--marca", N.color); }

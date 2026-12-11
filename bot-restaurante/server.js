@@ -624,6 +624,8 @@ function createApp(cfg = loadConfig(), deps = {}) {
   });
   // the business's logo (public: it is on the login page). Only an .svg or .png inside negocios/, served so it can't run anything
   const logoArchivo = negocio.logo && /^negocios\/[\w-]+\.(svg|png)$/.test(negocio.logo) ? path.join(__dirname, negocio.logo) : null;
+  // tab icon of every page this server shows (panel, login, payment): the restaurant's own logo
+  app.get("/favicon.ico", (req, res) => logoArchivo ? res.redirect(301, "/panel/logo") : res.status(404).end());
   app.get("/panel/logo", (req, res) => {
     if (!logoArchivo) return res.status(404).end();
     res.set({ "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'", "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400" }).sendFile(logoArchivo);
@@ -782,7 +784,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const pagado = p && p.pagado;
     const wa = digits(cfg.from) ? `https://wa.me/${digits(cfg.from)}` : "";
     const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    res.set("Cache-Control", "no-store").type("html").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(negocio.nombre)}</title>
+    res.set("Cache-Control", "no-store").type("html").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(negocio.nombre)}</title>${logoArchivo ? '<link rel="icon" href="/panel/logo">' : ""}
 <body style="margin:0;min-height:100svh;display:grid;place-items:center;background:#F5F5F7;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111">
 <main style="max-width:420px;margin:24px;padding:32px 28px;background:#fff;border-radius:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)">
 <div style="font-size:44px">${pagado ? "✅" : "⏳"}</div>
