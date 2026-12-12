@@ -865,14 +865,14 @@ test("meta: verifica el webhook, rechaza firmas malas, contesta con botones y li
     const m1 = texto("hola");
     assert.equal(await postMeta(ctx, [m1]), 200);
     let out = M.enviados();
-    assert.equal(out.length, 2); assert.equal(out[0].to, "50495550000");
-    assert.equal(out[0].type, "text"); assert.match(out[0].text.body, /Gambos/);
-    assert.equal(out[1].interactive.type, "list", "6 opciones van en lista");
-    assert.equal(out[1].interactive.action.sections[0].rows[1].id, "2");
+    assert.equal(out.length, 1, "saludo y opciones en UN mensaje (Meta cobra cada uno)"); assert.equal(out[0].to, "50495550000");
+    assert.match(out[0].interactive.body.text, /Gambos/);
+    assert.equal(out[0].interactive.type, "list", "6 opciones van en lista");
+    assert.equal(out[0].interactive.action.sections[0].rows[1].id, "2");
     await postMeta(ctx, [m1]);
-    assert.equal(M.enviados().length, 2, "el mismo mensaje dos veces se contesta una vez");
+    assert.equal(M.enviados().length, 1, "el mismo mensaje dos veces se contesta una vez");
     await postMeta(ctx, [{ id: "wamid.reac", from: "50495550000", type: "reaction", reaction: { message_id: "wamid.x", emoji: "👍" } }]);
-    assert.equal(M.enviados().length, 2, "una reacción no se contesta");
+    assert.equal(M.enviados().length, 1, "una reacción no se contesta");
 
     // a full order with taps and words; 3 short options go as real buttons
     for (const m of [boton("2"), texto("un duo de mar")]) await postMeta(ctx, [m]);
@@ -2067,6 +2067,23 @@ test("ventana de 24 h del dueño: se guarda en el disco (sobrevive un deploy), s
     await postMeta(ctx, [texto("pedidos", "50499990000")]);
     await new Promise(r => setTimeout(r, 1300));
     assert.ok(fs.existsSync(path.join(dir, "ventanas.json")), "el dueño sí");
+  } finally { ctx.srv.close(); }
+});
+
+test("menos mensajes cobrados: varios seguidos van en una respuesta, «gracias»/emoji no se contesta, el sticker se avisa una vez", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const ctx = await montar(dir, { juntarMs: 80, meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, negocio: GB });
+  try {
+    await Promise.all([postMeta(ctx, [texto("hola", "50495552222")]), postMeta(ctx, [texto("quiero ver el menú", "50495552222")])]);
+    await new Promise(r => setTimeout(r, 200));
+    const a = M.enviados().filter(b => b.to === "50495552222").length;
+    assert.equal(a, 1, "dos mensajes seguidos, una respuesta");
+    for (const t of ["gracias", "👍", "Ok gracias 🙏"]) { await postMeta(ctx, [texto(t, "50495552222")]); await new Promise(r => setTimeout(r, 150)); }
+    assert.equal(M.enviados().filter(b => b.to === "50495552222").length, a, "acuses sin respuesta");
+    const sticker = i => ({ id: "wamid.st" + i, from: "50495552222", type: "sticker", sticker: { id: "x" } });
+    await postMeta(ctx, [sticker(1)]); await postMeta(ctx, [sticker(2)]);
+    assert.equal(M.enviados().filter(b => b.to === "50495552222").length, a + 1, "el aviso de 'solo leo texto' una sola vez");
   } finally { ctx.srv.close(); }
 });
 
