@@ -2087,6 +2087,30 @@ test("menos mensajes cobrados: varios seguidos van en una respuesta, «gracias»
   } finally { ctx.srv.close(); }
 });
 
+test("días del bot y tope por cliente: un día sin bot no se manda nada (la foto queda en Por atender); después del tope pasa al dueño una vez", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const N = preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8")), diasBot: ["sabado"], topeRespuestas: 2 });
+  let ahora = new Date("2026-12-14T12:00:00-06:00");   // lunes
+  const ctx = await montar(dir, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, negocio: N, now: () => ahora });
+  try {
+    const de = () => M.enviados().filter(b => b.to === "50495553333").length;
+    await postMeta(ctx, [texto("precio del pollo?", "50495553333")]);
+    assert.equal(de(), 0, "lunes: el bot no contesta");
+    await postMeta(ctx, [{ id: "wamid.fx1", from: "50495553333", type: "image", image: { id: "foto1" } }]);
+    assert.equal(de(), 0);
+    assert.ok(ctx.app.locals.store.pedidos.some(p => p.tipo === "persona" && /día sin bot/.test(p.motivo)), "la foto queda en Por atender");
+    ahora = new Date("2026-12-19T12:00:00-06:00");   // sábado
+    await postMeta(ctx, [texto("menu", "50495553333")]); await postMeta(ctx, [texto("1", "50495553333")]);
+    const n = de(); assert.ok(n >= 2, "sábado contesta");
+    await postMeta(ctx, [texto("otra pregunta", "50495553333")]);
+    assert.equal(de(), n + 1, "pasado el tope: un solo «ya le pasé su consulta»");
+    assert.match(JSON.stringify(M.enviados().at(-1)), /Ya le pasé su consulta/);
+    await postMeta(ctx, [texto("y otra", "50495553333")]);
+    assert.equal(de(), n + 1, "y después nada más ese día");
+  } finally { ctx.srv.close(); }
+});
+
 test("reenviar: tras una falla, el bot vuelve a mandar su última respuesta con disculpa, solo en el rango y solo una vez por chat", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const M = metaFalsa();

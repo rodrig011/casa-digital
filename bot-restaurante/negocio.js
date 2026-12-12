@@ -415,6 +415,11 @@ function menuDesdePanel(N, productos) {
 const DIAS_PANEL = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
 const texto = (v, max) => String(v == null ? "" : v).replace(/\r/g, "").trim().slice(0, max);
 const MODOS_BOT = ["ia", "menu", "apagado"];
+// does the bot answer today? (negocio.diasBot, Honduras time, UTC-6)
+function botHoy(N, t = Date.now()) {
+  if (!Array.isArray(N.diasBot) || !N.diasBot.length) return true;
+  return N.diasBot.includes(DIAS[new Date(+t - 6 * 3600e3).getUTCDay()]);
+}
 function ajustesDe(N) {
   const C = N.cupos, B = N.cobro;
   return {
@@ -422,6 +427,8 @@ function ajustesDe(N) {
     saturado: { activo: !!(N.saturado && N.saturado.activo), mensaje: (N.saturado && N.saturado.mensaje) || "" },   // too many messages: the bot takes nothing and sends people to the local
     bot: MODOS_BOT.includes(N.modoBot) ? N.modoBot : "ia",
     bienvenida: N.bienvenida || "",
+    diasBot: Array.isArray(N.diasBot) ? N.diasBot.filter(d => DIAS.includes(d)) : DIAS.slice(),   // days the bot answers (other days: silent, the owner answers from his app for free)
+    topeRespuestas: N.topeRespuestas != null ? N.topeRespuestas : "",   // most bot answers per customer per day ("" or 0 = no limit); then it goes to the owner
     duenoMin: N.duenoMin != null ? N.duenoMin : "",   // minutes the bot stays quiet in a chat after the owner writes there from his app ("" = the server default)   // the owner's notice sent before the first answer to each customer (every 12 h)   // ia = conversa con IA · menu = solo el menú de opciones · apagado = no contesta
     cupos: C ? { porTanda: C.porTanda, porSucursal: C.porSucursal, topes: { ...C.topes }, dias: C.dias.map(d => DIAS[d]), cierre: C.cierre, anticipacion: C.anticipacion, verDias: C.verDias, cerrados: [...C.cerrados], nota: C.nota, tandas: C.tandas.length } : null,
     cobro: { anticipo: B.anticipo, desde: B.desde === Infinity ? "" : B.desde, domicilio: B.domicilio, faltas: B.faltas, transferencia: B.transferencia },
@@ -469,6 +476,15 @@ function aplicarAjustes(N, a) {
   if (cambios.saturado) { N.saturado = cambios.saturado; crudo.saturado = cambios.saturado; }
   if (a.bot != null) N.modoBot = crudo.modoBot = a.bot;
   if (a.bienvenida != null) N.bienvenida = crudo.bienvenida = texto(a.bienvenida, 1500);
+  if (Array.isArray(a.diasBot)) {
+    const d = a.diasBot.map(x => norm(x)).filter(x => DIAS.includes(x));
+    if (!d.length) throw new Error("Escoja al menos un día para el bot (o póngalo en Apagado).");
+    N.diasBot = crudo.diasBot = DIAS.filter(x => d.includes(x));
+  }
+  if (a.topeRespuestas != null) {
+    if (a.topeRespuestas === "" || +a.topeRespuestas === 0) { N.topeRespuestas = crudo.topeRespuestas = 0; }
+    else { const m = Math.round(+a.topeRespuestas); if (!(m >= 1 && m <= 50)) throw new Error("Revise el máximo de respuestas por cliente (1 a 50, o 0 sin límite)."); N.topeRespuestas = crudo.topeRespuestas = m; }
+  }
   if (a.duenoMin != null) {
     if (a.duenoMin === "") { delete N.duenoMin; delete crudo.duenoMin; }
     else { const m = Math.round(+a.duenoMin); if (!(m >= 0 && m <= 1440)) throw new Error("Revise los minutos que el bot se calla (0 a 1440)."); N.duenoMin = crudo.duenoMin = m; }
@@ -518,4 +534,4 @@ const textoSaturado = N => N.saturado && N.saturado.activo ? (N.saturado.mensaje
 const textoPausa = N => N.pausa && N.pausa.activo ? (N.pausa.mensaje || `En este momento ${N.nombre} no está tomando pedidos por WhatsApp. Por favor escríbanos más tarde.`) : null;
 
 function idsDelMenu(menu) { return (menu || []).flatMap(c => (c.items || []).map(it => it.id)); }
-module.exports = { idsDelMenu, horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
+module.exports = { botHoy, idsDelMenu, horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
