@@ -2024,7 +2024,7 @@ test("meta: fuera de 24 h el aviso lleva botones con la plantilla que los tiene;
 test("avisos agrupados: fuera de las 24 h los 'hablar con una persona' van en un resumen; comprobantes y ventana abierta, uno por uno", async () => {
   const { createNotifier } = require("./avisos");
   const N = cargarNegocio("negocios/libbys-cajun.json");
-  N.avisos = { ...(N.avisos || {}), agruparMin: 0.001 };   // 60 ms
+  N.avisos = { ...(N.avisos || {}), agruparMin: 0.001, noche: { desde: null } };   // 60 ms, also at night
   const mandados = []; let abierta = false;
   const canal = { enviar: async (to, body) => { mandados.push(body); return {}; }, abierta: () => abierta, vio: () => {} };
   const av = createNotifier({ canal, owner: "+504 9999-0000", negocio: N, log: () => {} });
@@ -2039,6 +2039,35 @@ test("avisos agrupados: fuera de las 24 h los 'hablar con una persona' van en un
   abierta = true;
   await av.ficha(per(5)); await av.ficha(per(6));
   assert.equal(mandados.length, 5, "con la ventana abierta van todos (gratis)");
+});
+
+test("avisos de noche: los 'hablar con una persona' no salen como plantilla pagada; esperan al resumen de la mañana", async () => {
+  const { createNotifier } = require("./avisos");
+  const N = cargarNegocio("negocios/libbys-cajun.json");
+  const h = new Date(Date.now() - 6 * 3600e3).getUTCHours();
+  N.avisos = { agruparMin: 60, noche: { desde: h, hasta: (h + 2) % 24 } };   // "night" is right now
+  const mandados = [];
+  const canal = { enviar: async (to, body) => { mandados.push(body); return {}; }, abierta: () => false, vio: () => {} };
+  const av = createNotifier({ canal, owner: "+504 9999-0000", negocio: N, log: () => {} });
+  const per = i => ({ tipo: "persona", n: "AS-" + (3000 + i), tel: "+5049555100" + i, sucursal: N.sucursales[0].nombre, motivo: "Pregunta" });
+  await av.ficha(per(1)); await av.ficha(per(2));
+  assert.equal(mandados.length, 0, "de noche no sale nada pagado");
+  await av.ficha({ ...per(3), comprobante: true });
+  assert.equal(mandados.length, 1, "un comprobante sí sale");
+});
+
+test("ventana de 24 h del dueño: se guarda en el disco (sobrevive un deploy), sin números de clientes", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const ctx = await montar(dir, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, now: () => new Date() });
+  try {
+    await postMeta(ctx, [texto("hola", "50495551111")]);
+    await new Promise(r => setTimeout(r, 1300));
+    assert.ok(!fs.existsSync(path.join(dir, "ventanas.json")), "un cliente no se guarda");
+    await postMeta(ctx, [texto("pedidos", "50499990000")]);
+    await new Promise(r => setTimeout(r, 1300));
+    assert.ok(fs.existsSync(path.join(dir, "ventanas.json")), "el dueño sí");
+  } finally { ctx.srv.close(); }
 });
 
 test("reenviar: tras una falla, el bot vuelve a mandar su última respuesta con disculpa, solo en el rango y solo una vez por chat", async () => {

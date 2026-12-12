@@ -36,6 +36,9 @@ function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaL
   const escribio = new Map();
   const vio = n => { escribio.set(digits(n), Date.now()); if (escribio.size > 5000) escribio.delete(escribio.keys().next().value); };
   const abierta = n => Date.now() - (escribio.get(digits(n)) || 0) < 23 * 3600e3;
+  // the window survives a deploy: the server saves when the owner/branch last wrote and loads it back here
+  const cargar = o => { for (const [k, t] of Object.entries(o || {})) if (+t > (escribio.get(k) || 0)) escribio.set(k, +t); };
+  const cuando = n => escribio.get(digits(n)) || 0;
   const mandar = (to, m) => llamar(`${phoneId}/messages`, { messaging_product: "whatsapp", to: digits(to), ...m });
 
   // one bot message: buttons when they fit, a list up to 10 options, plain text otherwise
@@ -141,7 +144,7 @@ function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaL
 
   // the customer's pin, forwarded to the driver as a real WhatsApp location
   const ubicacion = (to, u) => mandar(to, { type: "location", location: { latitude: u.lat, longitude: u.lng, ...(u.nombre ? { name: u.nombre } : {}), ...(u.direccion ? { address: u.direccion } : {}) } }).catch(e => { log(`[meta] la ubicación no salió a ${to}: ${e.message}`); return null; });
-  return { responder, enviar, reenviable, bajar, firmaOk, formato, codigo, ubicacion, vio, abierta };
+  return { responder, enviar, reenviable, bajar, firmaOk, formato, codigo, ubicacion, vio, abierta, cargar, cuando };
 }
 
 // the messages inside one webhook post: [{ id, from, nombre, text, foto, ubic }]; ubic = the customer's location pin

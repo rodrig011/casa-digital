@@ -101,6 +101,16 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const meta = "meta" in deps ? deps.meta : mc.token && mc.phoneId ? createMeta({ ...mc, log, ...(deps.metaFetch ? { fetch: deps.metaFetch } : {}) }) : null;
   const client = meta ? null : "client" in deps ? deps.client : cfg.sid && cfg.token ? twilio(cfg.sid, cfg.token) : null;
   const avisos = createNotifier({ client, canal: meta, from: cfg.from, contentSid: cfg.contentSid, sandbox: cfg.sandbox, owner: cfg.owner, negocio, log });
+  // when the owner/branch numbers last wrote (24 h window for free notices), kept across deploys: only those numbers, not customers
+  const archivoVentanas = cfg.dataDir ? path.join(cfg.dataDir, "ventanas.json") : null;
+  const internos = () => new Set(negocio.sucursales.flatMap(s => avisos.destinos(s.nombre)).map(digits));
+  if (meta && meta.cargar && archivoVentanas && fs.existsSync(archivoVentanas)) { try { meta.cargar(leerJSON(archivoVentanas, {}, cifra)); } catch (e) { log(`[ventanas] no se pudo leer: ${e.message}`); } }
+  let guardarVentanas = null;
+  const vioInterno = n => {
+    if (!meta || !meta.cuando || !archivoVentanas || !internos().has(digits(n)) || guardarVentanas) return;
+    guardarVentanas = setTimeout(() => { guardarVentanas = null; try { fs.mkdirSync(cfg.dataDir, { recursive: true }); escribirJSON(archivoVentanas, Object.fromEntries([...internos()].map(k => [k, meta.cuando(k)]).filter(([, t]) => t)), cifra, 1); } catch (e) { log(`[ventanas] no se pudo guardar: ${e.message}`); } }, 1000);
+    if (guardarVentanas.unref) guardarVentanas.unref();
+  };
   const ia = "ia" in deps ? deps.ia : cfg.anthropicKey ? createIA({ negocio, apiKey: cfg.anthropicKey, model: cfg.anthropicModel }) : null;
   const pending = new Set();                      // messages in flight (tests wait on them)
   const track = p => { pending.add(p); p.finally(() => pending.delete(p)); return p; };
@@ -543,6 +553,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
           if (vistos.has(m.id)) continue;                 // Meta can deliver the same message twice
           vistos.add(m.id); if (vistos.size > 2000) vistos.delete(vistos.values().next().value);
           meta.vio(m.from);                               // inside 24 h: notices to this number go as normal messages
+          vioInterno(m.from);
           const hasta = callados.get(digits(m.from));
           if (hasta && hasta > Date.now()) {
             log(`[meta] ${m.from} escribió; lo atiende el dueño, el bot no contesta`);
