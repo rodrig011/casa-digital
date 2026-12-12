@@ -68,6 +68,8 @@ function loadConfig(env = process.env) {
     dataKey: env.DATA_KEY || "",
     exigirCifrado: on(env.RENDER) || on(env.EXIGIR_CIFRADO),
     ttlHours: +env.SESSION_TTL_HOURS || 12,
+    // a customer who sends several messages in a row gets ONE answer: wait this long for the next one (Meta charges each reply)
+    juntarMs: env.JUNTAR_MS != null && env.JUNTAR_MS !== "" ? Math.max(0, +env.JUNTAR_MS || 0) : 5000,
     // modo IA (Claude): solo si hay clave y BOT_IA no es "off"
     anthropicKey: /^off$/i.test(String(env.BOT_IA || "").trim()) ? "" : env.ANTHROPIC_API_KEY || "",
     anthropicModel: env.ANTHROPIC_MODEL || MODELO,
@@ -405,11 +407,49 @@ function createApp(cfg = loadConfig(), deps = {}) {
   function turno(from, text, op) {
     const k = digits(from) || from;
     const antes = colas.get(k) || Promise.resolve();
-    const este = antes.then(() => turnoUno(from, text, op)).then(out => conBienvenida(from, out, text));
+    const este = antes.then(() => turnoUno(from, text, op)).then(out => unirSalida(conBienvenida(from, out, text)));
     const cola = este.catch(() => {});
     colas.set(k, cola);
     cola.then(() => { if (colas.get(k) === cola) colas.delete(k); });
     return este;
+  }
+  // Meta charges every message the bot sends (service messages, since Oct 2026, after 1,000 free a month), so:
+  // 1) the replies of one turn go as ONE WhatsApp message when they can (welcome + answer, two texts)
+  function unirSalida(out) {
+    if (!Array.isArray(out)) return out;
+    const r = [];
+    for (const m0 of out) {
+      const m = typeof m0 === "string" ? { text: m0 } : m0;
+      const prev = r[r.length - 1];
+      const texto = prev && `${prev.text || ""}\n\n${m.text || ""}`;
+      if (prev && !prev.buttons && !(prev.imagenes || []).length && !(m.imagenes || []).length && prev.text && m.text && texto.length <= (m.buttons ? 1024 : 4000)) r[r.length - 1] = { ...m, text: texto };
+      else r.push(m);
+    }
+    return r;
+  }
+  // 2) "gracias", "ok", "👍" after the bot already answered need no answer
+  const ACUSE = /^(ok+|oka+y?|oki+|okis|va+|dale|listo|perfecto|excelente|genial|entendido|sale|buen[ií]simo|bendiciones|am[eé]n|gracias+|muchas gracias|mil gracias|gracias a usted|grax|thx|ah+ ?ok+|ok+ gracias|ok+ grax|perfecto gracias|listo gracias|dale gracias)[\s!.¡,]*$/i;
+  function esAcuse(from, text) {
+    const t = String(text || "").trim();
+    const soloEmoji = t && !/[\p{L}\p{N}]/u.test(t);
+    const sinEmoji = t.replace(/[^\p{L}\p{N}\s!.¡,]/gu, "").trim();
+    if (!soloEmoji && !(sinEmoji && ACUSE.test(sinEmoji))) return false;
+    const s = store.getSession(from);
+    return !!(s && (s.convo || []).some(c => c[1] === 0));   // the bot already answered this chat
+  }
+  // 3) several messages in a row ("hola" + "precio?" + "del cerdito") -> one turn with all of them
+  const rafagas = new Map();
+  function juntarTexto(from, text) {
+    const J = cfg.juntarMs || 0;
+    if (!J) return Promise.resolve(text);
+    const k = digits(from) || from;
+    const r = rafagas.get(k) || { textos: [], espera: [], timer: null };
+    rafagas.set(k, r);
+    r.textos.push(text); clearTimeout(r.timer);
+    return new Promise(res => {
+      r.espera.push(res);
+      r.timer = setTimeout(() => { rafagas.delete(k); const t = r.textos.join("\n"); r.espera.forEach((f, i) => f(i === r.espera.length - 1 ? t : null)); }, J);
+    });
   }
   // chats the owner is answering from his own app (Coexistence echoes): customer number -> until when the bot stays quiet
   const callados = new Map();   // chats the owner answers from his app -> until when the bot stays quiet
@@ -564,11 +604,27 @@ function createApp(cfg = loadConfig(), deps = {}) {
           if (hasta) callados.delete(digits(m.from));
           const foto = !!m.foto;
           if (["reaction", "unsupported", "system", "ephemeral"].includes(m.tipo)) continue;   // a 👍 on a message is not a question
-          if (!foto && !m.text && !m.ubic) { await meta.responder(m.from, "Por ahora solo leo texto y fotos. ¿Me lo puede escribir?").catch(e => log(`[meta] ${e.message}`)); continue; }
+          if (!foto && !m.text && !m.ubic) {   // audio, sticker...: the "only text" note once every 12 h, not to every sticker
+            const s4 = store.getSession(m.from) || { state: null, convo: [] };
+            if (s4.noLeo && now() - new Date(s4.noLeo) < 12 * 3600e3) { log(`[meta] ${m.from} mandó algo que no leo; ya se le dijo`); continue; }
+            s4.noLeo = now().toISOString(); store.setSession(m.from, s4);
+            await meta.responder(m.from, "Por ahora solo leo texto y fotos. ¿Me lo puede escribir?").catch(e => log(`[meta] ${e.message}`)); continue;
+          }
+          let texto = m.text;
+          if (!foto && !m.ubic && !m.contexto && !esNegocio(m.from) && !repartos.deTel(m.from)) {
+            texto = await juntarTexto(m.from, m.text);
+            if (texto == null) continue;                  // goes with the next message of the burst
+            if (esAcuse(m.from, texto)) {
+              log(`[meta] ${m.from}: «${texto.slice(0, 40)}» no necesita respuesta`);
+              const s5 = store.getSession(m.from) || { state: null, convo: [] };
+              s5.convo = (s5.convo || []).concat([[texto, 1]]).slice(-40); store.setSession(m.from, s5);
+              continue;
+            }
+          }
           let id = null;
           const media = foto ? () => (id = id || meta.reenviable(m.foto).catch(e => { log(`[meta] foto: ${e.message}`); return null; })) : null;
           try {
-            const out = await turno(m.from, foto && !m.text ? "📷 foto" : m.text, { foto, media, base, ubic: m.ubic, imagen: foto ? () => meta.bajar(m.foto) : null, contexto: m.contexto, fotoId: m.foto || null });
+            const out = await turno(m.from, foto && !m.text ? "📷 foto" : texto, { foto, media, base, ubic: m.ubic, imagen: foto ? () => meta.bajar(m.foto) : null, contexto: m.contexto, fotoId: m.foto || null });
             log(`[meta] ${m.from} escribió; el bot contesta ${out.length} mensaje${out.length === 1 ? "" : "s"}${out.length ? "" : " (ninguno: freno o bot apagado)"}`);
             for (const r of out) await meta.responder(m.from, r);
           } catch (e) { log(`[meta] no se pudo contestar a ${m.from}: ${e.message}`); }
