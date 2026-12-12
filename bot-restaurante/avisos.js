@@ -69,10 +69,16 @@ function createNotifier({ client, canal, from, contentSid, sandbox, owner, negoc
   const AGRUPAR = (negocio.avisos && negocio.avisos.agruparMin != null ? +negocio.avisos.agruparMin : 30) * 60e3;
   const juntar = p => AGRUPAR > 0 && p.tipo === "persona" && !p.comprobante;
   const grupos = new Map();   // number -> { ultimo, pendientes: [p], timer }
+  // at night (negocio.avisos.noche, Honduras time, default 8 PM to 7 AM) nothing paid goes out: one summary at 7 AM
+  const noche = Object.assign({ desde: 20, hasta: 7 }, negocio.avisos && negocio.avisos.noche);
+  const horaHN = (t = Date.now()) => new Date(t - 6 * 3600e3).getUTCHours() + new Date(t).getUTCMinutes() / 60;
+  const deNoche = (t = Date.now()) => { if (noche.desde == null || noche.desde === noche.hasta) return false; const h = horaHN(t); return noche.desde > noche.hasta ? h >= noche.desde || h < noche.hasta : h >= noche.desde && h < noche.hasta; };
+  const hastaManana = (t = Date.now()) => { let h = horaHN(t), falta = noche.hasta - h; if (falta <= 0) falta += 24; return Math.ceil(falta * 3600e3); };
   function agrupar(n, p, mandarYa) {
     const g = grupos.get(n) || { ultimo: 0, pendientes: [], timer: null };
     grupos.set(n, g);
-    if (Date.now() - g.ultimo >= AGRUPAR && !g.timer) { g.ultimo = Date.now(); return mandarYa(); }
+    const deDia = !deNoche();
+    if (deDia && Date.now() - g.ultimo >= AGRUPAR && !g.timer) { g.ultimo = Date.now(); return mandarYa(); }
     g.pendientes.push(p);
     if (!g.timer) {
       g.timer = setTimeout(() => {
@@ -82,7 +88,7 @@ function createNotifier({ client, canal, from, contentSid, sandbox, owner, negoc
         const t = { titulo: `${ps.length} ${ps.length === 1 ? "cliente más quiere" : "clientes más quieren"} hablar con una persona`,
           lineas: [pierna ? `${pierna} por pierna` : null, `Últimos: ${ps.slice(-3).map(x => "+" + digits(x.tel)).join(", ")}`, "Véalos en su WhatsApp Business o en el panel, en Por atender. Si me escribe aquí, los avisos le llegan uno por uno y gratis por 24 horas."].filter(Boolean) };
         enviar(n, `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`, t).catch(() => {});
-      }, Math.max(0, g.ultimo + AGRUPAR - Date.now()));
+      }, deDia ? Math.max(0, g.ultimo + AGRUPAR - Date.now()) : hastaManana());
       if (g.timer.unref) g.timer.unref();
     }
     log(`[aviso agrupado a ${n}] ${p.n}: sale en el resumen`);
