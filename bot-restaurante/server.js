@@ -24,7 +24,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const express = require("express");
 const twilio = require("twilio");
-const { cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuGuardadoCon, idsDelMenu, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado } = require("./negocio");
+const { botHoy, cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuGuardadoCon, idsDelMenu, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado } = require("./negocio");
 const { createPasarela } = require("./pagos");
 const { createEngine, toText } = require("./engine");
 const { createStore } = require("./store");
@@ -610,8 +610,18 @@ function createApp(cfg = loadConfig(), deps = {}) {
             s4.noLeo = now().toISOString(); store.setSession(m.from, s4);
             await meta.responder(m.from, "Por ahora solo leo texto y fotos. ¿Me lo puede escribir?").catch(e => log(`[meta] ${e.message}`)); continue;
           }
+          const cliente = !esNegocio(m.from) && !repartos.deTel(m.from);
+          // days the bot doesn't answer (panel "Días que contesta el bot"): nothing is sent (Meta charges each message);
+          // the chat stays in the panel and a photo (likely a receipt) waits in Por atender, without a paid notice
+          if (cliente && !botHoy(negocio, now())) {
+            const s6 = store.getSession(m.from) || { state: null, convo: [] };
+            s6.convo = (s6.convo || []).concat([[m.text || (foto ? "📷 foto" : m.ubic ? "[ubicación]" : "[mensaje]"), 1]]).slice(-40); store.setSession(m.from, s6);
+            if (foto) store.addPedido({ tipo: "persona", nombre: null, sucursal: negocio.sucursales[0].nombre, motivo: `Mandó una foto (¿comprobante?) un día sin bot${m.text ? `: ${m.text.slice(0, 120)}` : ""}`, comprobanteFoto: String(m.foto), n: numero("AS"), tel: "+" + digits(m.from), fecha: now().toISOString(), estado: "nuevo", convo: s6.convo.slice(-10) });
+            log(`[meta] ${m.from} escribió un día sin bot: no se contesta (lo ve en el panel)`);
+            continue;
+          }
           let texto = m.text;
-          if (!foto && !m.ubic && !m.contexto && !esNegocio(m.from) && !repartos.deTel(m.from)) {
+          if (!foto && !m.ubic && !m.contexto && cliente) {
             texto = await juntarTexto(m.from, m.text);
             if (texto == null) continue;                  // goes with the next message of the burst
             if (esAcuse(m.from, texto)) {
@@ -624,9 +634,28 @@ function createApp(cfg = loadConfig(), deps = {}) {
           let id = null;
           const media = foto ? () => (id = id || meta.reenviable(m.foto).catch(e => { log(`[meta] foto: ${e.message}`); return null; })) : null;
           try {
+            // most bot answers per customer per day (panel "Máximo de respuestas por cliente al día"): then it goes to the owner
+            const tope = +negocio.topeRespuestas || 0;
+            const hoy = new Date(now().getTime() - 6 * 3600e3).toISOString().slice(0, 10);
+            if (cliente && tope) {
+              const s7 = store.getSession(m.from) || { state: null, convo: [] };
+              const r = s7.respHoy && s7.respHoy.dia === hoy ? s7.respHoy : { dia: hoy, n: 0 };
+              if (r.n >= tope) {
+                s7.convo = (s7.convo || []).concat([[texto || (foto ? "📷 foto" : "[mensaje]"), 1]]).slice(-40);
+                const yaPaso = r.pasado;
+                r.pasado = true; s7.respHoy = r; store.setSession(m.from, s7);
+                if (!yaPaso) {
+                  persona(`Escribió más de ${tope} veces hoy; el bot ya no contesta: ${String(texto || "foto").slice(0, 120)}`, negocio.sucursales[0].nombre, m.from, s7.convo, null, foto ? { comprobanteFoto: String(m.foto) } : {});
+                  await meta.responder(m.from, `Ya le pasé su consulta a ${negocio.dueno || "una persona del restaurante"}; le escribe por aquí en cuanto pueda.`).catch(e => log(`[meta] ${e.message}`));
+                }
+                log(`[meta] ${m.from}: llegó al máximo de ${tope} respuestas de hoy`);
+                continue;
+              }
+            }
             const out = await turno(m.from, foto && !m.text ? "📷 foto" : texto, { foto, media, base, ubic: m.ubic, imagen: foto ? () => meta.bajar(m.foto) : null, contexto: m.contexto, fotoId: m.foto || null });
             log(`[meta] ${m.from} escribió; el bot contesta ${out.length} mensaje${out.length === 1 ? "" : "s"}${out.length ? "" : " (ninguno: freno o bot apagado)"}`);
             for (const r of out) await meta.responder(m.from, r);
+            if (cliente && tope && out.length) { const s8 = store.getSession(m.from); if (s8) { const r = s8.respHoy && s8.respHoy.dia === hoy ? s8.respHoy : { dia: hoy, n: 0 }; r.n++; s8.respHoy = r; store.setSession(m.from, s8); } }
           } catch (e) { log(`[meta] no se pudo contestar a ${m.from}: ${e.message}`); }
         }
       })());
