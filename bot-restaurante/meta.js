@@ -1,4 +1,6 @@
-// WhatsApp directo con Meta (Cloud API), sin Twilio: Meta no cobra las respuestas a quien escribió primero.
+// WhatsApp directo con Meta (Cloud API), sin Twilio. Desde el 1 de octubre de 2026 Meta SÍ cobra las respuestas
+// (mensajes de servicio) después de 1,000 gratis al mes por número; lo que el dueño escribe desde su app es gratis.
+// Cada envío se cuenta en uso.js (alEnviar) y el precio que Meta pone a cada mensaje llega en statuses (cobros()).
 //
 //   GET  /meta    Meta comprueba el webhook (hub.verify_token = META_VERIFY_TOKEN)
 //   POST /meta    mensajes que llegan; la firma X-Hub-Signature-256 se revisa con META_APP_SECRET
@@ -23,7 +25,7 @@ const digits = n => String(n || "").replace(/\D/g, "");
 const param = s => String(s || "").replace(/[\n\t]+/g, " · ").replace(/ {4,}/g, "   ").trim().slice(0, 900) || "-";
 const corta = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
-function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaListo = "", plantillaPago = "", plantillaCodigo = "", idioma = "es", version = VERSION, apiUrl = "", fetch: f = globalThis.fetch, log = console.log } = {}) {
+function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaListo = "", plantillaPago = "", plantillaCodigo = "", idioma = "es", version = VERSION, apiUrl = "", fetch: f = globalThis.fetch, log = console.log, alEnviar = null } = {}) {
   const api = String(apiUrl || `https://graph.facebook.com/${version}`).replace(/\/+$/, "");
   async function llamar(ruta, cuerpo) {
     const r = await f(`${api}/${ruta}`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
@@ -39,7 +41,12 @@ function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaL
   // the window survives a deploy: the server saves when the owner/branch last wrote and loads it back here
   const cargar = o => { for (const [k, t] of Object.entries(o || {})) if (+t > (escribio.get(k) || 0)) escribio.set(k, +t); };
   const cuando = n => escribio.get(digits(n)) || 0;
-  const mandar = (to, m) => llamar(`${phoneId}/messages`, { messaging_product: "whatsapp", to: digits(to), ...m });
+  // every message the bot sends goes through here: alEnviar(to, type, wamid) feeds the meter (uso.js)
+  const mandar = async (to, m) => {
+    const j = await llamar(`${phoneId}/messages`, { messaging_product: "whatsapp", to: digits(to), ...m });
+    if (alEnviar) { try { alEnviar(digits(to), m.type, ((j.messages || [])[0] || {}).id || null); } catch (e) { log(`[uso] ${e.message}`); } }
+    return j;
+  };
 
   // one bot message: buttons when they fit, a list up to 10 options, plain text otherwise
   function formato(m) {
@@ -177,6 +184,18 @@ function fallidos(body) {
   return out;
 }
 
+// what Meta charged for each delivered message (statuses with a "pricing" object): [{ id, to, categoria, cobrado, tipo }]
+// counted once, on "delivered" (Meta bills delivered messages); the 1,000 free a month come as type/subtype free_*
+function cobros(body) {
+  const out = [];
+  for (const e of (body && body.entry) || []) for (const c of e.changes || []) for (const st of (c.value || {}).statuses || []) {
+    if (!st || st.status !== "delivered" || !st.pricing) continue;
+    const p = st.pricing, tipo = [p.type, p.subtype].filter(Boolean).join("/");
+    out.push({ id: st.id || null, to: digits(st.recipient_id || ""), categoria: String(p.category || ""), cobrado: p.billable !== false && !/free/i.test(tipo), tipo });
+  }
+  return out;
+}
+
 // chats the owner answered from his own WhatsApp Business app (Coexistence "smb_message_echoes"): [{ to, texto }]
 function ecos(body) {
   const out = [];
@@ -187,4 +206,4 @@ function ecos(body) {
   return out;
 }
 
-module.exports = { createMeta, mensajes, ecos, fallidos, VERSION };
+module.exports = { createMeta, mensajes, ecos, fallidos, cobros, VERSION };

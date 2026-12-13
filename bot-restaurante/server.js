@@ -37,7 +37,8 @@ const { createIA, MODELO } = require("./ia");
 const { cabeceras, soloHttps, createLimite } = require("./seguridad");
 const { montarDemo } = require("./demo");
 const { createUbicacion } = require("./ubicacion");
-const { createMeta, mensajes: mensajesMeta, ecos: ecosMeta, fallidos: fallidosMeta } = require("./meta");
+const { createMeta, mensajes: mensajesMeta, ecos: ecosMeta, fallidos: fallidosMeta, cobros: cobrosMeta } = require("./meta");
+const { createUso } = require("./uso");
 const { crearRespaldo } = require("./respaldo");
 
 const on = v => /^(1|true|on|si|sí|yes)$/i.test(String(v || "").trim());
@@ -61,6 +62,7 @@ function loadConfig(env = process.env) {
     google: { id: env.GOOGLE_CLIENT_ID || "", secreto: env.GOOGLE_CLIENT_SECRET || "" },   // "Entrar con Google" en el panel
     skipSignature: on(env.SKIP_TWILIO_SIGNATURE),
     leadsToken: env.LEADS_TOKEN || "",
+    metaPrecioUSD: +env.META_PRECIO_USD || 0.0112,   // lo que Meta cobra por mensaje en Honduras (Insights, dic. 2026); solo para estimar
     panelSecret: env.PANEL_SECRET || "",
     panelUsuarios: env.PANEL_USUARIOS || "",
     dataDir: env.DATA_DIR === "" ? null : path.resolve(__dirname, env.DATA_DIR || "data"),
@@ -100,7 +102,15 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const bitacora = createBitacora({ dir: cfg.dataDir, cifra, now: deps.now || (() => new Date()), log });
   const now = deps.now || (() => new Date());
   const mc = cfg.meta || {};
-  const meta = "meta" in deps ? deps.meta : mc.token && mc.phoneId ? createMeta({ ...mc, log, ...(deps.metaFetch ? { fetch: deps.metaFetch } : {}) }) : null;
+  // meter (uso.js): what the bot sends, what Meta charges and what Claude costs, per day; GET /api/uso
+  const uso = deps.uso || createUso({ file: cfg.dataDir ? path.join(cfg.dataDir, "uso.json") : null, cifra, now, precioMetaUSD: cfg.metaPrecioUSD || 0.0112, log });
+  const quienEs = n => (esNegocio(n) ? "dueno" : repartos.deTel(n) ? "repartidor" : "cliente");
+  const nuestros = new Set();   // ids of the messages the bot sent (the owner's app messages also bring statuses: those are not ours)
+  const alEnviar = (to, tipo, id) => {
+    uso.enviado(quienEs(to), tipo);
+    if (id) { nuestros.add(id); if (nuestros.size > 5000) nuestros.delete(nuestros.values().next().value); }
+  };
+  const meta = "meta" in deps ? deps.meta : mc.token && mc.phoneId ? createMeta({ ...mc, log, alEnviar, ...(deps.metaFetch ? { fetch: deps.metaFetch } : {}) }) : null;
   const client = meta ? null : "client" in deps ? deps.client : cfg.sid && cfg.token ? twilio(cfg.sid, cfg.token) : null;
   const avisos = createNotifier({ client, canal: meta, from: cfg.from, contentSid: cfg.contentSid, sandbox: cfg.sandbox, owner: cfg.owner, negocio, log });
   // when the owner/branch numbers last wrote (24 h window for free notices), kept across deploys: only those numbers, not customers
@@ -207,7 +217,9 @@ function createApp(cfg = loadConfig(), deps = {}) {
     let r;
     try {
       r = await ia.turn(sess.ia || [], text, now(), { numero: (pre = "PED") => numero(pre), faltas: faltasDe(key), ocupados, duplicado: c => duplicadoDe(key, c), aRecoger: () => repartos.aRecoger(key), ubic, nombre: store.nombre(key), imagen });
+      uso.ia(r.usage, ia.model);
     } catch (e) {
+      uso.ia(e.usage, ia.model);
       log(`[ia] error, contesta el menú: ${e.constructor && e.constructor.name}${e.status ? " " + e.status : ""} ${e.message}`);
       const convo = sess.convo.concat([[text, 1]]).slice(-40);
       if (e.pedido) guardar(e.pedido, key, convo);
@@ -561,7 +573,17 @@ function createApp(cfg = loadConfig(), deps = {}) {
 
   // Meta Cloud API: answers 200 at once (Meta retries otherwise) and replies with its own calls
   if (meta) {
-    const vistos = new Set();
+    // ids already answered; kept on disk so a restart doesn't answer Meta's retry of the same message twice
+    const archivoVistos = cfg.dataDir ? path.join(cfg.dataDir, "vistos.json") : null;
+    let vistosLista = [];
+    if (archivoVistos && fs.existsSync(archivoVistos)) { try { vistosLista = leerJSON(archivoVistos, [], cifra) || []; } catch (e) { log(`[vistos] no se pudo leer: ${e.message}`); } }
+    const vistos = new Set(Array.isArray(vistosLista) ? vistosLista.slice(-2000) : []);
+    let guardarVistos = null;
+    const vistosAlDisco = () => {
+      if (!archivoVistos || guardarVistos) return;
+      guardarVistos = setTimeout(() => { guardarVistos = null; try { fs.mkdirSync(cfg.dataDir, { recursive: true }); escribirJSON(archivoVistos, [...vistos].slice(-2000), cifra, 0); } catch (e) { log(`[vistos] no se pudo guardar: ${e.message}`); } }, 1000);
+      if (guardarVistos.unref) guardarVistos.unref();
+    };
     // with a provider (Dualhook) Meta may sign with the provider's app: then the webhook address carries ?k=META_WEBHOOK_CLAVE
     const claveOk = k => { if (!mc.claveWebhook || mc.claveWebhook.length < 16) return false; const a = Buffer.from(String(k || "")), b = Buffer.from(mc.claveWebhook); return a.length === b.length && crypto.timingSafeEqual(a, b); };
     app.get("/meta", (req, res) => {
@@ -574,6 +596,8 @@ function createApp(cfg = loadConfig(), deps = {}) {
       res.sendStatus(200);
       const base = baseDe(req);
       for (const f of fallidosMeta(req.body)) log(`[meta] Meta no entregó un mensaje a ${f.to}: ${f.error}`);
+      // what Meta charged for each delivered message (only the bot's own; the owner's app messages are free and not ours)
+      for (const c of cobrosMeta(req.body)) uso.cobro({ quien: c.id && !nuestros.has(c.id) ? "otro" : quienEs(c.to), categoria: c.categoria, cobrado: c.cobrado, tipo: c.tipo });
       // the owner answered this chat from his WhatsApp Business app: the bot stays quiet there for a while.
       // (2026-12-04: guessing "automatic" echoes by timing or repeated text was wrong: the owner pastes the same
       // reply to many customers and answers within seconds, so every echo counts as the owner.)
@@ -591,7 +615,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
       track((async () => {
         for (const m of mensajesMeta(req.body)) {
           if (vistos.has(m.id)) continue;                 // Meta can deliver the same message twice
-          vistos.add(m.id); if (vistos.size > 2000) vistos.delete(vistos.values().next().value);
+          vistos.add(m.id); if (vistos.size > 2000) vistos.delete(vistos.values().next().value); vistosAlDisco();
           meta.vio(m.from);                               // inside 24 h: notices to this number go as normal messages
           vioInterno(m.from);
           const hasta = callados.get(digits(m.from));
@@ -683,6 +707,16 @@ function createApp(cfg = loadConfig(), deps = {}) {
     res.json(store.pedidos.slice(-500).reverse());
   });
   // backup of the data folder (still encrypted with DATA_KEY): respaldo.js downloads it, checks it and restores it
+  // the meter: messages sent and charged this month and per day, and what Claude cost (panel session or LEADS_TOKEN)
+  app.get("/api/uso", (req, res) => {
+    res.set("Cache-Control", "no-store");
+    if (!panel.usuarioDe(req)) {
+      const given = (req.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      const a = Buffer.from(given), b = Buffer.from(cfg.leadsToken);
+      if (!cfg.leadsToken || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: "sin sesión" });
+    }
+    res.json(uso.resumen(Math.min(120, Math.max(1, +req.query.dias || 31))));
+  });
   app.get("/api/respaldo", (req, res) => {
     res.set("Cache-Control", "no-store");
     const given = (req.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -901,6 +935,7 @@ ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.col
   app.get("/demo/estado", (req, res) => res.json({ demoIA: !!cfg.demoIA, clave: !!cfg.demoKey }));
 
   app.locals.store = store;
+  app.locals.uso = uso;
   app.locals.negocio = negocio;
   app.locals.repartos = repartos;
   app.locals.idle = async () => { while (pending.size) await Promise.all([...pending]); };

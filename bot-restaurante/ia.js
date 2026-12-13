@@ -245,6 +245,9 @@ function createIA({ negocio, apiKey, model, client, timeoutMs = 11000, maxTokens
       const reply = `¿Qué se le antoja? Dígame qué quiere${negocio.variasSucursales ? " y en qué sucursal lo recoge" : ""}.`;
       return { reply, fotos: mf, history: recortar(base.concat(nuevo, [{ role: "assistant", content: [{ type: "text", text: `[Se le mandaron las fotos del menú y el link.] ${reply}` }] }])), pedido: null, persona: null, reservacion: null };
     }
+    // tokens of ALL the calls of this turn (tool rounds included), for the meter (uso.js)
+    const usage = { llamadas: 0, input_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, output_tokens: 0 };
+    const contar = u => { usage.llamadas++; for (const k of ["input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens"]) usage[k] += (u && u[k]) || 0; };
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), timeoutMs);
     try {
@@ -258,6 +261,7 @@ function createIA({ negocio, apiKey, model, client, timeoutMs = 11000, maxTokens
           cache_control: { type: "ephemeral" },                                               // and the conversation so far
           messages: base.concat(nuevo),
         }, { signal: ac.signal });
+        contar(r.usage);
         if (r.stop_reason === "refusal") throw new Error("Claude declinó responder (refusal)");
         nuevo.push({ role: "assistant", content: r.content });
         const usos = r.content.filter(b => b.type === "tool_use");
@@ -272,12 +276,12 @@ function createIA({ negocio, apiKey, model, client, timeoutMs = 11000, maxTokens
         if (r.stop_reason === "pause_turn") continue;
         const reply = r.content.filter(b => b.type === "text").map(b => b.text).join("\n").trim();
         if (!reply) throw new Error(`respuesta vacía (stop_reason ${r.stop_reason})`);
-        return { reply, fotos: pideMenu(text) ? menuFotos(negocio) : null, history: recortar(base.concat(nuevo).map(sinPensar)), pedido: ctx.pedido, persona: ctx.persona, reservacion: ctx.reservacion, comprobante: ctx.comprobante || null, usage: r.usage };
+        return { reply, fotos: pideMenu(text) ? menuFotos(negocio) : null, history: recortar(base.concat(nuevo).map(sinPensar)), pedido: ctx.pedido, persona: ctx.persona, reservacion: ctx.reservacion, comprobante: ctx.comprobante || null, usage };
       }
       throw new Error(`más de ${MAX_VUELTAS} llamadas a la API en un mensaje`);
     } catch (e) {
       // an order already created in this message must not be lost: server.js saves it anyway
-      e.pedido = ctx.pedido; e.persona = ctx.persona; e.reservacion = ctx.reservacion; e.comprobante = ctx.comprobante;
+      e.usage = usage; e.pedido = ctx.pedido; e.persona = ctx.persona; e.reservacion = ctx.reservacion; e.comprobante = ctx.comprobante;
       throw e;
     } finally { clearTimeout(timer); }
   }
