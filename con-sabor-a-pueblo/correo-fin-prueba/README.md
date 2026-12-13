@@ -4,5 +4,5 @@
 - `encabezado.png`: la franja de arriba, hecha imagen para que se vea igual en todos lados. Se arma desde `fuente/banner.html` con Playwright (600×360, a 2x).
 - `vista-celular*.png`: cómo se ve en el celular, claro y oscuro.
 
-**No se ha mandado.** Falta confirmar el correo de Ricardo y desde qué cuenta sale.
+**No se ha mandado.** Falta el enlace de pago de Stripe (reemplazar `ENLACE_STRIPE` en index.html), confirmar el correo de Ricardo y la cuenta de envío (pagos@clientiatech.com).
 Para mandarlo a mano: abra la vista en la compu, seleccione todo (Ctrl+A), copie y pegue en un correo nuevo. O mándelo con Resend o con el bot pasando `index.html` como cuerpo HTML.
