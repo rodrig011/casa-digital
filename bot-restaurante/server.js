@@ -58,6 +58,7 @@ function loadConfig(env = process.env) {
     meta: { token: env.META_TOKEN || "", phoneId: env.META_PHONE_ID || "", appSecret: env.META_APP_SECRET || "", verifyToken: env.META_VERIFY_TOKEN || "", apiUrl: env.META_API_URL || "", claveWebhook: env.META_WEBHOOK_CLAVE || "", pausaDuenoMin: Math.max(0, Number(env.PAUSA_DUENO_MIN || 60)) || 0, plantilla: env.META_PLANTILLA || "", plantillaListo: env.META_PLANTILLA_LISTO || "", plantillaPago: env.META_PLANTILLA_PAGO || "", plantillaCodigo: env.META_PLANTILLA_CODIGO || "", idioma: env.META_PLANTILLA_IDIOMA || "es" },
     contentSid: env.TWILIO_ALERT_CONTENT_SID || "",
     owner: env.OWNER_WHATSAPP || "",
+    avisoPrueba: env.AVISO_PRUEBA_WHATSAPP || "",   // quién recibe el aviso de fin de la prueba gratis (vacío = OWNER_WHATSAPP)
     publicUrl: (env.PUBLIC_URL || "").replace(/\/$/, ""),
     google: { id: env.GOOGLE_CLIENT_ID || "", secreto: env.GOOGLE_CLIENT_SECRET || "" },   // "Entrar con Google" en el panel
     skipSignature: on(env.SKIP_TWILIO_SIGNATURE),
@@ -760,9 +761,17 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (!logoArchivo) return res.status(404).end();
     res.set({ "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'", "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400" }).sendFile(logoArchivo);
   });
+  // free trial (negocio.pruebaHasta, AAAA-MM-DD, last free day) and this month's replies to customers vs the plan's (negocio.mensajesIncluidos)
+  function pruebaYUso() {
+    const hoyHN = new Date(now().getTime() - 6 * 3600e3).toISOString().slice(0, 10);
+    const hasta = /^\d{4}-\d{2}-\d{2}$/.test(String(negocio.pruebaHasta || "")) ? negocio.pruebaHasta : null;
+    const prueba = hasta ? { hasta, dias: Math.round((Date.parse(hasta) - Date.parse(hoyHN)) / 864e5) } : null;
+    const u = uso.resumen(1);
+    return { prueba, uso: { mes: u.mes, desde: u.desde, respuestas: u.enviadosCliente, incluidos: +negocio.mensajesIncluidos || 0 } };
+  }
   app.get("/api/negocio", (req, res) => {
     if (sinSesion(req, res)) return;
-    res.set("Cache-Control", "no-store").json({ nombre: negocio.nombre, color: negocio.color, logo: logoArchivo ? "/panel/logo" : "", whatsapp: meta ? "meta" : client ? "twilio" : "", moneda: negocio.moneda, cobro: negocio.cobro.activo, reservaciones: !!negocio.reservaciones,
+    res.set("Cache-Control", "no-store").json({ ...pruebaYUso(), nombre: negocio.nombre, color: negocio.color, logo: logoArchivo ? "/panel/logo" : "", whatsapp: meta ? "meta" : client ? "twilio" : "", moneda: negocio.moneda, cobro: negocio.cobro.activo, reservaciones: !!negocio.reservaciones,
       cupos: negocio.cupos ? { tandas: negocio.cupos.tandas, porTanda: negocio.cupos.porTanda, porSucursal: negocio.cupos.porSucursal, cierre: negocio.cupos.cierre, topes: negocio.cupos.topes, cerrados: negocio.cupos.cerrados, dias: fechasCupos(negocio, now(), true).map(f => ({ ...f, abierto: fechasCupos(negocio, now()).some(x => x.fecha === f.fecha) })) } : null,
       sucursales: negocio.sucursales.map(({ id, nombre }) => ({ id, nombre })), menu: negocio.items.map(({ id, nombre, categoria, precio }) => ({ id, nombre, categoria, precio })), carta: cartaPanel(), repartidores: repartos.lista.map(({ id, nombre, sucursal, tel, activo }) => ({ id, nombre, sucursal, tel, activo: activo !== false })), ...(negocio.proveedores ? { proveedores: negocio.proveedores } : {}), domicilioPropio: !!(negocio.domicilio && negocio.domicilio.propio), modoIA: !!ia, ajustes: ajustesDe(negocio), usuario: panel.usuarioDe(req).nombre });
   });
@@ -934,6 +943,33 @@ ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.col
   // quick check of the AI demo, without secrets: is it on, is there a key
   app.get("/demo/estado", (req, res) => res.json({ demoIA: !!cfg.demoIA, clave: !!cfg.demoKey }));
 
+  // ONE WhatsApp notice before the free trial ends (negocio.pruebaHasta), negocio.avisoPruebaDias days before (default 3),
+  // in the day (9 AM-6 PM Honduras). Sent once per end date: kept in DATA_DIR/aviso-prueba.json, so a restart doesn't repeat it.
+  const archivoPrueba = cfg.dataDir ? path.join(cfg.dataDir, "aviso-prueba.json") : null;
+  let pruebaAvisada = null;
+  try { pruebaAvisada = archivoPrueba && fs.existsSync(archivoPrueba) ? (leerJSON(archivoPrueba, {}, cifra) || {}).hasta || null : null; } catch (e) { log(`[prueba] no se pudo leer: ${e.message}`); }
+  const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  async function revisarPrueba() {
+    const { prueba } = pruebaYUso();
+    const para = waAddr(cfg.avisoPrueba || cfg.owner);
+    if (!prueba || !para || pruebaAvisada === prueba.hasta) return null;
+    const antes = negocio.avisoPruebaDias != null ? +negocio.avisoPruebaDias : 3;
+    const hora = new Date(now().getTime() - 6 * 3600e3).getUTCHours();
+    if (prueba.dias < 0 || prueba.dias > antes || hora < 9 || hora >= 18) return null;
+    pruebaAvisada = prueba.hasta;   // first, so two checks at once can't both send
+    if (archivoPrueba) { try { fs.mkdirSync(cfg.dataDir, { recursive: true }); escribirJSON(archivoPrueba, { hasta: prueba.hasta, enviado: now().toISOString() }, cifra, 0); } catch (e) { log(`[prueba] no se pudo guardar: ${e.message}`); } }
+    const f = new Date(prueba.hasta + "T12:00:00Z");
+    const cuando = `el ${DIAS_SEMANA[f.getUTCDay()]} ${f.getUTCDate()} de ${MESES[f.getUTCMonth()]}`;
+    const t = { titulo: `Su prueba gratis del asistente termina ${prueba.dias === 0 ? "hoy" : cuando}`,
+      lineas: [prueba.dias === 0 ? "Hoy es el último día gratis." : `${prueba.dias === 1 ? "Queda 1 día" : `Quedan ${prueba.dias} días`}.`, "El asistente sigue contestando igual. Cualquier duda, escríbale a Rodrigo de Clientia Tech."] };
+    log(`[prueba] aviso de fin de prueba (${prueba.hasta}) a ${digits(para)}`);
+    return avisos.enviar(para, `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`, t);
+  }
+  if (!deps.sinRelojes) {
+    setTimeout(() => track(revisarPrueba().catch(e => log(`[prueba] ${e.message}`))), 5000).unref();
+    setInterval(() => track(revisarPrueba().catch(e => log(`[prueba] ${e.message}`))), 3600e3).unref();
+  }
+  app.locals.revisarPrueba = revisarPrueba;
   app.locals.store = store;
   app.locals.uso = uso;
   app.locals.negocio = negocio;

@@ -72,12 +72,13 @@ function createUso({ file = null, cifra = null, now = () => new Date(), precioMe
   function resumen(dias = 31) {
     const mes = dia().slice(0, 7), lista = Object.keys(datos).sort().reverse();
     const delMes = lista.filter(d => d.startsWith(mes)).map(d => datos[d]);
-    const acum = { enviados: 0, cobrados: 0, gratis: 0, cobradosCliente: 0, iaUSD: 0, iaTurnos: 0 };
+    const acum = { enviados: 0, enviadosCliente: 0, cobrados: 0, gratis: 0, cobradosCliente: 0, iaUSD: 0, iaTurnos: 0 };
     for (const x of delMes) {
-      acum.enviados += total(x.enviados); acum.cobrados += total(x.meta.cobrados); acum.gratis += total(x.meta.gratis);
+      acum.enviados += total(x.enviados); acum.enviadosCliente += total(x.enviados.cliente); acum.cobrados += total(x.meta.cobrados); acum.gratis += total(x.meta.gratis);
       acum.cobradosCliente += x.meta.cobrados.cliente || 0; acum.iaUSD += x.ia.usd; acum.iaTurnos += x.ia.turnos;
     }
-    return { mes, precioMetaUSD, ...acum, iaUSD: +acum.iaUSD.toFixed(4), metaUSDEstimado: +(acum.cobrados * precioMetaUSD).toFixed(2),
+    const desde = lista.filter(d => d.startsWith(mes)).slice(-1)[0] || null;   // first day of the month with data (the meter may start mid-month)
+    return { mes, desde, precioMetaUSD, ...acum, iaUSD: +acum.iaUSD.toFixed(4), metaUSDEstimado: +(acum.cobrados * precioMetaUSD).toFixed(2),
       dias: lista.slice(0, dias).map(d => resumenDia(d, datos[d])) };
   }
   return { enviado, cobro, ia, resumen, guardarYa };

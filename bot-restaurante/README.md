@@ -278,3 +278,5 @@ No cambia ninguna respuesta del bot. Se guarda en `DATA_DIR/uso.json`, cifrado c
 `GET /api/uso` (con sesión del panel o `Authorization: Bearer <LEADS_TOKEN>`) devuelve lo del mes y los últimos 31 días (`?dias=` hasta 120). El costo de Meta es una estimación: cobrados × `META_PRECIO_USD` (por defecto 0.0112, lo que muestra Insights en Honduras en diciembre de 2026). Lo exacto siempre está en Meta Business > Insights.
 
 Los ids de mensajes ya contestados se guardan en `DATA_DIR/vistos.json` (cifrado), para que un reinicio no conteste dos veces un reintento de Meta.
+
+**Prueba gratis y contador en el panel.** En el archivo del cliente: `pruebaHasta` (último día gratis, AAAA-MM-DD) y `mensajesIncluidos` (respuestas a clientes que incluye su plan). La pantalla Hoy muestra los días que quedan y las respuestas del mes contra las incluidas (amarillo al 80%, rojo al 100%). Además sale **un solo** aviso por WhatsApp 3 días antes (`avisoPruebaDias`), de 9 AM a 6 PM, a `AVISO_PRUEBA_WHATSAPP` o, si está vacío, a `OWNER_WHATSAPP`. Queda anotado en `DATA_DIR/aviso-prueba.json` para que no se repita; solo vuelve a salir si cambia `pruebaHasta`.
