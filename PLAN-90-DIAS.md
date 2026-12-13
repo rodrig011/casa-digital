@@ -172,3 +172,22 @@ Si para esa fecha no hay ningún cliente en vivo, el problema ya no es el produc
 | Prueba real del bot | [bot-restaurante/PRUEBA-REAL.md](bot-restaurante/PRUEBA-REAL.md) |
 | Kit del cliente (bienvenida, acuerdo, guías) | [kit-cliente/](kit-cliente/) |
 | Seguridad de cada cliente | [SEGURIDAD.md](SEGURIDAD.md) |
+
+## Actualización 13 de diciembre: precios, caja y próximos 90 días
+
+Informe completo: https://claude.ai/artifact/RmGQgSF3BmCRK5bCXoi9js (revisado por el consejo).
+
+- **Costo real por mensaje en Honduras:** $0.0112 (L0.30) después de los 1,000 gratis del mes por número. Claude cuesta unos L0.03 por respuesta. Fijos por cliente: L510 al mes (Dualhook + Render).
+- **Con L2,500 fijos sin límite,** un cliente deja ganancia hasta ~3,000 mensajes al mes y pierde pasando ~7,000.
+- **Propuesta de planes desde febrero (pendiente de tu sí):** Pedidos L2,500, L0 instalación, 3,000 mensajes incluidos; Negocio L3,500, L7,500, 5,000; Cadena L5,500, L15,000, 8,000. Paquete extra de 1,000 por L550 con aviso al 80%. Paquete de temporada 5,000 por L2,500.
+- **Con Sabor a Pueblo:** lo acordado no cambia (L7,500 el 21 dic + L7,500 el 20 ene + L2,500/mes desde el 21 dic, sin excedentes en dic/ene). En febrero: precio fundador L2,500 con 4,000 incluidos; paquetes desde marzo solo si se pasa.
+
+| Fechas | Meta |
+| --- | --- |
+| 13 al 20 dic | Medidor por cliente; medir efecto de los cambios del 12 dic; cambiar contraseñas; decidir cómo servir el sitio antes de hacer privado el repo |
+| 21 al 31 dic | Primer cobro y recibo |
+| Enero | Mes de medición; segundo cobro el 20; abogado y contador (LLC, ISV) |
+| 1 al 14 feb | Reunión de resultados con Ricardo; caso de una página |
+| 15 feb al 13 mar | Clientes 2 y 3 en prueba; paquete de Semana Santa |
+
+Si el 31 de enero no hay un segundo prospecto en prueba, parar el desarrollo y dedicar febrero a llamadas.
