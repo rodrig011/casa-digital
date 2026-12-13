@@ -2111,6 +2111,22 @@ test("días del bot y tope por cliente: un día sin bot no se manda nada (la fot
   } finally { ctx.srv.close(); }
 });
 
+test("presentación: la primera respuesta dice que es el asistente virtual, en el mismo mensaje y una vez cada 12 h", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const N = preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8")), presentacion: "🤖 Soy el asistente virtual." });
+  const ctx = await montar(dir, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, negocio: N });
+  try {
+    await postMeta(ctx, [texto("menu", "50495554444")]);
+    const a = M.enviados().filter(b => b.to === "50495554444");
+    assert.equal(a.length, 1, "un solo mensaje");
+    assert.match(JSON.stringify(a[0]), /asistente virtual/);
+    await postMeta(ctx, [texto("1", "50495554444")]);
+    const b = M.enviados().filter(x => x.to === "50495554444");
+    assert.doesNotMatch(JSON.stringify(b.slice(1)), /asistente virtual/, "solo la primera vez");
+  } finally { ctx.srv.close(); }
+});
+
 test("reenviar: tras una falla, el bot vuelve a mandar su última respuesta con disculpa, solo en el rango y solo una vez por chat", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const M = metaFalsa();
