@@ -2131,3 +2131,85 @@ test("reenviar: tras una falla, el bot vuelve a mandar su última respuesta con 
     assert.equal((await (await post({ desde: "00:00", hasta: "23:59", probar: true })).json()).cuantos, 0, "no se manda dos veces");
   } finally { ctx.srv.close(); }
 });
+
+// ---------- medidor (uso.js) ----------
+async function postStatuses(ctx, statuses) {
+  const body = JSON.stringify({ object: "whatsapp_business_account", entry: [{ changes: [{ field: "messages", value: { statuses } }] }] });
+  const sig = "sha256=" + require("crypto").createHmac("sha256", SECRETO).update(body).digest("hex");
+  await fetch(ctx.base + "/meta", { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sig }, body });
+  await ctx.app.locals.idle();
+}
+test("medidor: cuenta lo que manda el bot, lo que Meta cobra (solo lo nuestro, una vez), el uso de Claude, y lo guarda cifrado", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const claude = claudeFalso([usar("u1", "ver_menu", {}), decir("Hola, ¿qué se le antoja?")]);
+  const ctx = await montar(dir, { dataKey: "k".repeat(40), meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, ia: createIA({ negocio: N, client: claude, model: "claude-haiku-5-5" }), negocio: N });
+  try {
+    await postMeta(ctx, [texto("hola, qué precios tienen?", "50495551234")]);
+    const salidos = M.calls.filter(c => /\/messages$/.test(c.url) && c.body.to === "50495551234");
+    assert.ok(salidos.length >= 1, "el bot contestó");
+    const id = "wamid.out" + (M.calls.indexOf(salidos[0]) + 1);
+    // Meta: sent (no cuenta), delivered cobrado, delivered repetido (no cuenta), y un mensaje que no es del bot (app del dueño)
+    await postStatuses(ctx, [
+      { id, status: "sent", recipient_id: "50495551234", pricing: { billable: true, category: "service", type: "regular" } },
+      { id, status: "delivered", recipient_id: "50495551234", pricing: { billable: true, category: "service", type: "regular" } },
+      { id: "wamid.app1", status: "delivered", recipient_id: "50495559999", pricing: { billable: false, category: "service", type: "free_customer_service" } },
+    ]);
+    const u = ctx.app.locals.uso.resumen();
+    assert.equal(u.cobrados, 1); assert.equal(u.cobradosCliente, 1); assert.equal(u.gratis, 1);
+    assert.equal(u.dias[0].gratis.otro, 1, "lo que no mandó el bot va aparte");
+    assert.equal(u.dias[0].enviados.cliente.text >= 1 || u.dias[0].enviados.cliente.interactive >= 1, true);
+    assert.equal(u.metaUSDEstimado, 0.01);
+    // Claude: las dos llamadas del turno (ver_menu + respuesta) se suman
+    assert.equal(u.dias[0].ia.turnos, 1); assert.equal(u.dias[0].ia.llamadas, 2); assert.equal(u.dias[0].ia.entrada, 20); assert.equal(u.dias[0].ia.salida, 20);
+    assert.ok(u.dias[0].ia.usd > 0);
+    // GET /api/uso: solo con sesión del panel o LEADS_TOKEN
+    assert.equal((await fetch(ctx.base + "/api/uso")).status, 401);
+    const r = await fetch(ctx.base + "/api/uso", { headers: { Authorization: "Bearer secreto" } });
+    assert.equal(r.status, 200); assert.equal((await r.json()).cobrados, 1);
+    // en disco: cifrado, sin teléfonos
+    ctx.app.locals.uso.guardarYa();
+    const crudo = fs.readFileSync(path.join(dir, "uso.json"), "utf8");
+    assert.ok(!crudo.includes("cobrados") && !crudo.includes("5049555"), "uso.json va cifrado");
+  } finally { ctx.srv.close(); }
+});
+test("medidor: los mensajes ya vistos sobreviven un reinicio (no contesta dos veces el reintento de Meta)", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const cfg = { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } };
+  const msg = texto("hola", "50495554321"), otro = texto("hola", "50495554321");
+  let ctx = await montar(dir, cfg, { metaFetch: M.fetch, negocio: N });
+  try { await postMeta(ctx, [msg]); await new Promise(r => setTimeout(r, 1200)); } finally { ctx.srv.close(); }
+  const antes = M.enviados().length;
+  assert.ok(antes > 0);
+  ctx = await montar(dir, cfg, { metaFetch: M.fetch, negocio: N });
+  try {
+    await postMeta(ctx, [msg]); assert.equal(M.enviados().length, antes, "el mismo mensaje no se contesta otra vez");
+    await postMeta(ctx, [otro]); assert.ok(M.enviados().length > antes, "un mensaje nuevo sí se contesta");
+  } finally { ctx.srv.close(); }
+});
+test("prueba gratis: el panel ve los días que quedan y el contador; el aviso va UNA sola vez pegado al primer aviso al dueño", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8"));
+  const neg = () => preparar({ ...base, pruebaHasta: "2026-12-20", avisoPruebaDesde: "2026-12-14", mensajesIncluidos: 2000 });
+  const pedirPersona = (ctx, tel) => (async () => { for (const Body of ["hola", "5", "Centro"]) await post(ctx, "/whatsapp", { From: tel, Body }); })();
+  const conPrueba = ctx => ctx.sent.filter(m => /prueba gratis del asistente/.test(m.body || ""));
+  // Saturday 13: too early, the owner's notice goes without it
+  let ctx = await montar(dir, {}, { now: () => new Date("2026-12-13T11:00:00-06:00"), negocio: neg() });
+  try { await pedirPersona(ctx, "whatsapp:+50433331111"); assert.ok(ctx.sent.some(m => /hablar con una persona/.test(m.body || ""))); assert.equal(conPrueba(ctx).length, 0); } finally { ctx.srv.close(); }
+  const ahora = new Date("2026-12-14T11:00:00-06:00");
+  ctx = await montar(dir, {}, { now: () => ahora, negocio: neg() });
+  try {
+    const n = await (await fetch(ctx.base + "/api/negocio", { headers: { Cookie: await entrar(ctx) } })).json();
+    assert.deepEqual(n.prueba, { hasta: "2026-12-20", dias: 6 });
+    assert.equal(n.uso.incluidos, 2000); assert.equal(n.uso.respuestas, 0);
+    await pedirPersona(ctx, "whatsapp:+50433332222");
+    await pedirPersona(ctx, "whatsapp:+50433333333");
+    const p = conPrueba(ctx);
+    assert.equal(p.length, 1, "una sola vez");
+    assert.equal(p[0].to, "whatsapp:+50499990000"); assert.match(p[0].body, /hablar con una persona/, "va dentro del aviso del cliente, no aparte");
+    assert.match(p[0].body, /termina el domingo 20 de diciembre \(quedan 6 días\)/);
+  } finally { ctx.srv.close(); }
+  ctx = await montar(dir, {}, { now: () => ahora, negocio: neg() });
+  try { await pedirPersona(ctx, "whatsapp:+50433334444"); assert.equal(conPrueba(ctx).length, 0, "tras reiniciar no se repite"); } finally { ctx.srv.close(); }
+});

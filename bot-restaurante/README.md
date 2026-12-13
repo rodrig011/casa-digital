@@ -29,6 +29,7 @@ Para instalarle a un cliente desde EE. UU., ver también [INSTALACION-A-DISTANCI
 | `pagos.js` | Pago con tarjeta por pasarela (Tilopay): link por pedido y consulta del pago. |
 | `cifrado.js` | Cifra en el disco (AES-256-GCM, llave `DATA_KEY`) pedidos, conversaciones, usuarios y bitácora. |
 | `bitacora.js` | Anota cada entrada al panel, intento fallido, bloqueo y cambio de pedido; el dueño la ve en Seguridad. |
+| `uso.js` | Medidor: mensajes que manda el bot (a clientes, dueño, repartidores), cuáles cobró Meta y cuánto gastó Claude, por día. `GET /api/uso`. |
 | `store.js` | Guarda pedidos y conversaciones en `DATA_DIR`. Los pedidos cerrados con más de 30 días pasan a `archivo/pedidos-AAAA-MM.json` para que `pedidos.json` no crezca para siempre. |
 | `auth.js`, `usuarios.js` | Entrada al panel con correo, contraseña y código por WhatsApp. |
 | `seguridad.js` | Cabeceras de seguridad, https forzado y freno de mensajes por número (ver `SEGURIDAD.md` en la raíz). |
@@ -263,3 +264,19 @@ En `cupos`: `"porPedido": true` (cada pedido aparta 1 lugar: tope de apartados),
 - Por ahora las horas se cambian en el archivo del cliente, no desde el panel.
 
 **Clientes que regresan.** El bot reconoce el número de WhatsApp: si ese número ya hizo un pedido o una reservación, lo saluda por su nombre ("¡Hola, Ana!") y ya no le pregunta a nombre de quién va el pedido. El nombre sale de los pedidos guardados (también de los archivados); no hay que configurar nada.
+
+## 13. Medidor de mensajes y de Claude
+
+Desde el 1 de octubre de 2026 Meta cobra cada respuesta del bot (mensaje de servicio) después de 1,000 gratis al mes por número. Lo que el dueño escribe desde su app WhatsApp Business es gratis. El medidor (`uso.js`) cuenta, por día en hora de Honduras:
+
+- **Enviados:** cada mensaje que sale por `meta.js`, por destinatario (`cliente`, `dueno` = dueño o sucursal, `repartidor`) y por tipo (texto, botones, imagen, plantilla).
+- **Cobrados y gratis:** lo que Meta dice en cada estado `delivered` (objeto `pricing`). Se cuenta una vez por mensaje. Lo que no mandó el bot (por ejemplo, lo que el dueño manda desde su app) queda como `otro`.
+- **Claude:** tokens de todas las llamadas de cada turno (entrada, caché leída, caché escrita, salida) y su costo en dólares para `claude-haiku-5-5`.
+
+No cambia ninguna respuesta del bot. Se guarda en `DATA_DIR/uso.json`, cifrado con `DATA_KEY`, solo números (ni teléfonos ni textos), 120 días.
+
+`GET /api/uso` (con sesión del panel o `Authorization: Bearer <LEADS_TOKEN>`) devuelve lo del mes y los últimos 31 días (`?dias=` hasta 120). El costo de Meta es una estimación: cobrados × `META_PRECIO_USD` (por defecto 0.0112, lo que muestra Insights en Honduras en diciembre de 2026). Lo exacto siempre está en Meta Business > Insights.
+
+Los ids de mensajes ya contestados se guardan en `DATA_DIR/vistos.json` (cifrado), para que un reinicio no conteste dos veces un reintento de Meta.
+
+**Prueba gratis y contador en el panel.** En el archivo del cliente: `pruebaHasta` (último día gratis, AAAA-MM-DD) y `mensajesIncluidos` (respuestas a clientes que incluye su plan). La pantalla Hoy muestra los días que quedan y las respuestas del mes contra las incluidas (amarillo al 80%, rojo al 100%). El aviso de fin de prueba no sale como mensaje aparte: va **una sola vez**, como una línea extra dentro del primer aviso al dueño (`OWNER_WHATSAPP`) desde `avisoPruebaDesde` (o 3 días antes, `avisoPruebaDias`), así no cuesta un mensaje más. Queda anotado en `DATA_DIR/aviso-prueba.json` para que no se repita; solo vuelve a salir si cambia `pruebaHasta`.

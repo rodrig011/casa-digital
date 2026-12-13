@@ -169,5 +169,8 @@
       "hasta": 7
     }
   },
+  "pruebaHasta": "2026-12-20",
+  "avisoPruebaDesde": "2026-12-14",
+  "mensajesIncluidos": 2000,
   "topeRespuestas": 8
 }

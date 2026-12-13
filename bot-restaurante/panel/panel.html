@@ -77,6 +77,11 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 .tarea.urge .num{background:var(--sel);color:var(--brand-tx)}.tarea.info .num{background:var(--info-bg);color:var(--info)}
 .tarea div{min-width:0;flex:1}.tarea b{display:block;font-weight:600}.tarea small{display:block;color:var(--tx3);font-size:12px}
 .tarea .ir{color:var(--tx3);transition:transform .15s cubic-bezier(.23,1,.32,1),color .15s}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);margin-bottom:12px}.plan>div{padding:14px 16px 16px}.plan>div+div{border-left:1px solid var(--line)}
+.plan .et{font-size:12.5px;font-weight:500;color:var(--tx3);display:block;margin-bottom:6px}.plan b{font-size:22px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.plan b small{font-size:13px;font-weight:500;color:var(--tx3);letter-spacing:0}
+.plan .nota{display:block;font-size:12px;color:var(--tx3);margin-top:8px}.plan .prueba.urge{background:var(--warn-bg)}.plan .prueba.urge b{color:var(--warn)}
+.barra{height:8px;border-radius:4px;background:var(--mute-bg);margin-top:10px;overflow:hidden}.barra i{display:block;height:100%;background:var(--ok);border-radius:4px;transition:width .4s cubic-bezier(.2,.8,.2,1)}.barra.alto i{background:var(--warn)}.barra.lleno i{background:var(--red)}
+@media (max-width:900px){.plan{grid-template-columns:1fr}.plan>div+div{border-left:0;border-top:1px solid var(--line)}}
 .aldia{display:flex;align-items:center;gap:12px;padding:16px}.aldia i{width:32px;height:32px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-style:normal;font-weight:700;flex:none}
 .cupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:12px}.cupos h2 small{font-weight:400;color:var(--tx3);margin-left:auto;font-size:12px}
 .tnd{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}.tnd:first-of-type{border-top:0}.tnd i{height:8px;border-radius:4px;background:var(--mute-bg);overflow:hidden}.tnd i b{display:block;height:100%;background:var(--brand)}.tnd.lleno i b{background:var(--tx3)}.tnd span{color:var(--tx2)}
@@ -370,6 +375,7 @@ function pintar() {
     ].filter(t => t[0] && todas().some(v => v[0] === t[4]));
     v.innerHTML = `<div class="card ahora">${H("Para hacer ahora", "actividad", hacer.length ? (n => `<small>${n} ${n === 1 ? "pendiente" : "pendientes"}</small>`)(hacer.reduce((a, t) => a + t[0], 0)) : "")}${hacer.length ? hacer.map(([n, c, t, d, ir]) => `<button class="tarea ${c}" data-ir="${ir}"><span class="num">${ir === "ajustes" ? "!" : n}</span><div><b>${t}</b><small>${d}</small></div><svg class="ir" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`).join("") : `<div class="aldia"><i>✓</i><div><b>Todo al día</b><small style="display:block;color:var(--tx3)">No hay nada esperando por usted. Los pedidos nuevos aparecen aquí.</small></div></div>`}</div>
       <div class="card frase">Hoy van <b>${h.length} ${h.length === 1 ? "pedido" : "pedidos"}</b> por WhatsApp (${L(total)})${prep ? ` y hay <b>${prep}</b> por preparar` : ""}.${espera ? ` <b>${espera}</b> ${espera === 1 ? "cliente quiere" : "clientes quieren"} hablar con una persona.` : ""}${libres.length ? ` Para ${libres.join(" y para ")}.` : ""}</div>
+      ${tarjetaPlan()}
       <div class="kpis">
       <div class="card kpi"><b>${h.length}</b><span>Pedidos por WhatsApp hoy</span></div>
       <div class="card kpi"><b>${L(total)}</b><span>Vendido por WhatsApp hoy</span></div>
@@ -755,13 +761,29 @@ async function guardarAjustes() {
   ajGuardando = false; pintar.forzar = true; pintar(); pintar.forzar = false;
 }
 // trae otra vez los días de apartados (cambian con la configuración)
-async function refrescarNegocio() { try { const r = await fetch("/api/negocio", { cache: "no-store" }); if (r.ok) { const n = await r.json(); N.cupos = n.cupos; if (!ajCambio()) N.ajustes = n.ajustes; } } catch {} }
+async function refrescarNegocio() { try { const r = await fetch("/api/negocio", { cache: "no-store" }); if (r.ok) { const n = await r.json(); N.cupos = n.cupos; N.uso = n.uso; N.prueba = n.prueba; if (!ajCambio()) N.ajustes = n.ajustes; } } catch {} }
 
 // ---- Seguridad: cómo está protegido el panel, quién tiene acceso y quién hizo qué ----
 let S = null, sCargando = false;
 const mapaDe = p => `https://maps.google.com/?q=${+p.ubicacion.lat},${+p.ubicacion.lng}`;
 const EVENTO = { entro: "Entró al panel", fallo: "Contraseña equivocada", bloqueado: "Bloqueado 15 min por intentos", codigo_enviado: "Código enviado por WhatsApp", codigo_malo: "Código equivocado", codigo_no_salio: "El código no salió", salio: "Salió del panel", estado: "Cambió un pedido", repartidor: "Cambió el repartidor", repartidores: "Cambió el equipo de reparto", menu: "Cambió el menú", ajustes: "Cambió la configuración", clave: "Cambió su contraseña" };
 const MALOS = ["fallo", "bloqueado", "codigo_malo"];
+// free trial days left + this month's assistant replies vs. the plan's (from /api/negocio: prueba, uso)
+const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function tarjetaPlan() {
+  const pr = N.prueba && N.prueba.dias >= 0 ? N.prueba : null, us = N.uso && N.uso.incluidos ? N.uso : null;
+  if (!pr && !us) return "";
+  const n = x => (+x || 0).toLocaleString("es-HN");
+  const pct = us ? Math.min(100, Math.round(us.respuestas / us.incluidos * 100)) : 0;
+  const mes = us ? MESES_L[+us.mes.slice(5, 7) - 1] : "";
+  const desde = us && us.desde && !us.desde.endsWith("-01") ? `Contando desde el ${+us.desde.slice(8)} de ${mes}. ` : "";
+  return `<div class="card plan">
+    ${pr ? `<div class="prueba${pr.dias <= 3 ? " urge" : ""}"><span class="et">Prueba gratis</span><b>${pr.dias === 0 ? "Hoy es el último día" : `Quedan ${pr.dias} ${pr.dias === 1 ? "día" : "días"}`}</b><span class="nota">Termina el ${fechaLarga(pr.hasta)}.</span></div>` : ""}
+    ${us ? `<div><span class="et">Respuestas del asistente en ${mes}</span><b>${n(us.respuestas)} <small>de ${n(us.incluidos)} incluidas</small></b>
+      <div class="barra${pct >= 100 ? " lleno" : pct >= 80 ? " alto" : ""}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <span class="nota">${desde}${pct >= 80 ? `Ya usó el ${pct}% de las incluidas.` : "Solo cuentan las respuestas a sus clientes."}</span></div>` : ""}
+  </div>`;
+}
 const fechaHora = iso => new Date(iso).toLocaleString("es-HN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Tegucigalpa" });
 const equipoCorto = ua => /iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Mac OS/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : ua ? "Otro" : "";
 const desde = e => [equipoCorto(e.equipo), e.ip].filter(Boolean).map(esc).join(" · ");
