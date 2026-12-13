@@ -444,7 +444,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   function turno(from, text, op) {
     const k = digits(from) || from;
     const antes = colas.get(k) || Promise.resolve();
-    const este = antes.then(() => turnoUno(from, text, op)).then(out => unirSalida(conBienvenida(from, out, text)));
+    const este = antes.then(() => turnoUno(from, text, op)).then(out => unirSalida(conPresentacion(from, conBienvenida(from, out, text))));
     const cola = este.catch(() => {});
     colas.set(k, cola);
     cola.then(() => { if (colas.get(k) === cola) colas.delete(k); });
@@ -491,6 +491,18 @@ function createApp(cfg = loadConfig(), deps = {}) {
   // chats the owner is answering from his own app (Coexistence echoes): customer number -> until when the bot stays quiet
   const callados = new Map();   // chats the owner answers from his app -> until when the bot stays quiet
   const minutosDueno = () => negocio.duenoMin != null ? negocio.duenoMin : ((cfg.meta || {}).pausaDuenoMin || 0);
+  // negocio.presentacion (e.g. "Soy el asistente virtual de ..."): customers must know it's a bot. It goes at the top of the
+  // bot's first answer to each customer every 12 hours, inside the same WhatsApp message (no extra paid message)
+  function conPresentacion(from, out) {
+    const msg = String(negocio.presentacion || "").trim();
+    if (!msg || !Array.isArray(out) || !out.length || esNegocio(from) || repartos.deTel(from)) return out;
+    const sess = store.getSession(from) || { state: null, convo: [] };
+    if (sess.presentado && now() - new Date(sess.presentado) < 12 * 3600e3) return out;
+    sess.presentado = now().toISOString(); store.setSession(from, sess);
+    const [a, ...resto] = out.map(m => typeof m === "string" ? { text: m } : m);
+    if (a && a.text && !(a.imagenes || []).length) return [{ ...a, text: `${msg}\n\n${a.text}` }, ...resto];
+    return [{ text: msg }, ...out];
+  }
   // the owner's welcome notice (negocio.bienvenida, editable in the panel) goes first, once per customer every 12 hours
   // (also with orders paused when the AI answers questions; a bare "hola" gets only the welcome, not a second greeting)
   function conBienvenida(from, out, text = "") {
