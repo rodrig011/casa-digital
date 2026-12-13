@@ -2188,28 +2188,28 @@ test("medidor: los mensajes ya vistos sobreviven un reinicio (no contesta dos ve
     await postMeta(ctx, [otro]); assert.ok(M.enviados().length > antes, "un mensaje nuevo sí se contesta");
   } finally { ctx.srv.close(); }
 });
-test("prueba gratis: el panel ve los días que quedan y el contador; el aviso por WhatsApp sale UNA sola vez", async () => {
+test("prueba gratis: el panel ve los días que quedan y el contador; el aviso va UNA sola vez pegado al primer aviso al dueño", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const base = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8"));
-  const neg = () => preparar({ ...base, pruebaHasta: "2026-12-20", mensajesIncluidos: 2000 });
-  const ahora = new Date("2026-12-17T11:00:00-06:00");
-  let ctx = await montar(dir, {}, { now: () => ahora, negocio: neg(), sinRelojes: true });
+  const neg = () => preparar({ ...base, pruebaHasta: "2026-12-20", avisoPruebaDesde: "2026-12-14", mensajesIncluidos: 2000 });
+  const pedirPersona = (ctx, tel) => (async () => { for (const Body of ["hola", "5", "Centro"]) await post(ctx, "/whatsapp", { From: tel, Body }); })();
+  const conPrueba = ctx => ctx.sent.filter(m => /prueba gratis del asistente/.test(m.body || ""));
+  // Saturday 13: too early, the owner's notice goes without it
+  let ctx = await montar(dir, {}, { now: () => new Date("2026-12-13T11:00:00-06:00"), negocio: neg() });
+  try { await pedirPersona(ctx, "whatsapp:+50433331111"); assert.ok(ctx.sent.some(m => /hablar con una persona/.test(m.body || ""))); assert.equal(conPrueba(ctx).length, 0); } finally { ctx.srv.close(); }
+  const ahora = new Date("2026-12-14T11:00:00-06:00");
+  ctx = await montar(dir, {}, { now: () => ahora, negocio: neg() });
   try {
     const n = await (await fetch(ctx.base + "/api/negocio", { headers: { Cookie: await entrar(ctx) } })).json();
-    assert.deepEqual(n.prueba, { hasta: "2026-12-20", dias: 3 });
+    assert.deepEqual(n.prueba, { hasta: "2026-12-20", dias: 6 });
     assert.equal(n.uso.incluidos, 2000); assert.equal(n.uso.respuestas, 0);
-    await ctx.app.locals.revisarPrueba(); await ctx.app.locals.revisarPrueba();
-    const avisos = ctx.sent.filter(m => /prueba gratis/.test(m.body || ""));
-    assert.equal(avisos.length, 1, "una sola vez");
-    assert.match(avisos[0].body, /termina el domingo 20 de diciembre/); assert.match(avisos[0].body, /Quedan 3 días/);
-    assert.equal(avisos[0].to, "whatsapp:+50499990000");
+    await pedirPersona(ctx, "whatsapp:+50433332222");
+    await pedirPersona(ctx, "whatsapp:+50433333333");
+    const p = conPrueba(ctx);
+    assert.equal(p.length, 1, "una sola vez");
+    assert.equal(p[0].to, "whatsapp:+50499990000"); assert.match(p[0].body, /hablar con una persona/, "va dentro del aviso del cliente, no aparte");
+    assert.match(p[0].body, /termina el domingo 20 de diciembre \(quedan 6 días\)/);
   } finally { ctx.srv.close(); }
-  ctx = await montar(dir, {}, { now: () => ahora, negocio: neg(), sinRelojes: true });
-  try { await ctx.app.locals.revisarPrueba(); assert.equal(ctx.sent.filter(m => /prueba gratis/.test(m.body || "")).length, 0, "tras reiniciar no se repite"); } finally { ctx.srv.close(); }
-  // too early, or at night: nothing
-  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
-  ctx = await montar(dir2, {}, { now: () => new Date("2026-12-13T11:00:00-06:00"), negocio: neg(), sinRelojes: true });
-  try { await ctx.app.locals.revisarPrueba(); assert.equal(ctx.sent.length, 0); } finally { ctx.srv.close(); }
-  ctx = await montar(dir2, {}, { now: () => new Date("2026-12-18T21:00:00-06:00"), negocio: neg(), sinRelojes: true });
-  try { await ctx.app.locals.revisarPrueba(); assert.equal(ctx.sent.length, 0, "de noche no"); } finally { ctx.srv.close(); }
+  ctx = await montar(dir, {}, { now: () => ahora, negocio: neg() });
+  try { await pedirPersona(ctx, "whatsapp:+50433334444"); assert.equal(conPrueba(ctx).length, 0, "tras reiniciar no se repite"); } finally { ctx.srv.close(); }
 });

@@ -44,8 +44,21 @@ function fichaTexto(p, fmt = L, relevo = false) {
 
 // client: Twilio client (or a mock with messages.create). Without client, messages only go to the log.
 // canal: WhatsApp directo con Meta (meta.js); si está, los avisos salen por ahí y Twilio no se usa.
-function createNotifier({ client, canal, from, contentSid, sandbox, owner, negocio, log = console.log }) {
+// extra(to): an optional one-time line that rides on the next notice to the owner (e.g. "your free trial ends...");
+// it returns { texto, listo() } or null, and listo() is called once the notice went out, so it is not repeated.
+function createNotifier({ client, canal, from, contentSid, sandbox, owner, negocio, log = console.log, extra = null }) {
   async function enviar(to, body, plantilla, media, botones) {
+    const x = extra && waAddr(to) === waAddr(owner) ? extra(to) : null;
+    if (x) {
+      body = `${body}\n\n${x.texto}`;
+      if (plantilla) plantilla = { ...plantilla, lineas: [...plantilla.lineas, x.texto] };
+      let r = null;
+      try { r = await enviarUno(to, body, plantilla, media, botones); } finally { if (r) x.listo(); else x.fallo(); }
+      return r;
+    }
+    return enviarUno(to, body, plantilla, media, botones);
+  }
+  async function enviarUno(to, body, plantilla, media, botones) {
     if (canal) return canal.enviar(to, body, plantilla, media, botones);
     if (typeof media === "function") media = null;
     if (!client || !from) { log(`[mensaje sin enviar a ${to}: faltan credenciales de Twilio]\n${body}`); return null; }

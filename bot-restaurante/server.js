@@ -58,7 +58,6 @@ function loadConfig(env = process.env) {
     meta: { token: env.META_TOKEN || "", phoneId: env.META_PHONE_ID || "", appSecret: env.META_APP_SECRET || "", verifyToken: env.META_VERIFY_TOKEN || "", apiUrl: env.META_API_URL || "", claveWebhook: env.META_WEBHOOK_CLAVE || "", pausaDuenoMin: Math.max(0, Number(env.PAUSA_DUENO_MIN || 60)) || 0, plantilla: env.META_PLANTILLA || "", plantillaListo: env.META_PLANTILLA_LISTO || "", plantillaPago: env.META_PLANTILLA_PAGO || "", plantillaCodigo: env.META_PLANTILLA_CODIGO || "", idioma: env.META_PLANTILLA_IDIOMA || "es" },
     contentSid: env.TWILIO_ALERT_CONTENT_SID || "",
     owner: env.OWNER_WHATSAPP || "",
-    avisoPrueba: env.AVISO_PRUEBA_WHATSAPP || "",   // quién recibe el aviso de fin de la prueba gratis (vacío = OWNER_WHATSAPP)
     publicUrl: (env.PUBLIC_URL || "").replace(/\/$/, ""),
     google: { id: env.GOOGLE_CLIENT_ID || "", secreto: env.GOOGLE_CLIENT_SECRET || "" },   // "Entrar con Google" en el panel
     skipSignature: on(env.SKIP_TWILIO_SIGNATURE),
@@ -113,7 +112,32 @@ function createApp(cfg = loadConfig(), deps = {}) {
   };
   const meta = "meta" in deps ? deps.meta : mc.token && mc.phoneId ? createMeta({ ...mc, log, alEnviar, ...(deps.metaFetch ? { fetch: deps.metaFetch } : {}) }) : null;
   const client = meta ? null : "client" in deps ? deps.client : cfg.sid && cfg.token ? twilio(cfg.sid, cfg.token) : null;
-  const avisos = createNotifier({ client, canal: meta, from: cfg.from, contentSid: cfg.contentSid, sandbox: cfg.sandbox, owner: cfg.owner, negocio, log });
+  // the free-trial notice: ONE line that rides on the first notice to the owner from negocio.avisoPruebaDesde
+  // (default: negocio.avisoPruebaDias = 3 days before negocio.pruebaHasta), so it costs no extra message.
+  // Once sent it is kept in DATA_DIR/aviso-prueba.json and never repeated (only again if pruebaHasta changes).
+  const archivoPrueba = cfg.dataDir ? path.join(cfg.dataDir, "aviso-prueba.json") : null;
+  let pruebaAvisada = null, pruebaEnCurso = false;   // en curso: two notices at the same moment don't both carry it
+  try { pruebaAvisada = archivoPrueba && fs.existsSync(archivoPrueba) ? (leerJSON(archivoPrueba, {}, cifra) || {}).hasta || null : null; } catch (e) { log(`[prueba] no se pudo leer: ${e.message}`); }
+  const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  function notaPrueba() {
+    const hoyHN = new Date(now().getTime() - 6 * 3600e3).toISOString().slice(0, 10);
+    const hasta = /^\d{4}-\d{2}-\d{2}$/.test(String(negocio.pruebaHasta || "")) ? negocio.pruebaHasta : null;
+    if (!hasta || pruebaAvisada === hasta || pruebaEnCurso) return null;
+    const dias = Math.round((Date.parse(hasta) - Date.parse(hoyHN)) / 864e5);
+    const desde = /^\d{4}-\d{2}-\d{2}$/.test(String(negocio.avisoPruebaDesde || "")) ? negocio.avisoPruebaDesde
+      : new Date(Date.parse(hasta) - (negocio.avisoPruebaDias != null ? +negocio.avisoPruebaDias : 3) * 864e5).toISOString().slice(0, 10);
+    if (dias < 0 || hoyHN < desde) return null;
+    pruebaEnCurso = true;
+    const f = new Date(hasta + "T12:00:00Z");
+    const cuando = dias === 0 ? "hoy" : `el ${DIAS_SEMANA[f.getUTCDay()]} ${f.getUTCDate()} de ${MESES[f.getUTCMonth()]}${dias === 1 ? " (queda 1 día)" : ` (quedan ${dias} días)`}`;
+    return { texto: `📌 Clientia Tech: su prueba gratis del asistente termina ${cuando}. El asistente sigue contestando igual; cualquier duda, escríbale a Rodrigo.`,
+      fallo: () => { pruebaEnCurso = false; },
+      listo: () => {
+        pruebaEnCurso = false; pruebaAvisada = hasta; log(`[prueba] aviso de fin de prueba (${hasta}) enviado con el primer aviso al dueño`);
+        if (archivoPrueba) { try { fs.mkdirSync(cfg.dataDir, { recursive: true }); escribirJSON(archivoPrueba, { hasta, enviado: now().toISOString() }, cifra, 0); } catch (e) { log(`[prueba] no se pudo guardar: ${e.message}`); } }
+      } };
+  }
+  const avisos = createNotifier({ client, canal: meta, from: cfg.from, contentSid: cfg.contentSid, sandbox: cfg.sandbox, owner: cfg.owner, negocio, log, extra: notaPrueba });
   // when the owner/branch numbers last wrote (24 h window for free notices), kept across deploys: only those numbers, not customers
   const archivoVentanas = cfg.dataDir ? path.join(cfg.dataDir, "ventanas.json") : null;
   const internos = () => new Set(negocio.sucursales.flatMap(s => avisos.destinos(s.nombre)).map(digits));
@@ -943,33 +967,6 @@ ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.col
   // quick check of the AI demo, without secrets: is it on, is there a key
   app.get("/demo/estado", (req, res) => res.json({ demoIA: !!cfg.demoIA, clave: !!cfg.demoKey }));
 
-  // ONE WhatsApp notice before the free trial ends (negocio.pruebaHasta), negocio.avisoPruebaDias days before (default 3),
-  // in the day (9 AM-6 PM Honduras). Sent once per end date: kept in DATA_DIR/aviso-prueba.json, so a restart doesn't repeat it.
-  const archivoPrueba = cfg.dataDir ? path.join(cfg.dataDir, "aviso-prueba.json") : null;
-  let pruebaAvisada = null;
-  try { pruebaAvisada = archivoPrueba && fs.existsSync(archivoPrueba) ? (leerJSON(archivoPrueba, {}, cifra) || {}).hasta || null : null; } catch (e) { log(`[prueba] no se pudo leer: ${e.message}`); }
-  const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-  async function revisarPrueba() {
-    const { prueba } = pruebaYUso();
-    const para = waAddr(cfg.avisoPrueba || cfg.owner);
-    if (!prueba || !para || pruebaAvisada === prueba.hasta) return null;
-    const antes = negocio.avisoPruebaDias != null ? +negocio.avisoPruebaDias : 3;
-    const hora = new Date(now().getTime() - 6 * 3600e3).getUTCHours();
-    if (prueba.dias < 0 || prueba.dias > antes || hora < 9 || hora >= 18) return null;
-    pruebaAvisada = prueba.hasta;   // first, so two checks at once can't both send
-    if (archivoPrueba) { try { fs.mkdirSync(cfg.dataDir, { recursive: true }); escribirJSON(archivoPrueba, { hasta: prueba.hasta, enviado: now().toISOString() }, cifra, 0); } catch (e) { log(`[prueba] no se pudo guardar: ${e.message}`); } }
-    const f = new Date(prueba.hasta + "T12:00:00Z");
-    const cuando = `el ${DIAS_SEMANA[f.getUTCDay()]} ${f.getUTCDate()} de ${MESES[f.getUTCMonth()]}`;
-    const t = { titulo: `Su prueba gratis del asistente termina ${prueba.dias === 0 ? "hoy" : cuando}`,
-      lineas: [prueba.dias === 0 ? "Hoy es el último día gratis." : `${prueba.dias === 1 ? "Queda 1 día" : `Quedan ${prueba.dias} días`}.`, "El asistente sigue contestando igual. Cualquier duda, escríbale a Rodrigo de Clientia Tech."] };
-    log(`[prueba] aviso de fin de prueba (${prueba.hasta}) a ${digits(para)}`);
-    return avisos.enviar(para, `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`, t);
-  }
-  if (!deps.sinRelojes) {
-    setTimeout(() => track(revisarPrueba().catch(e => log(`[prueba] ${e.message}`))), 5000).unref();
-    setInterval(() => track(revisarPrueba().catch(e => log(`[prueba] ${e.message}`))), 3600e3).unref();
-  }
-  app.locals.revisarPrueba = revisarPrueba;
   app.locals.store = store;
   app.locals.uso = uso;
   app.locals.negocio = negocio;
