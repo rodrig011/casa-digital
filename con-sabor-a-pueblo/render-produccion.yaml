@@ -59,6 +59,8 @@ services:
         generateValue: true
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: GROQ_API_KEY          # audios de WhatsApp -> texto (Groq Whisper). Vacío = el bot no escucha audios
+        sync: false
       - key: GOOGLE_CLIENT_ID      # «Entrar con Google» en el panel (opcional)
         sync: false
       - key: GOOGLE_CLIENT_SECRET

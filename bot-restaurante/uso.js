@@ -4,6 +4,7 @@
 //   enviado(quien, tipo)        el bot mandó un mensaje (quien = cliente | dueno | repartidor; tipo = text, image, template...)
 //   cobro({ quien, categoria, cobrado, tipo })   Meta avisó que lo entregó, con su precio (statuses[].pricing)
 //   ia(usage, modelo)           tokens de un turno de Claude (todas sus llamadas sumadas)
+//   audio(segundos, usd)        un audio pasado a texto (Groq Whisper)
 //   resumen()                   lo del mes y los últimos días, para GET /api/uso
 //
 // El costo de Meta es una estimación: cobrados × META_PRECIO_USD (por defecto $0.0112, lo que muestra Insights
@@ -29,7 +30,7 @@ function createUso({ file = null, cifra = null, now = () => new Date(), precioMe
   let datos = {};
   if (file) { try { datos = leerJSON(file, {}, cifra) || {}; } catch (e) { log(`[uso] no se pudo leer: ${e.message}`); } }
   const dia = () => new Date(now().getTime() - 6 * 3600e3).toISOString().slice(0, 10);
-  const hoy = () => { const d = dia(); return (datos[d] = datos[d] || vacio()); };
+  const hoy = () => { const d = dia(); const x = (datos[d] = datos[d] || vacio()); x.audio = x.audio || { n: 0, segundos: 0, usd: 0 }; return x; };
 
   let timer = null;
   function escribir() {
@@ -63,25 +64,27 @@ function createUso({ file = null, cifra = null, now = () => new Date(), precioMe
     guardar();
   }
 
+  function audio(segundos, usd) { const a = hoy().audio; a.n++; a.segundos += Math.round(segundos || 0); a.usd = +(a.usd + (usd || 0)).toFixed(6); guardar(); }
+  const audioHoyUSD = () => hoy().audio.usd;
   const total = o => Object.values(o || {}).reduce((s, n) => s + (typeof n === "number" ? n : total(n)), 0);
   function resumenDia(d, x) {
     return { dia: d, enviados: x.enviados, enviadosTotal: total(x.enviados), cobrados: x.meta.cobrados, cobradosTotal: total(x.meta.cobrados),
       gratis: x.meta.gratis, gratisTotal: total(x.meta.gratis), categorias: x.meta.categorias, tipos: x.meta.tipos,
-      metaUSDEstimado: +(total(x.meta.cobrados) * precioMetaUSD).toFixed(2), ia: x.ia };
+      metaUSDEstimado: +(total(x.meta.cobrados) * precioMetaUSD).toFixed(2), ia: x.ia, audio: x.audio || { n: 0, segundos: 0, usd: 0 } };
   }
   function resumen(dias = 31) {
     const mes = dia().slice(0, 7), lista = Object.keys(datos).sort().reverse();
     const delMes = lista.filter(d => d.startsWith(mes)).map(d => datos[d]);
-    const acum = { enviados: 0, enviadosCliente: 0, cobrados: 0, gratis: 0, cobradosCliente: 0, iaUSD: 0, iaTurnos: 0 };
+    const acum = { enviados: 0, enviadosCliente: 0, cobrados: 0, gratis: 0, cobradosCliente: 0, iaUSD: 0, iaTurnos: 0, audios: 0, audioUSD: 0 };
     for (const x of delMes) {
       acum.enviados += total(x.enviados); acum.enviadosCliente += total(x.enviados.cliente); acum.cobrados += total(x.meta.cobrados); acum.gratis += total(x.meta.gratis);
-      acum.cobradosCliente += x.meta.cobrados.cliente || 0; acum.iaUSD += x.ia.usd; acum.iaTurnos += x.ia.turnos;
+      acum.cobradosCliente += x.meta.cobrados.cliente || 0; acum.iaUSD += x.ia.usd; acum.iaTurnos += x.ia.turnos; if (x.audio) { acum.audios += x.audio.n; acum.audioUSD += x.audio.usd; }
     }
     const desde = lista.filter(d => d.startsWith(mes)).slice(-1)[0] || null;   // first day of the month with data (the meter may start mid-month)
-    return { mes, desde, precioMetaUSD, ...acum, iaUSD: +acum.iaUSD.toFixed(4), metaUSDEstimado: +(acum.cobrados * precioMetaUSD).toFixed(2),
+    return { mes, desde, precioMetaUSD, ...acum, iaUSD: +acum.iaUSD.toFixed(4), audioUSD: +acum.audioUSD.toFixed(4), metaUSDEstimado: +(acum.cobrados * precioMetaUSD).toFixed(2),
       dias: lista.slice(0, dias).map(d => resumenDia(d, datos[d])) };
   }
-  return { enviado, cobro, ia, resumen, guardarYa };
+  return { enviado, cobro, ia, audio, audioHoyUSD, resumen, guardarYa };
 }
 
 module.exports = { createUso, costoIA, PRECIOS_IA };

@@ -39,6 +39,7 @@ const { montarDemo } = require("./demo");
 const { createUbicacion } = require("./ubicacion");
 const { createMeta, mensajes: mensajesMeta, ecos: ecosMeta, fallidos: fallidosMeta, cobros: cobrosMeta } = require("./meta");
 const { createUso } = require("./uso");
+const { createTranscriptor } = require("./transcribir");
 const { crearRespaldo } = require("./respaldo");
 
 const on = v => /^(1|true|on|si|sí|yes)$/i.test(String(v || "").trim());
@@ -81,6 +82,9 @@ function loadConfig(env = process.env) {
     // freno por número de WhatsApp: mensajes cada 10 minutos, y respuestas con IA por día (después contesta el menú)
     limiteMensajes: +env.LIMITE_MENSAJES || 40,
     limiteIA: +env.LIMITE_IA_DIA || 80,
+    // audios de WhatsApp -> texto con Groq Whisper (transcribir.js). Sin clave el bot no escucha audios
+    groqKey: env.GROQ_API_KEY || "",
+    limiteAudioUSD: env.LIMITE_AUDIO_USD_DIA != null && env.LIMITE_AUDIO_USD_DIA !== "" ? Math.max(0, +env.LIMITE_AUDIO_USD_DIA || 0) : 0.5,   // tope de gasto en audios por día
     // demostración con IA para la página de Clientia Tech (demo.js): DEMO_IA=on y la misma ANTHROPIC_API_KEY
     demoIA: on(env.DEMO_IA),
     demoKey: String(env.ANTHROPIC_API_KEY || "").trim(),
@@ -104,6 +108,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const mc = cfg.meta || {};
   // meter (uso.js): what the bot sends, what Meta charges and what Claude costs, per day; GET /api/uso
   const uso = deps.uso || createUso({ file: cfg.dataDir ? path.join(cfg.dataDir, "uso.json") : null, cifra, now, precioMetaUSD: cfg.metaPrecioUSD || 0.0112, log });
+  const transcribir = "transcribir" in deps ? deps.transcribir : createTranscriptor({ apiKey: cfg.groqKey });
   const quienEs = n => (esNegocio(n) ? "dueno" : repartos.deTel(n) ? "repartidor" : "cliente");
   const nuestros = new Set();   // ids of the messages the bot sent (the owner's app messages also bring statuses: those are not ours)
   const alEnviar = (to, tipo, id) => {
@@ -665,6 +670,18 @@ function createApp(cfg = loadConfig(), deps = {}) {
           if (hasta) callados.delete(digits(m.from));
           const foto = !!m.foto;
           if (["reaction", "unsupported", "system", "ephemeral"].includes(m.tipo)) continue;   // a 👍 on a message is not a question
+          // a voice note: to text (Groq Whisper) and answered like any message; capped by LIMITE_AUDIO_USD_DIA
+          if (m.audio && !m.text && transcribir && meta.bajarAudio && !esNegocio(m.from) && !repartos.deTel(m.from)) {
+            if (uso.audioHoyUSD() < (cfg.limiteAudioUSD != null ? cfg.limiteAudioUSD : 0.5)) {
+              try {
+                const a = await meta.bajarAudio(m.audio);
+                const t = await transcribir(a.buf, a.mime);
+                uso.audio(t.segundos, t.usd);
+                if (t.texto) { m.text = `🎤 ${t.texto}`.slice(0, 1000); log(`[meta] audio de ${m.from} (${Math.round(t.segundos)} s) pasado a texto`); }
+              } catch (e) { log(`[meta] no se pudo escuchar el audio de ${m.from}: ${e.message}`); }
+            } else log(`[meta] audio de ${m.from}: se llegó al tope de gasto en audios de hoy`);
+            if (!m.text) { await meta.responder(m.from, "No pude escuchar su audio. ¿Me lo puede escribir, por favor?").catch(e => log(`[meta] ${e.message}`)); continue; }
+          }
           if (!foto && !m.text && !m.ubic) {   // audio, sticker...: the "only text" note once every 12 h, not to every sticker
             const s4 = store.getSession(m.from) || { state: null, convo: [] };
             if (s4.noLeo && now() - new Date(s4.noLeo) < 12 * 3600e3) { log(`[meta] ${m.from} mandó algo que no leo; ya se le dijo`); continue; }

@@ -132,6 +132,21 @@ function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaL
     return { data: buf.toString("base64"), mime };
   }
 
+  // a voice note / audio (media id) -> { buf, mime } to transcribe; never stored
+  async function bajarAudio(id) {
+    const auth = { headers: { Authorization: `Bearer ${token}` } };
+    const info = await (await f(`${api}/${id}`, auth)).json();
+    if (!info.url) throw new Error("Meta no dio el audio");
+    const mime = String(info.mime_type || "audio/ogg").split(";")[0].trim();
+    if (!/^audio\//.test(mime)) throw new Error(`audio de tipo ${mime}`);
+    if (info.file_size && info.file_size > 8e6) throw new Error("audio muy largo");
+    const r = await f(info.url, auth);
+    if (!r.ok) throw new Error(`no se pudo bajar el audio (${r.status})`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 8e6) throw new Error("audio muy largo");
+    return { buf, mime };
+  }
+
   // X-Hub-Signature-256 = "sha256=" + HMAC of the raw body with the app secret
   function firmaOk(raw, header) {
     if (!appSecret) return false;
@@ -151,7 +166,7 @@ function createMeta({ token, phoneId, appSecret = "", plantilla = "", plantillaL
 
   // the customer's pin, forwarded to the driver as a real WhatsApp location
   const ubicacion = (to, u) => mandar(to, { type: "location", location: { latitude: u.lat, longitude: u.lng, ...(u.nombre ? { name: u.nombre } : {}), ...(u.direccion ? { address: u.direccion } : {}) } }).catch(e => { log(`[meta] la ubicación no salió a ${to}: ${e.message}`); return null; });
-  return { responder, enviar, reenviable, bajar, firmaOk, formato, codigo, ubicacion, vio, abierta, cargar, cuando };
+  return { responder, enviar, reenviable, bajar, bajarAudio, firmaOk, formato, codigo, ubicacion, vio, abierta, cargar, cuando };
 }
 
 // the messages inside one webhook post: [{ id, from, nombre, text, foto, ubic }]; ubic = the customer's location pin
@@ -170,7 +185,7 @@ function mensajes(body) {
         : "";
       const l = m.type === "location" && m.location;
       const ubic = l && Number.isFinite(+l.latitude) && Number.isFinite(+l.longitude) ? { lat: +(+l.latitude).toFixed(6), lng: +(+l.longitude).toFixed(6), ...(l.name ? { nombre: String(l.name).slice(0, 80) } : {}), ...(l.address ? { direccion: String(l.address).slice(0, 160) } : {}) } : null;
-      out.push({ id: m.id, from: m.from, nombre: nombres[m.from] || "", text: String(text).slice(0, 1000), foto: m.type === "image" ? m.image.id : null, ubic, tipo: m.type, contexto: (m.context && m.context.id) || null });
+      out.push({ id: m.id, from: m.from, nombre: nombres[m.from] || "", text: String(text).slice(0, 1000), foto: m.type === "image" ? m.image.id : null, audio: m.type === "audio" && m.audio ? m.audio.id : null, ubic, tipo: m.type, contexto: (m.context && m.context.id) || null });
     }
   }
   return out;
