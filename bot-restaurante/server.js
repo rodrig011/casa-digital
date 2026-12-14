@@ -992,6 +992,10 @@ ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.col
   }
 
   app.get("/", (req, res) => res.type("text/plain").send(`${negocio.nombre} · bot activo`));
+  // public, no secrets: which version is running and whether voice notes work (Groq key checked at start, free call)
+  let estadoAudios = transcribir ? "revisando" : "sin clave (GROQ_API_KEY)";
+  if (transcribir && transcribir.revisar) transcribir.revisar().then(e => { estadoAudios = e; log(`[audios] Groq: ${e}`); });
+  app.get("/estado", (req, res) => res.set("Cache-Control", "no-store").json({ version: String(process.env.RENDER_GIT_COMMIT || "").slice(0, 7) || null, audios: estadoAudios }));
   ubicacion.montar(app, express);
   // quick check of the AI demo, without secrets: is it on, is there a key
   app.get("/demo/estado", (req, res) => res.json({ demoIA: !!cfg.demoIA, clave: !!cfg.demoKey }));

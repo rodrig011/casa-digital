@@ -650,6 +650,7 @@ test("ia (Libby's Cajun): crear_reservacion pide la mesa sin darla por confirmad
 
 // ---------- Gambos: cupos por día y tanda ----------
 const GB = cargarNegocio("negocios/gambos.json");
+GB.avisos = { ...(GB.avisos || {}), noche: { desde: null } };   // the "no paid notices at night" rule has its own test; here the clock must not matter
 const GBCUP = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/gambos.json"), "utf8")).cupos;
 const gambosCon = cambios => preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/gambos.json"), "utf8")), ...cambios });
 
@@ -2161,6 +2162,10 @@ test("transcribir (Groq): manda el audio con modelo y español, y calcula el cos
   assert.equal(r.texto, "Hola, ¿tienen pierna?"); assert.equal(r.usd, costo(10));
   assert.match(pedido.url, /groq\.com/); assert.equal(pedido.op.headers.Authorization, "Bearer gsk_x");
   assert.equal(pedido.op.body.get("language"), "es"); assert.equal(pedido.op.body.get("model"), "whisper-large-v3-turbo");
+  const t2 = createTranscriptor({ apiKey: "gsk_mala", fetch: async () => ({ ok: false, status: 401, json: async () => ({}) }) });
+  assert.equal(await t2.revisar(), "clave mala");
+  const t3 = createTranscriptor({ apiKey: "gsk_x", fetch: async () => ({ ok: true, status: 200, json: async () => ({ data: [{ id: "whisper-large-v3-turbo" }] }) }) });
+  assert.equal(await t3.revisar(), "listo");
 });
 
 test("reenviar: tras una falla, el bot vuelve a mandar su última respuesta con disculpa, solo en el rango y solo una vez por chat", async () => {
