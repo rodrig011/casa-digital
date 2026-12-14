@@ -775,6 +775,7 @@ function metaFalsa({ fallaTexto = false } = {}) {
     const ok = j => ({ ok: true, status: 200, json: async () => j, arrayBuffer: async () => new ArrayBuffer(4) });
     if (/\/media$/.test(url)) return ok({ id: "MEDIA-NUEVA" });
     if (/\/MEDIA-CLIENTE$/.test(url)) return ok({ url: "https://lookaside.fbsbx.com/foto", mime_type: "image/jpeg" });
+    if (/\/AUDIO-CLIENTE$/.test(url)) return ok({ url: "https://lookaside.fbsbx.com/audio", mime_type: "audio/ogg; codecs=opus" });
     if (/lookaside/.test(url)) return ok({});
     if (fallaTexto && body && body.type === "text") return { ok: false, status: 400, json: async () => ({ error: { message: "Re-engagement message", code: 131047 } }) };
     return ok({ messages: [{ id: "wamid.out" + calls.length }] });
@@ -2125,6 +2126,41 @@ test("presentación: la primera respuesta dice que es el asistente virtual, en e
     const b = M.enviados().filter(x => x.to === "50495554444");
     assert.doesNotMatch(JSON.stringify(b.slice(1)), /asistente virtual/, "solo la primera vez");
   } finally { ctx.srv.close(); }
+});
+
+test("audios: el bot los pasa a texto y contesta como a cualquier mensaje; si falla o se pasa del tope, pide que escriban", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  let falla = false; const oidos = [];
+  const transcribir = async (buf, mime) => { oidos.push(mime); if (falla) throw new Error("Groq caído"); return { texto: "quiero ver el menú", segundos: 4, usd: 0.0001 }; };
+  const ctx = await montar(dir, { limiteAudioUSD: 0.00015, meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, negocio: GB, transcribir });
+  try {
+    const audio = (i, from = "50495556666") => ({ id: "wamid.au" + i, from, type: "audio", audio: { id: "AUDIO-CLIENTE", voice: true } });
+    await postMeta(ctx, [audio(1)]);
+    assert.equal(oidos[0], "audio/ogg");
+    const r = M.enviados().filter(b => b.to === "50495556666");
+    assert.equal(r.length, 1); assert.doesNotMatch(JSON.stringify(r[0]), /No pude escuchar|solo leo/);
+    const s = ctx.app.locals.store.getSession("50495556666");
+    assert.ok(s.convo.some(c => /🎤 quiero ver el menú/.test(c[0])), "el texto del audio queda en la conversación");
+    falla = true;
+    await postMeta(ctx, [audio(2)]);
+    assert.match(JSON.stringify(M.enviados().at(-1)), /No pude escuchar su audio/);
+    falla = false;
+    await postMeta(ctx, [audio(3, "50495556667")]); await postMeta(ctx, [audio(4, "50495556667")]);
+    assert.match(JSON.stringify(M.enviados().at(-1)), /No pude escuchar su audio/, "pasado el tope del día ya no se transcribe");
+    assert.equal(oidos.length, 3);
+  } finally { ctx.srv.close(); }
+});
+
+test("transcribir (Groq): manda el audio con modelo y español, y calcula el costo con mínimo 10 s", async () => {
+  const { createTranscriptor, costo } = require("./transcribir");
+  assert.equal(createTranscriptor({ apiKey: "" }), null);
+  let pedido;
+  const t = createTranscriptor({ apiKey: "gsk_x", fetch: async (url, op) => { pedido = { url, op }; return { ok: true, json: async () => ({ text: " Hola,  ¿tienen pierna? ", duration: 3.2 }) }; } });
+  const r = await t(Buffer.from("x"), "audio/ogg");
+  assert.equal(r.texto, "Hola, ¿tienen pierna?"); assert.equal(r.usd, costo(10));
+  assert.match(pedido.url, /groq\.com/); assert.equal(pedido.op.headers.Authorization, "Bearer gsk_x");
+  assert.equal(pedido.op.body.get("language"), "es"); assert.equal(pedido.op.body.get("model"), "whisper-large-v3-turbo");
 });
 
 test("reenviar: tras una falla, el bot vuelve a mandar su última respuesta con disculpa, solo en el rango y solo una vez por chat", async () => {
