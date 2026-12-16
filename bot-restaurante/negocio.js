@@ -205,7 +205,7 @@ function textoCobro(negocio, n, total, monto = total) {
   const parcial = monto < total;
   return [
     c.pasarela ? `💳 *Con tarjeta:* ${LINK}\nAl pagar con tarjeta, el pedido entra solo a cocina.` : c.tarjeta ? `💳 *Con tarjeta:* ${link}` : null,
-    c.transferencia ? `🏦 *Por transferencia:* ${c.transferencia}` : null,
+    negocio.cuentaPorDueno ? `🏦 *Por transferencia:* ${negocio.dueno || "el dueño"} le pasa la cuenta por aquí.` : c.transferencia ? `🏦 *Por transferencia:* ${c.transferencia}` : null,
     parcial ? `Anticipo: *${negocio.L(monto)}* de ${negocio.L(total)} · Referencia: *${n}*\nEl resto (${negocio.L(total - monto)}) se paga al recibir.` : `Monto: *${negocio.L(total)}* · Referencia: *${n}*`,
     c.transferencia ? `${c.pasarela ? "Si paga por transferencia, mándenos" : "Al pagar, mándenos"} aquí la foto del comprobante.` : null,
   ].filter(Boolean).join("\n");

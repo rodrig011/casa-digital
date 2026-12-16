@@ -464,7 +464,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
       const m = typeof m0 === "string" ? { text: m0 } : m0;
       const prev = r[r.length - 1];
       const texto = prev && `${prev.text || ""}\n\n${m.text || ""}`;
-      if (prev && !prev.buttons && !(prev.imagenes || []).length && !(m.imagenes || []).length && prev.text && m.text && texto.length <= (m.buttons ? 1024 : 4000)) r[r.length - 1] = { ...m, text: texto };
+      if (prev && !prev.aparte && !m.aparte && !prev.buttons && !(prev.imagenes || []).length && !(m.imagenes || []).length && prev.text && m.text && texto.length <= (m.buttons ? 1024 : 4000)) r[r.length - 1] = { ...m, text: texto };
       else r.push(m);
     }
     return r;
@@ -518,6 +518,9 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (sess.bienvenida && now() - new Date(sess.bienvenida) < 12 * 3600e3) return out;
     sess.bienvenida = now().toISOString(); store.setSession(from, sess);
     if (/^(hola|holi|ola|buen[oa]s?( d[ií]as| tardes| noches)?|saludos|qu[eé] tal|hey)[\s!.¡,]*$/i.test(String(text).trim())) return [{ text: msg }];
+    // bienvenidaAparte: the short answer goes first (it's what they asked) and the owner's long notice as a 2nd message
+    // after it, once per customer every 12 h: one long message with both went unread (Ricardo 12-15)
+    if (negocio.bienvenidaAparte) return [...out, { text: msg, aparte: true }];
     return [{ text: msg }, ...out];
   }
   // the customer's WhatsApp pin: on his open delivery order (and to the driver); otherwise it answers the address question

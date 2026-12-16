@@ -926,6 +926,36 @@ test("bienvenida: el aviso del dueño sale antes de la primera respuesta, una ve
   } finally { ctx.srv.close(); }
 });
 
+test("bienvenida aparte: primero la respuesta corta y el aviso del dueño como 2.º mensaje; con cuentaPorDueno no sale la cuenta", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const N = preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8")), bienvenida: "MENÚ LARGO DEL DUEÑO", bienvenidaAparte: true, presentacion: "🤖 Soy el asistente." });
+  const ctx = await montar(dir, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, negocio: N });
+  try {
+    await postMeta(ctx, [texto("hola")]);
+    assert.deepEqual(M.enviados().map(b => b.text && b.text.body), ["🤖 Soy el asistente.\n\nMENÚ LARGO DEL DUEÑO"], "a un hola solo la bienvenida");
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+    const M2 = metaFalsa();
+    const ctx2 = await montar(dir2, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M2.fetch, negocio: N });
+    try {
+      await postMeta(ctx2, [texto("menu")]);
+      const out = M2.enviados();
+      assert.ok(out.length >= 2, "dos mensajes");
+      assert.match(out[0].text ? out[0].text.body : out[0].interactive.body.text, /^🤖 Soy el asistente\./, "la respuesta (con la presentación) va primero");
+      assert.ok(!/MENÚ LARGO/.test(JSON.stringify(out[0])), "el aviso no va pegado a la respuesta");
+      assert.equal(out.at(-1).text.body, "MENÚ LARGO DEL DUEÑO", "el aviso va aparte, después");
+      const n = out.length;
+      await postMeta(ctx2, [texto("menu")]);
+      assert.ok(M2.enviados().slice(n).every(b => !/MENÚ LARGO/.test(JSON.stringify(b))), "no se repite en 12 horas");
+    } finally { ctx2.srv.close(); }
+  } finally { ctx.srv.close(); }
+  const { textoCobro } = require("./negocio");
+  const C = preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8")), dueno: "Ricardo", cuentaPorDueno: true, cobro: { transferencia: "BAC 123456" } });
+  const t = textoCobro(C, "PED-1", 500);
+  assert.ok(!/123456/.test(t), "no da el número de cuenta");
+  assert.match(t, /Ricardo le pasa la cuenta por aquí/);
+});
+
 test("meta con Dualhook: clave en la dirección, API del proveedor, y el bot se calla cuando el dueño contesta desde su app", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const M = metaFalsa();
@@ -1563,7 +1593,7 @@ test("repartidores (Libby's Cajun): el repartidor cotiza el envío, el cliente l
 
 // these tests check the mechanics with fixed dates: the owner's weekly welcome notice is tested on its own,
 // and apartados close the same Saturday at 1 p. m. here (the real file closes them on Thursdays since 18-nov)
-const sinBienvenida = c => { delete c.bienvenida; c.cupos = { ...c.cupos, anticipacion: 0, cierre: "13:00", nota: "" }; return c; };
+const sinBienvenida = c => { delete c.bienvenida; delete c.cuentaPorDueno; c.cupos = { ...c.cupos, anticipacion: 0, cierre: "13:00", nota: "" }; return c; };
 test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra o media con guacamole aparte), tope de apartados por sábado, depósito que el dueño aprueba con OK, pierna por encargo con 50%", async () => {
   const { mezclarPrivado, montoCobro } = require("./negocio");
   const base = sinBienvenida(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
