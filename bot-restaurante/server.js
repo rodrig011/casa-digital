@@ -520,6 +520,13 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (/^(hola|holi|ola|buen[oa]s?( d[ií]as| tardes| noches)?|saludos|qu[eé] tal|hey)[\s!.¡,]*$/i.test(String(text).trim())) return [{ text: msg }];
     // bienvenidaAparte: the short answer goes first (it's what they asked) and the owner's long notice as a 2nd message
     // after it, once per customer every 12 h: one long message with both went unread (Ricardo 12-15)
+    // bienvenidaAparte "abajo": same single message, but the answer on top and the notice under it (no extra cost)
+    // (after a message with buttons or photos it can't be joined, so there it goes on top as before: never an extra message)
+    if (negocio.bienvenidaAparte === "abajo") {
+      const u = out[out.length - 1], ult = typeof u === "string" ? { text: u } : u;
+      if (ult && ult.text && !ult.buttons && !(ult.imagenes || []).length) return [...out.slice(0, -1), { ...ult, text: `${ult.text}\n\n— — —\n${msg}` }];
+      return [{ text: msg }, ...out];
+    }
     if (negocio.bienvenidaAparte) return [...out, { text: msg, aparte: true }];
     return [{ text: msg }, ...out];
   }

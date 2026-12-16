@@ -949,11 +949,37 @@ test("bienvenida aparte: primero la respuesta corta y el aviso del dueño como 2
       assert.ok(M2.enviados().slice(n).every(b => !/MENÚ LARGO/.test(JSON.stringify(b))), "no se repite en 12 horas");
     } finally { ctx2.srv.close(); }
   } finally { ctx.srv.close(); }
+  const dir3 = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M3 = metaFalsa();
+  const ctx3 = await montar(dir3, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M3.fetch, negocio: { ...N, bienvenidaAparte: "abajo" } });
+  try {
+    await postMeta(ctx3, [texto("menu")]);
+    const cuerpos = M3.enviados().map(b => JSON.stringify(b));
+    assert.equal(cuerpos.filter(c => /MENÚ LARGO/.test(c)).length, 1);
+    assert.equal(cuerpos.length, 1, "abajo: nunca un mensaje de más");
+    assert.match(cuerpos[0], /Soy el asistente/);
+  } finally { ctx3.srv.close(); }
   const { textoCobro } = require("./negocio");
   const C = preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8")), dueno: "Ricardo", cuentaPorDueno: true, cobro: { transferencia: "BAC 123456" } });
   const t = textoCobro(C, "PED-1", 500);
   assert.ok(!/123456/.test(t), "no da el número de cuenta");
   assert.match(t, /Ricardo le pasa la cuenta por aquí/);
+});
+
+test("bienvenida con IA: aparte = respuesta y luego el aviso (2 mensajes); abajo = un solo mensaje con la respuesta arriba", async () => {
+  for (const modo of [true, "abajo"]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+    const M = metaFalsa();
+    const N = preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8")), bienvenida: "MENÚ LARGO DEL DUEÑO", bienvenidaAparte: modo });
+    const claude = claudeFalso([decir("*El Combo 3 piezas vale L 150.*")]);
+    const ctx = await montar(dir, { meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, ia: createIA({ negocio: N, client: claude }), negocio: N });
+    try {
+      await postMeta(ctx, [texto("cuanto vale el combo 3")]);
+      const t = M.enviados().map(b => b.text.body);
+      if (modo === true) assert.deepEqual(t, ["*El Combo 3 piezas vale L 150.*", "MENÚ LARGO DEL DUEÑO"]);
+      else assert.deepEqual(t, ["*El Combo 3 piezas vale L 150.*\n\n— — —\nMENÚ LARGO DEL DUEÑO"]);
+    } finally { ctx.srv.close(); }
+  }
 });
 
 test("meta con Dualhook: clave en la dirección, API del proveedor, y el bot se calla cuando el dueño contesta desde su app", async () => {
