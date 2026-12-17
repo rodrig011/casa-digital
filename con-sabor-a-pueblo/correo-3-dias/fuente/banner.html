@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:H;src:url(hanken-grotesk-latin.woff2) format("woff2");font-weight:100 900}
+*{margin:0;box-sizing:border-box}
+html,body{width:600px;height:360px}
+body{background:#0A1230;font-family:H,sans-serif;color:#fff;position:relative;overflow:hidden}
+.arte{position:absolute;inset:0}
+.logo{position:absolute;left:40px;top:34px;height:22px}
+h1{position:absolute;left:40px;top:92px;font-weight:700;font-size:54px;line-height:.98;letter-spacing:-.035em}
+h1 em{font-style:normal;color:#8FB2FF}
+p{position:absolute;left:41px;top:276px;width:280px;font-size:16px;line-height:1.4;color:#C9D3EE;font-weight:450;letter-spacing:-.005em}
+.chip{position:absolute;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.chip svg{stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cal{position:absolute;left:414px;top:122px;width:96px;height:106px;border-radius:16px;background:#fff;color:#0A1230;text-align:center;overflow:hidden;transform:rotate(6deg);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.cal b{display:block;background:#1F5BFF;color:#fff;font-size:12px;letter-spacing:.14em;font-weight:700;padding:7px 0 6px}
+.cal span{display:block;font-size:50px;font-weight:700;letter-spacing:-.04em;line-height:1;margin-top:8px}
+.cal i{display:block;font-style:normal;font-size:11px;font-weight:600;color:#56607E;margin-top:3px;letter-spacing:.02em}
+</style></head><body>
+<svg class="arte" width="600" height="360" viewBox="0 0 600 360">
+  <defs>
+    <radialGradient id="g" cx="470" cy="180" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1F5BFF" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#1F5BFF" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#1F5BFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#g)"/>
+  <g fill="none" stroke="#8FB2FF">
+    <circle cx="462" cy="176" r="92" stroke-opacity=".22"/>
+    <circle cx="462" cy="176" r="140" stroke-opacity=".14"/>
+    <circle cx="462" cy="176" r="196" stroke-opacity=".08"/>
+  </g>
+</svg>
+<img class="logo" src="logo-blanco.png" alt="">
+<h1>Le quedan<br><em>3 días</em><br>de prueba</h1>
+<p>La prueba gratis termina el domingo 20 de diciembre.</p>
+
+<div class="cal"><b>DIC</b><span>20</span><i>domingo</i></div>
+
+<!-- chat -->
+<div class="chip" style="left:344px;top:44px;width:56px;height:56px"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></div>
+<!-- campana -->
+<div class="chip" style="left:534px;top:58px;width:44px;height:44px"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></div>
+<!-- barras -->
+<div class="chip" style="left:536px;top:226px;width:52px;height:52px"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg></div>
+<!-- visto -->
+<div class="chip" style="left:372px;top:262px;width:46px;height:46px"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 13l4 4 8-9"/><path d="M11 16l1 1 8-9"/></svg></div>
+</body></html>
