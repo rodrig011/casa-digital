@@ -2326,3 +2326,49 @@ test("prueba gratis: el panel ve los días que quedan y el contador; el aviso va
   ctx = await montar(dir, {}, { now: () => ahora, negocio: neg() });
   try { await pedirPersona(ctx, "whatsapp:+50433334444"); assert.equal(conPrueba(ctx).length, 0, "tras reiniciar no se repite"); } finally { ctx.srv.close(); }
 });
+test("mensualidad por Stripe: tras 2 días de gracia el bot se calla con los clientes y vuelve solo al pagar", async () => {
+  const crypto = require("crypto");
+  const { firmaStripe } = require("./suscripcion");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const WH = "whsec_prueba";
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8"));
+  let ahora = new Date("2026-12-23T11:00:00-06:00");
+  const cfg = { suscripcion: { secreto: WH, graciaDias: 2, link: "https://buy.stripe.com/prueba" } };
+  const ctx = await montar(dir, cfg, { now: () => ahora, negocio: preparar({ ...base, pruebaHasta: "2026-12-20" }) });
+  const contesta = async tel => textoDe((await post(ctx, "/whatsapp", { From: tel, Body: "hola" })).xml).trim() !== "";
+  const estado = async () => (await (await fetch(ctx.base + "/api/negocio", { headers: { Cookie: await entrar(ctx) } })).json()).suscripcion;
+  const stripe = async (ev, firma = true) => {
+    const body = JSON.stringify(ev), t = Math.floor(ahora.getTime() / 1000);
+    const v1 = crypto.createHmac("sha256", firma ? WH : "otro").update(`${t}.${body}`).digest("hex");
+    return fetch(ctx.base + "/stripe", { method: "POST", headers: { "Content-Type": "application/json", "Stripe-Signature": `t=${t},v1=${v1}` }, body });
+  };
+  const factura = (cus, finISO) => ({ type: "invoice.paid", created: Math.floor(ahora.getTime() / 1000), data: { object: { customer: cus, status: "paid", amount_paid: 1750000, currency: "hnl", period_end: Math.floor(ahora.getTime() / 1000), lines: { data: [{ period: { end: Math.floor(Date.parse(finISO) / 1000) } }] } } } });
+  try {
+    let e = await estado();
+    assert.equal(e.estado, "pendiente"); assert.equal(e.vence, "2026-12-22"); assert.equal(e.corte, "2026-12-24"); assert.equal(e.link, "https://buy.stripe.com/prueba");
+    assert.ok(await contesta("whatsapp:+50433335555"), "en la gracia contesta");
+    ahora = new Date("2026-12-24T09:00:00-06:00");
+    assert.equal((await estado()).estado, "apagado");
+    assert.equal(await contesta("whatsapp:+50433336666"), false, "sin pago no le contesta a los clientes");
+    assert.ok(textoDe((await post(ctx, "/whatsapp", { From: "whatsapp:+50499990000", Body: "pedidos" })).xml).trim(), "al dueño sí");
+    assert.equal((await stripe(factura("cus_A", "2027-01-24T09:00:00-06:00"), false)).status, 400, "firma mala");
+    assert.equal((await estado()).estado, "apagado");
+    assert.equal((await (await stripe(factura("cus_A", "2027-01-24T09:00:00-06:00"))).json()).hizo, "pagado");
+    e = await estado();
+    assert.equal(e.estado, "al_dia"); assert.equal(e.vence, "2027-01-24"); assert.equal(e.corte, "2027-01-26");
+    assert.ok(await contesta("whatsapp:+50433337777"), "pagó: vuelve a contestar");
+    assert.equal((await (await stripe(factura("cus_OTRO", "2027-06-01T00:00:00-06:00"))).json()).hizo, "otro", "pago de otro cliente no cuenta");
+    assert.equal((await estado()).vence, "2027-01-24");
+    ahora = new Date("2027-01-26T10:00:00-06:00");
+    assert.equal(await contesta("whatsapp:+50433338888"), false, "no renovó: se apaga otra vez");
+  } finally { ctx.srv.close(); }
+  // persists across restarts (Render deploys)
+  ahora = new Date("2027-01-20T10:00:00-06:00");
+  const ctx2 = await montar(dir, cfg, { now: () => ahora, negocio: preparar({ ...base, pruebaHasta: "2026-12-20" }) });
+  try { assert.equal((await (await fetch(ctx2.base + "/api/negocio", { headers: { Cookie: await entrar(ctx2) } })).json()).suscripcion.estado, "al_dia"); } finally { ctx2.srv.close(); }
+  // without STRIPE_WEBHOOK_SECRET it never cuts the bot
+  ahora = new Date("2027-03-01T10:00:00-06:00");
+  const ctx3 = await montar(fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-")), {}, { now: () => ahora, negocio: preparar({ ...base, pruebaHasta: "2026-12-20" }) });
+  try { assert.ok(textoDe((await post(ctx3, "/whatsapp", { From: "whatsapp:+50433339999", Body: "hola" })).xml).trim()); assert.equal((await (await fetch(ctx3.base + "/stripe", { method: "POST" })).status), 404); } finally { ctx3.srv.close(); }
+  assert.equal(firmaStripe(Buffer.from("{}"), "t=1,v1=00", WH, 1000), false);
+});

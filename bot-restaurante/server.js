@@ -7,6 +7,7 @@
 //   POST /api/pedidos/:n/estado    { estado } por_pagar | nuevo | cocina | listo | entregado | no_vino | cancelado | atendido (sesión del panel)
 //   GET  /api/respaldo             respaldo de los datos, cifrados (Bearer <LEADS_TOKEN> o sesión del panel; ver respaldo.js)
 //   GET  /api/negocio              menú y sucursales para el panel (sesión del panel)
+//   POST /stripe                   aviso de Stripe de la mensualidad del cliente (suscripcion.js): sin pago, el bot se apaga tras la gracia
 //   POST /pagos/aviso/:n?t=        aviso de la pasarela de pago (Tilopay webhook_url); el pago se confirma consultando la API
 //   GET  /pagos/listo/:n?t=        a donde vuelve el cliente después de pagar con tarjeta
 //   GET  /                         "<restaurante> · bot activo" (chequeo de salud)
@@ -41,6 +42,7 @@ const { createMeta, mensajes: mensajesMeta, ecos: ecosMeta, fallidos: fallidosMe
 const { createUso } = require("./uso");
 const { createTranscriptor } = require("./transcribir");
 const { crearRespaldo } = require("./respaldo");
+const { createSuscripcion } = require("./suscripcion");
 
 const on = v => /^(1|true|on|si|sí|yes)$/i.test(String(v || "").trim());
 const ESTADOS = ["por_pagar", "nuevo", "cocina", "listo", "en_camino", "por_envio", "entregado", "no_vino", "cancelado", "atendido", "por_confirmar", "confirmada", "sin_cupo", "en_espera"];
@@ -79,6 +81,8 @@ function loadConfig(env = process.env) {
     // pago con tarjeta (opcional): cuenta de comercio del restaurante en la pasarela
     pasarela: { proveedor: (env.PAGOS_PASARELA || "").trim().toLowerCase(), usuario: env.TILOPAY_API_USER || "", clave: env.TILOPAY_API_PASSWORD || "", key: env.TILOPAY_KEY || "", moneda: env.PAGOS_MONEDA || "HNL" },
     pagosSecret: env.PAGOS_SECRET || env.PANEL_SECRET || "",
+    // mensualidad del cliente por Stripe (suscripcion.js): sin pago, el bot se apaga solo tras los días de gracia
+    suscripcion: { secreto: env.STRIPE_WEBHOOK_SECRET || "", graciaDias: env.SUSCRIPCION_GRACIA_DIAS != null && env.SUSCRIPCION_GRACIA_DIAS !== "" ? Math.max(0, +env.SUSCRIPCION_GRACIA_DIAS || 0) : 2, pagadoHasta: env.SUSCRIPCION_PAGADO_HASTA || "", cliente: env.SUSCRIPCION_CLIENTE || "", link: env.SUSCRIPCION_LINK || "" },
     // freno por número de WhatsApp: mensajes cada 10 minutos, y respuestas con IA por día (después contesta el menú)
     limiteMensajes: +env.LIMITE_MENSAJES || 40,
     limiteIA: +env.LIMITE_IA_DIA || 80,
@@ -108,6 +112,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const mc = cfg.meta || {};
   // meter (uso.js): what the bot sends, what Meta charges and what Claude costs, per day; GET /api/uso
   const uso = deps.uso || createUso({ file: cfg.dataDir ? path.join(cfg.dataDir, "uso.json") : null, cifra, now, precioMetaUSD: cfg.metaPrecioUSD || 0.0112, log });
+  const suscripcion = createSuscripcion({ ...(cfg.suscripcion || {}), negocio, dir: cfg.dataDir, cifra, now, log });
   const transcribir = "transcribir" in deps ? deps.transcribir : createTranscriptor({ apiKey: cfg.groqKey });
   const quienEs = n => (esNegocio(n) ? "dueno" : repartos.deTel(n) ? "repartidor" : "cliente");
   const nuestros = new Set();   // ids of the messages the bot sent (the owner's app messages also bring statuses: those are not ours)
@@ -554,6 +559,9 @@ function createApp(cfg = loadConfig(), deps = {}) {
     let reply;
     // too many messages from one number: one notice, then silence until the window passes
     // the restaurant's own drivers answer SALGO / ENTREGADO / NO PUEDO on the same number
+    // the monthly fee wasn't paid (Stripe, suscripcion.js) and the grace days are over: customers get no answer and the
+    // owner gets no alerts; the owner's own settings stay as they were and it all comes back by itself once Stripe says it's paid
+    if (!esNegocio(from) && !repartos.deTel(from) && suscripcion.suspendido()) return [];
     const deRepartidor = repartos.mensaje(from, text);
     if (deRepartidor) return deRepartidor;
     // the customer answers the delivery price (SÍ / RECOGER / CANCELAR)
@@ -830,7 +838,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const hasta = /^\d{4}-\d{2}-\d{2}$/.test(String(negocio.pruebaHasta || "")) ? negocio.pruebaHasta : null;
     const prueba = hasta ? { hasta, dias: Math.round((Date.parse(hasta) - Date.parse(hoyHN)) / 864e5) } : null;
     const u = uso.resumen(1);
-    return { prueba, uso: { mes: u.mes, desde: u.desde, respuestas: u.enviadosCliente, incluidos: +negocio.mensajesIncluidos || 0 } };
+    return { prueba, suscripcion: suscripcion.estado(), uso: { mes: u.mes, desde: u.desde, respuestas: u.enviadosCliente, incluidos: +negocio.mensajesIncluidos || 0 } };
   }
   app.get("/api/negocio", (req, res) => {
     if (sinSesion(req, res)) return;
@@ -1001,6 +1009,7 @@ ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.col
     log(`Demo con IA activa en /demo/chat para ${cfg.demoOrigenes.join(", ")}`);
   }
 
+  suscripcion.montar(app, express);
   app.get("/", (req, res) => res.type("text/plain").send(`${negocio.nombre} · bot activo`));
   // public, no secrets: which version is running and whether voice notes work (Groq key checked at start, free call)
   let estadoAudios = transcribir ? "revisando" : "sin clave (GROQ_API_KEY)";
@@ -1017,6 +1026,7 @@ ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.col
   app.locals.idle = async () => { while (pending.size) await Promise.all([...pending]); };
   app.locals.revisarPendientes = revisarPendientes;
   app.locals.pasarela = pasarela;
+  app.locals.suscripcion = suscripcion;
   return app;
 }
 
@@ -1034,6 +1044,8 @@ function start() {
     console.log(cfg.anthropicKey ? `Modo IA activo (${cfg.anthropicModel}); si falla, contesta el menú.` : "Modo IA apagado: contesta el menú (falta ANTHROPIC_API_KEY o BOT_IA=off).");
     const nu = createUsuarios({ env: cfg.panelUsuarios, file: cfg.dataDir ? path.join(cfg.dataDir, "usuarios.json") : null, cifra: createCifra(cfg.dataKey) }).lista().length;
     console.log(!cfg.panelSecret ? "Panel cerrado: falta PANEL_SECRET." : nu ? `Panel en /panel con ${nu} usuario(s) autorizado(s).` : "Panel en /panel, pero no hay usuarios: npm run usuario -- agregar correo \"Nombre\"");
+    const su = app.locals.suscripcion.estado();
+    console.log(su ? `Mensualidad por Stripe: al día hasta ${su.vence}, el bot se apaga el ${su.corte} si no se recibe el pago (${su.estado}).` : "Mensualidad por Stripe apagada (falta STRIPE_WEBHOOK_SECRET): el bot nunca se corta por pagos.");
     if (cfg.skipSignature) console.log("Aviso: SKIP_TWILIO_SIGNATURE está activo; no lo uses en producción.");
     if (app.locals.pasarela) console.log(`Pago con tarjeta por ${app.locals.pasarela.proveedor}: los pedidos pagados pasan solo a cocina.${cfg.publicUrl ? "" : " Falta PUBLIC_URL para los avisos de pago."}`);
     else if (cfg.pasarela.proveedor) console.log(`Aviso: PAGOS_PASARELA=${cfg.pasarela.proveedor} pero faltan sus claves; pago con tarjeta apagado.`);

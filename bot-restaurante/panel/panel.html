@@ -184,7 +184,7 @@ table tfoot td{font-weight:600;border-bottom:0}
 .fechas{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fechas .tag{height:28px;gap:6px;padding:0 4px 0 10px;font-size:12.5px}.fechas .tag button{border:0;background:none;color:inherit;width:22px;height:22px;border-radius:4px;display:grid;place-items:center;padding:0}
 .fechas .nueva{display:flex;gap:6px}.fechas .nueva input{width:160px}
 .sin-wa{background:var(--card);border:1px solid var(--line2);border-left:3px solid #2563EB;border-radius:var(--r);padding:12px 16px;margin-bottom:16px;line-height:1.5}
-.pausa-on{background:var(--red-bg);border:1px solid color-mix(in srgb,var(--red) 30%,transparent);color:var(--red);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;font-weight:600}.pausa-on span{flex:1}
+.pausa-on{background:var(--red-bg);border:1px solid color-mix(in srgb,var(--red) 30%,transparent);color:var(--red);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;font-weight:600}.pausa-on span{flex:1}.pausa-on.pago-pend{background:var(--warn-bg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
 .guardar-aj{position:static;bottom:0;margin:8px -24px -48px;padding:12px 24px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;justify-content:flex-end;z-index:5}
 .guardar-aj.fijo{position:sticky;box-shadow:0 -4px 12px rgba(0,0,0,.06)}.guardar-aj span{margin-right:auto;color:var(--tx3);font-size:13px}.guardar-aj span.cambios{color:var(--tx);font-weight:600}.guardar-aj .btn:disabled{opacity:.45;cursor:not-allowed}
 /* cupos: una tarjeta por fecha, con una barra por sucursal */
@@ -373,7 +373,7 @@ function pintar() {
       [ps.filter(p => p.entrega === "domicilio" && !p.repartidor && ["por_envio", "listo"].includes(p.estado)).length, "urge", "Envíos sin repartidor", "Nadie lo ha tomado: asígnelo en Pedidos", "pedidos"],
       [espera, "", "Clientes que quieren hablar con una persona", "Escríbales desde el WhatsApp del negocio", "personas"],
     ].filter(t => t[0] && todas().some(v => v[0] === t[4]));
-    v.innerHTML = `<div class="card ahora">${H("Para hacer ahora", "actividad", hacer.length ? (n => `<small>${n} ${n === 1 ? "pendiente" : "pendientes"}</small>`)(hacer.reduce((a, t) => a + t[0], 0)) : "")}${hacer.length ? hacer.map(([n, c, t, d, ir]) => `<button class="tarea ${c}" data-ir="${ir}"><span class="num">${ir === "ajustes" ? "!" : n}</span><div><b>${t}</b><small>${d}</small></div><svg class="ir" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`).join("") : `<div class="aldia"><i>✓</i><div><b>Todo al día</b><small style="display:block;color:var(--tx3)">No hay nada esperando por usted. Los pedidos nuevos aparecen aquí.</small></div></div>`}</div>
+    v.innerHTML = `${avisoPago()}<div class="card ahora">${H("Para hacer ahora", "actividad", hacer.length ? (n => `<small>${n} ${n === 1 ? "pendiente" : "pendientes"}</small>`)(hacer.reduce((a, t) => a + t[0], 0)) : "")}${hacer.length ? hacer.map(([n, c, t, d, ir]) => `<button class="tarea ${c}" data-ir="${ir}"><span class="num">${ir === "ajustes" ? "!" : n}</span><div><b>${t}</b><small>${d}</small></div><svg class="ir" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`).join("") : `<div class="aldia"><i>✓</i><div><b>Todo al día</b><small style="display:block;color:var(--tx3)">No hay nada esperando por usted. Los pedidos nuevos aparecen aquí.</small></div></div>`}</div>
       <div class="card frase">Hoy van <b>${h.length} ${h.length === 1 ? "pedido" : "pedidos"}</b> por WhatsApp (${L(total)})${prep ? ` y hay <b>${prep}</b> por preparar` : ""}.${espera ? ` <b>${espera}</b> ${espera === 1 ? "cliente quiere" : "clientes quieren"} hablar con una persona.` : ""}${libres.length ? ` Para ${libres.join(" y para ")}.` : ""}</div>
       ${tarjetaPlan()}
       <div class="kpis">
@@ -761,7 +761,7 @@ async function guardarAjustes() {
   ajGuardando = false; pintar.forzar = true; pintar(); pintar.forzar = false;
 }
 // trae otra vez los días de apartados (cambian con la configuración)
-async function refrescarNegocio() { try { const r = await fetch("/api/negocio", { cache: "no-store" }); if (r.ok) { const n = await r.json(); N.cupos = n.cupos; N.uso = n.uso; N.prueba = n.prueba; if (!ajCambio()) N.ajustes = n.ajustes; } } catch {} }
+async function refrescarNegocio() { try { const r = await fetch("/api/negocio", { cache: "no-store" }); if (r.ok) { const n = await r.json(); N.cupos = n.cupos; N.uso = n.uso; N.prueba = n.prueba; N.suscripcion = n.suscripcion; if (!ajCambio()) N.ajustes = n.ajustes; } } catch {} }
 
 // ---- Seguridad: cómo está protegido el panel, quién tiene acceso y quién hizo qué ----
 let S = null, sCargando = false;
@@ -770,6 +770,15 @@ const EVENTO = { entro: "Entró al panel", fallo: "Contraseña equivocada", bloq
 const MALOS = ["fallo", "bloqueado", "codigo_malo"];
 // free trial days left + this month's assistant replies vs. the plan's (from /api/negocio: prueba, uso)
 const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+// monthly fee (Stripe): only shown once it's due; "apagado" = the bot stopped answering customers until it's paid
+function avisoPago() {
+  const su = N.suscripcion;
+  if (!su || su.estado === "al_dia") return "";
+  const pagar = su.link ? ` <a class="btn sm" href="${esc(su.link)}" target="_blank" rel="noopener">Pagar</a>` : "";
+  return su.estado === "apagado"
+    ? `<div class="pausa-on" role="alert"><span>El asistente está detenido porque no hemos recibido el pago de la mensualidad. Vuelve a contestar solo en cuanto se recibe el pago.</span>${pagar}</div>`
+    : `<div class="pausa-on pago-pend" role="status"><span>Tenemos pendiente el pago de la mensualidad. Si no se recibe, el asistente deja de contestar el ${fechaLarga(su.corte)}.</span>${pagar}</div>`;
+}
 function tarjetaPlan() {
   const pr = N.prueba && N.prueba.dias >= 0 ? N.prueba : null, us = N.uso && N.uso.incluidos ? N.uso : null;
   if (!pr && !us) return "";
