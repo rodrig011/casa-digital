@@ -43,6 +43,7 @@ const { createUso } = require("./uso");
 const { createTranscriptor } = require("./transcribir");
 const { crearRespaldo } = require("./respaldo");
 const { createSuscripcion } = require("./suscripcion");
+const { createCorreos, cargarCorreos } = require("./correos");
 
 const on = v => /^(1|true|on|si|sí|yes)$/i.test(String(v || "").trim());
 const ESTADOS = ["por_pagar", "nuevo", "cocina", "listo", "en_camino", "por_envio", "entregado", "no_vino", "cancelado", "atendido", "por_confirmar", "confirmada", "sin_cupo", "en_espera"];
@@ -65,6 +66,8 @@ function loadConfig(env = process.env) {
     google: { id: env.GOOGLE_CLIENT_ID || "", secreto: env.GOOGLE_CLIENT_SECRET || "" },   // "Entrar con Google" en el panel
     skipSignature: on(env.SKIP_TWILIO_SIGNATURE),
     leadsToken: env.LEADS_TOKEN || "",
+    correos: env.CORREOS || "correos.json",          // correos de Casa Digital que medimos (abiertos y clics): ver correos.js
+    correosClave: env.CORREOS_CLAVE || "",           // clave para ver /correos (si falta, LEADS_TOKEN)
     metaPrecioUSD: +env.META_PRECIO_USD || 0.0112,   // lo que Meta cobra por mensaje en Honduras (Insights, dic. 2026); solo para estimar
     panelSecret: env.PANEL_SECRET || "",
     panelUsuarios: env.PANEL_USUARIOS || "",
@@ -190,6 +193,39 @@ function createApp(cfg = loadConfig(), deps = {}) {
   app.use(soloHttps, cabeceras());
   app.use(express.urlencoded({ extended: false, limit: "20kb" }));
   const limite = createLimite({ max: cfg.limiteMensajes, minutos: 10 });
+
+  // emails we send (correos.js): opened and clicked, seen by rodrigo at /correos (never in the owner's panel)
+  const correos = deps.correos || createCorreos({ lista: cargarCorreos(path.resolve(__dirname, cfg.correos || "correos.json")), file: cfg.dataDir ? path.join(cfg.dataDir, "correos.json") : null, cifra, now, log });
+  const limiteCorreos = createLimite({ max: 10, minutos: 15 });
+  app.get("/c/:id/ir/:clave", (req, res) => {
+    const url = correos.destino(req.params.id, req.params.clave);
+    if (!url) return res.status(404).send("No encontrado");
+    correos.clic(req.params.id, req.params.clave);
+    res.set("Cache-Control", "no-store").redirect(302, url);
+  });
+  app.get("/c/:id/imagen.png", (req, res) => {
+    const url = correos.imagen(req.params.id);
+    if (!url) return res.status(404).send("No encontrado");
+    correos.abierto(req.params.id);
+    res.set("Cache-Control", "no-store, private").redirect(302, url);
+  });
+  const paginaCorreos = cuerpo => `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Correos · Casa Digital</title><style>body{font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0A1230;background:#F4F6FA;margin:0}main{max-width:720px;margin:0 auto;padding:28px 16px}h1{font-size:22px;margin:0 0 16px}.c{background:#fff;border:1px solid #E1E5EE;border-radius:12px;padding:16px 18px;margin-bottom:12px}.s{color:#5A627C;font-size:14px}.si{color:#127A4A;font-weight:600}.no{color:#9A3B12;font-weight:600}input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #C9CFDD}button{background:#0A1230;color:#fff;border:0;margin-left:6px}ul{margin:6px 0 0;padding-left:18px}</style></head><body><main><h1>Correos de Casa Digital</h1>${cuerpo}</main></body></html>`;
+  const hora = f => new Date(f).toLocaleString("es-HN", { timeZone: "America/Tegucigalpa", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const escH = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const formCorreos = (error = "") => paginaCorreos(`<form method="post" action="/correos" class="c">${error ? `<p class="no">${error}</p>` : ""}<label>Clave <input type="password" name="clave" autocomplete="current-password" required></label><button>Ver</button></form>`);
+  app.get("/correos", (req, res) => { res.set("Cache-Control", "no-store").type("html").send(formCorreos()); });
+  app.post("/correos", (req, res) => {
+    res.set("Cache-Control", "no-store").type("html");
+    if (!limiteCorreos.pasa(req.ip || "?")) return res.status(429).send(formCorreos("Demasiados intentos. Espere unos minutos."));
+    const clave = cfg.correosClave || cfg.leadsToken;
+    const a = Buffer.from(String((req.body || {}).clave || "")), b = Buffer.from(clave);
+    if (!clave || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).send(formCorreos("Clave incorrecta."));
+    const lista = correos.resumen();
+    res.send(paginaCorreos(lista.length ? lista.map(c => `<div class="c"><b>${escH(c.asunto)}</b><div class="s">Para ${escH(c.para)}${c.enviado ? ` · enviado ${escH(c.enviado)}` : ""}</div>`
+      + `<p>${c.aperturas ? `<span class="si">Abierto</span> ${c.aperturas} ${c.aperturas === 1 ? "vez" : "veces"} · primera: ${hora(c.primeraApertura)} · última: ${hora(c.ultimaApertura)}` : `<span class="no">Sin abrir</span> (o su correo no cargó la imagen)`}</p>`
+      + `<p>${c.clics.length ? `<span class="si">Tocó un botón</span><ul>${c.clics.slice(0, 20).map(k => `<li>${escH(k.que)} · ${hora(k.fecha)}</li>`).join("")}</ul>` : `<span class="no">No ha tocado ningún botón</span>`}</p></div>`).join("")
+      : `<div class="c">Todavía no hay correos medidos.</div>`));
+  });
   const limiteIA = createLimite({ max: cfg.limiteIA, minutos: 24 * 60 });
 
   // only Twilio may post to the webhook (SKIP_TWILIO_SIGNATURE=true for local tests)
