@@ -49,6 +49,10 @@ services:
         generateValue: true
       - key: DATA_KEY              # cifra los datos en el disco. GUARDE UNA COPIA: si se pierde, se pierden los datos
         generateValue: true
+      - key: STRIPE_WEBHOOK_SECRET # mensualidad por Stripe (README, sección 14): sin pago el bot se apaga tras 2 días de gracia
+        sync: false
+      - key: SUSCRIPCION_LINK      # link de pago que ve el dueño en el panel cuando el pago está pendiente
+        sync: false
       - key: PANEL_USUARIOS        # opcional: "correo|Nombre|hash", una por línea (npm run usuario -- linea ...)
         sync: false
       - key: TWILIO_ACCOUNT_SID

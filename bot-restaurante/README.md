@@ -280,3 +280,17 @@ No cambia ninguna respuesta del bot. Se guarda en `DATA_DIR/uso.json`, cifrado c
 Los ids de mensajes ya contestados se guardan en `DATA_DIR/vistos.json` (cifrado), para que un reinicio no conteste dos veces un reintento de Meta.
 
 **Prueba gratis y contador en el panel.** En el archivo del cliente: `pruebaHasta` (último día gratis, AAAA-MM-DD) y `mensajesIncluidos` (respuestas a clientes que incluye su plan). La pantalla Hoy muestra los días que quedan y las respuestas del mes contra las incluidas (amarillo al 80%, rojo al 100%). El aviso de fin de prueba no sale como mensaje aparte: va **una sola vez**, como una línea extra dentro del primer aviso al dueño (`OWNER_WHATSAPP`) desde `avisoPruebaDesde` (o 3 días antes, `avisoPruebaDias`), así no cuesta un mensaje más. Queda anotado en `DATA_DIR/aviso-prueba.json` para que no se repita; solo vuelve a salir si cambia `pruebaHasta`.
+
+## 14. Mensualidad por Stripe: sin pago, el bot se apaga solo
+
+`suscripcion.js`. Stripe avisa a `POST /stripe` cada vez que se paga (o no se puede cobrar) la mensualidad del link de pago.
+
+- **Vence**: el día después de la prueba (`pruebaHasta` en el archivo del negocio) o, si ya pagó, el fin del mes que cubre la última factura pagada.
+- **Gracia**: `SUSCRIPCION_GRACIA_DIAS` (2 por defecto). En esos días el panel del dueño muestra "pago pendiente" con el botón Pagar (`SUSCRIPCION_LINK`).
+- **Después de la gracia**: el bot no le contesta a los clientes ni manda avisos (tampoco gasta Meta ni Claude). El dueño y los repartidores sí. La configuración del dueño no se toca.
+- **Al pagar**: Stripe avisa, y el bot vuelve a contestar al instante, sin deploy.
+- Sin `STRIPE_WEBHOOK_SECRET` todo esto está apagado: el bot nunca se corta por pagos.
+- Si el cliente pagó por otro lado: `SUSCRIPCION_PAGADO_HASTA=AAAA-MM-DD` en Render.
+- El primer pago que llega queda como "el cliente" (cus_...); pagos de otros clientes en la misma cuenta de Stripe no cuentan. Para fijarlo a mano: `SUSCRIPCION_CLIENTE=cus_...`.
+
+En Stripe: Developers > Webhooks > Add endpoint, URL `https://<servicio>.onrender.com/stripe`, eventos `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`, `checkout.session.completed`. Copie el "Signing secret" (whsec_...) a `STRIPE_WEBHOOK_SECRET` en Render. El estado queda en `DATA_DIR/suscripcion.json` (cifrado).
