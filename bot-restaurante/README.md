@@ -294,3 +294,12 @@ Los ids de mensajes ya contestados se guardan en `DATA_DIR/vistos.json` (cifrado
 - El primer pago que llega queda como "el cliente" (cus_...); pagos de otros clientes en la misma cuenta de Stripe no cuentan. Para fijarlo a mano: `SUSCRIPCION_CLIENTE=cus_...`.
 
 En Stripe: Developers > Webhooks > Add endpoint, URL `https://<servicio>.onrender.com/stripe`, eventos `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`, `checkout.session.completed`. Copie el "Signing secret" (whsec_...) a `STRIPE_WEBHOOK_SECRET` en Render. El estado queda en `DATA_DIR/suscripcion.json` (cifrado).
+
+## Correos medidos (abiertos y clics)
+
+`correos.js` y `correos.json`: para saber si el dueño abrió un correo de Casa Digital y qué botón tocó.
+
+- Cada correo va en `correos.json` con un `id` al azar, el asunto, la imagen del encabezado y sus enlaces (`pagar`, `panel`...).
+- En el correo, los botones apuntan a `https://<bot>/c/<id>/ir/<enlace>`: anota el clic y lleva al enlace del archivo, nunca a otro lado.
+- La apertura se anota cuando el correo carga `https://<bot>/c/<id>/imagen.png`, que lleva a la imagen del encabezado. Tiene que ir como imagen remota: el conector de Gmail las quita en los borradores, así que en Gmail se mete con **Insertar foto > Dirección web (URL)**. Apple Mail y Gmail precargan imágenes, así que "abierto" puede salir sin que lo lea; el clic sí es la persona.
+- Se ve en `https://<bot>/correos` con la clave `CORREOS_CLAVE` (si no está, `LEADS_TOKEN`). No sale en el panel del dueño. Se guarda en `DATA_DIR/correos.json`, cifrado, solo fechas.

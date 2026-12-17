@@ -2372,3 +2372,22 @@ test("mensualidad por Stripe: tras 2 días de gracia el bot se calla con los cli
   try { assert.ok(textoDe((await post(ctx3, "/whatsapp", { From: "whatsapp:+50433339999", Body: "hola" })).xml).trim()); assert.equal((await (await fetch(ctx3.base + "/stripe", { method: "POST" })).status), 404); } finally { ctx3.srv.close(); }
   assert.equal(firmaStripe(Buffer.from("{}"), "t=1,v1=00", WH, 1000), false);
 });
+
+test("correos: clic y apertura se anotan, solo van a enlaces del archivo, y /correos pide clave", async () => {
+  const { createCorreos } = require("./correos");
+  const correos = createCorreos({ lista: [{ id: "abc123xyz", asunto: "Prueba", para: "Ricardo", imagen: "https://clientiatech.com/x.png", enlaces: { pagar: "https://buy.stripe.com/x" } }], now: () => NOW });
+  const app = createApp({ ...require("./server").loadConfig({ NEGOCIO: "negocios/ejemplo.json", DATA_DIR: "", LEADS_TOKEN: "secreto-largo" }), skipSignature: true }, { correos, client: null, meta: null, pasarela: null, transcribir: null });
+  const srv = app.listen(0); const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    let r = await fetch(`${base}/c/abc123xyz/ir/pagar`, { redirect: "manual" });
+    assert.equal(r.status, 302); assert.equal(r.headers.get("location"), "https://buy.stripe.com/x");
+    r = await fetch(`${base}/c/abc123xyz/ir/otro`, { redirect: "manual" }); assert.equal(r.status, 404);
+    r = await fetch(`${base}/c/noexiste/ir/pagar`, { redirect: "manual" }); assert.equal(r.status, 404);
+    r = await fetch(`${base}/c/abc123xyz/imagen.png`, { redirect: "manual" }); assert.equal(r.status, 302);
+    const res = correos.resumen()[0];
+    assert.equal(res.aperturas, 1); assert.equal(res.clics.length, 1); assert.equal(res.clics[0].que, "pagar");
+    r = await fetch(`${base}/correos`, { method: "POST", body: new URLSearchParams({ clave: "mala" }) }); assert.equal(r.status, 401);
+    r = await fetch(`${base}/correos`, { method: "POST", body: new URLSearchParams({ clave: "secreto-largo" }) });
+    assert.equal(r.status, 200); const html = await r.text(); assert.match(html, /Abierto/); assert.match(html, /pagar/);
+  } finally { srv.close(); }
+});
