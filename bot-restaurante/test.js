@@ -1366,7 +1366,7 @@ test("menú guardado del panel: la fecha de la pierna y la descripción salen de
   Object.assign(viejo, { precio: 330, desc: "vieja", encargo: { fecha: "2026-12-24", hasta: "2026-12-15" } });
   aplicarMenu(N, menuGuardadoCon(N, g));
   const p = N.items.find(i => i.id === "pierna");
-  assert.equal(p.encargo.hasta, "2026-12-18"); assert.equal(p.precio, 330); assert.match(p.desc, /HORNEADA/);
+  assert.equal(p.encargo.hasta, "2026-12-22"); assert.equal(p.precio, 330); assert.match(p.desc, /HORNEADA/);
 });
 
 test("menú guardado en el panel: un producto nuevo del archivo (chiles rellenos) igual aparece", () => {
@@ -1667,7 +1667,7 @@ test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra 
   assert.match(ult, /Para el jueves 24 de diciembre/); assert.match(ult, /Anticipo: \*L 960\* de L 1,920/);
   assert.equal(montoCobro(N2, [{ id: "pierna", subtotal: 1600 }]), 800);
   { const { ejecutar } = require("./ia"); assert.match(ejecutar(N2, "crear_pedido", { nombre: "Ana", productos: [{ id: "pierna", cantidad: 5 }], fecha: "2026-12-24", direccion: "Col. Palmira" }, { now: NOW }).error, /solo para recoger/); }
-  ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo", "Confirmar pedido"], new Date("2026-12-19T09:00:00-06:00")));
+  ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo", "Confirmar pedido"], new Date("2026-12-23T09:00:00-06:00")));
   assert.match(ult, /Ya se cerraron los pedidos de Pierna/);
   ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo y 1 cerdito chuko", "Confirmar pedido"]));
   assert.match(ult, /se pide en un pedido aparte/);
