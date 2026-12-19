@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "id": "akg0bm44hh",
+    "asunto": "Mañana termina su prueba",
+    "para": "Ricardo (Con Sabor a Pueblo)",
+    "enviado": "19 dic 2026",
+    "imagen": "https://clientiatech.com/correos/sabor-pueblo-fin-prueba/encabezado.png",
+    "enlaces": {
+      "pagar": "https://buy.stripe.com/fZufZj6Oacl9eICa440gw07?locale=es-419",
+      "panel": "https://con-sabor-a-pueblo-bot.onrender.com/panel"
+    }
+  }
+]
