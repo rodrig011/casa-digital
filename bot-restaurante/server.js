@@ -67,7 +67,8 @@ function loadConfig(env = process.env) {
     skipSignature: on(env.SKIP_TWILIO_SIGNATURE),
     leadsToken: env.LEADS_TOKEN || "",
     correos: env.CORREOS || "correos.json",          // correos de Casa Digital que medimos (abiertos y clics): ver correos.js
-    correosClave: env.CORREOS_CLAVE || "",           // clave para ver /correos (si falta, LEADS_TOKEN)
+    correosClave: env.CORREOS_CLAVE || "",
+    correosUsuarios: (env.CORREOS_USUARIOS || "rodrigo.herrera@clientiatech.com").split(",").map(x => x.trim().toLowerCase()).filter(Boolean), // panel users who see /correos without a password           // clave para ver /correos (si falta, LEADS_TOKEN)
     metaPrecioUSD: +env.META_PRECIO_USD || 0.0112,   // lo que Meta cobra por mensaje en Honduras (Insights, dic. 2026); solo para estimar
     panelSecret: env.PANEL_SECRET || "",
     panelUsuarios: env.PANEL_USUARIOS || "",
@@ -213,19 +214,26 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const hora = f => new Date(f).toLocaleString("es-HN", { timeZone: "America/Tegucigalpa", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const escH = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const formCorreos = (error = "") => paginaCorreos(`<form method="post" action="/correos" class="c">${error ? `<p class="no">${error}</p>` : ""}<label>Clave <input type="password" name="clave" autocomplete="current-password" required></label><button>Ver</button></form>`);
-  app.get("/correos", (req, res) => { res.set("Cache-Control", "no-store").type("html").send(formCorreos()); });
+  const verCorreos = req => { const u = panel.usuarioDe(req); return !!u && (cfg.correosUsuarios || []).includes(String(u.correo || "").toLowerCase()); };
+  app.get("/correos", (req, res) => {
+    res.set("Cache-Control", "no-store").type("html");
+    res.send(verCorreos(req) ? listaCorreos() : formCorreos());
+  });
   app.post("/correos", (req, res) => {
     res.set("Cache-Control", "no-store").type("html");
     if (!limiteCorreos.pasa(req.ip || "?")) return res.status(429).send(formCorreos("Demasiados intentos. Espere unos minutos."));
     const clave = cfg.correosClave || cfg.leadsToken;
-    const a = Buffer.from(String((req.body || {}).clave || "")), b = Buffer.from(clave);
-    if (!clave || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).send(formCorreos("Clave incorrecta."));
+    const a = Buffer.from(String((req.body || {}).clave || "").trim()), b = Buffer.from(clave.trim());
+    if (!verCorreos(req) && (!clave || a.length !== b.length || !crypto.timingSafeEqual(a, b))) return res.status(401).send(formCorreos("Clave incorrecta."));
+    res.send(listaCorreos());
+  });
+  function listaCorreos() {
     const lista = correos.resumen();
-    res.send(paginaCorreos(lista.length ? lista.map(c => `<div class="c"><b>${escH(c.asunto)}</b><div class="s">Para ${escH(c.para)}${c.enviado ? ` · enviado ${escH(c.enviado)}` : ""}</div>`
+    return (paginaCorreos(lista.length ? lista.map(c => `<div class="c"><b>${escH(c.asunto)}</b><div class="s">Para ${escH(c.para)}${c.enviado ? ` · enviado ${escH(c.enviado)}` : ""}</div>`
       + `<p>${c.aperturas ? `<span class="si">Abierto</span> ${c.aperturas} ${c.aperturas === 1 ? "vez" : "veces"} · primera: ${hora(c.primeraApertura)} · última: ${hora(c.ultimaApertura)}` : `<span class="no">Sin abrir</span> (o su correo no cargó la imagen)`}</p>`
       + `<p>${c.clics.length ? `<span class="si">Tocó un botón</span><ul>${c.clics.slice(0, 20).map(k => `<li>${escH(k.que)} · ${hora(k.fecha)}</li>`).join("")}</ul>` : `<span class="no">No ha tocado ningún botón</span>`}</p></div>`).join("")
       : `<div class="c">Todavía no hay correos medidos.</div>`));
-  });
+  }
   const limiteIA = createLimite({ max: cfg.limiteIA, minutos: 24 * 60 });
 
   // only Twilio may post to the webhook (SKIP_TWILIO_SIGNATURE=true for local tests)
