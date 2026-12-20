@@ -41,6 +41,9 @@ jobs:
           cp con-sabor-a-pueblo/correo-fin-prueba/index.html con-sabor-a-pueblo/correo-fin-prueba/encabezado.png _sitio/correos/sabor-pueblo-fin-prueba/
           mkdir -p _sitio/correos/sabor-pueblo-1-dia
           cp con-sabor-a-pueblo/correo-1-dia/encabezado.png _sitio/correos/sabor-pueblo-1-dia/
+          mkdir -p _sitio/correos/sabor-pueblo-ultimo-dia
+          cp con-sabor-a-pueblo/correo-ultimo-dia/encabezado.png _sitio/correos/sabor-pueblo-ultimo-dia/
+          cp con-sabor-a-pueblo/con-sabor-a-pueblo-resultados-prueba.mp4 _sitio/correos/sabor-pueblo-ultimo-dia/resultados.mp4
           touch _sitio/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

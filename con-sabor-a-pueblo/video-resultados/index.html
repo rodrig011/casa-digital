@@ -144,7 +144,7 @@ body{font-family:"Jakarta",sans-serif;color:var(--tinta);-webkit-font-smoothing:
     <div class="bb" style="left:160px;top:220px">¿Abren el viernes?</div>
     <div class="bb" style="left:560px;top:290px">¿Aceptan tarjeta?</div>
   </div>
-</div><div class="nota">Cifra de Meta (WhatsApp) del 18 de noviembre al 12 de diciembre. Todavía no cuenta del 13 al 20.</div></section>
+</div><div class="nota">Cifra de Meta (WhatsApp), del 18 de noviembre al 20 de diciembre.</div></section>
 
 <section class="scene D" id="s4"><div class="cam">
   <div class="t" data-w="0.3">En un solo fin de semana atendió a</div>
@@ -161,15 +161,15 @@ body{font-family:"Jakarta",sans-serif;color:var(--tinta);-webkit-font-smoothing:
     <div class="fila"><i class="av"></i><div class="tx">Quiero encargar una pierna<small>Contestado y pasado al dueño</small></div><svg class="vv" viewBox="0 0 32 20"><path d="M2 11l5 5L18 4M13 15l1 1L26 4" fill="none" stroke="#34B7F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   </div>
   <div class="big" id="cero5">0</div>
-  <div class="t s lbl" data-w="2.6">Del 5 al 7 de diciembre: 332 mensajes de 129 clientes, <em>todos contestados.</em></div>
-</div><div class="nota">Registro de conversaciones del panel. Mensajes de ejemplo arriba.</div></section>
+  <div class="t s lbl" data-w="2.6">Del 18 de noviembre al 20 de diciembre, <em>todos tuvieron respuesta.</em></div>
+</div><div class="nota">Si Meta no entregaba una respuesta, se la volvimos a mandar al cliente desde el panel. Mensajes de ejemplo arriba.</div></section>
 
 <section class="scene D" id="s6"><div class="cam">
   <div class="t" data-w="0.3">Tiempo que usted se ahorró</div>
   <svg id="reloj" viewBox="0 0 600 600"><circle cx="300" cy="300" r="270" fill="none" stroke="#2A2720" stroke-width="26"/><circle id="arco" cx="300" cy="300" r="270" fill="none" stroke="#F0B229" stroke-width="26" stroke-linecap="round" stroke-dasharray="1696.5" stroke-dashoffset="1696.5" transform="rotate(-90 300 300)"/></svg>
   <div class="big" id="n6">0<small>horas</small></div>
   <div class="t s" data-w="1.9">contestando lo mismo una y otra vez. Ese tiempo fue para <em>cocinar y vender.</em></div>
-</div><div class="nota">Cálculo: 6,068 respuestas × 1 minuto cada una = 101 horas.</div></section>
+</div><div class="nota">Cálculo: 7,466 respuestas × 1 minuto cada una = 124 horas.</div></section>
 
 <section class="scene L" id="s7"><div class="cam">
   <div class="t" data-w="0.3">Y cuando alguien quería encargar, se lo pasó <em>a usted</em> con el resumen.</div>
@@ -178,16 +178,6 @@ body{font-family:"Jakarta",sans-serif;color:var(--tinta);-webkit-font-smoothing:
   <div class="big" id="n7">0</div>
   <div class="t s" data-w="2.2">avisos así, listos para cerrar la venta.</div>
 </div><div class="nota">Avisos del 18 de noviembre al 7 de diciembre. Sin datos del cliente.</div></section>
-
-<section class="scene D" id="s8"><div class="cam">
-  <div class="t" data-w="0.3">Comentarios de «no contestan» en su <em>TikTok</em></div>
-  <div id="barras">
-    <div class="barra a" id="ba"></div><div class="barra b" id="bb"></div>
-    <div class="bn" id="na" style="left:60px">6</div><div class="bn" id="nb" style="left:480px;color:#F0B229">0</div>
-    <div class="bl" style="left:60px">Antes del asistente<br>(mayo – 17 nov)</div><div class="bl" style="left:480px">Con el asistente<br>(12 – 20 dic)</div>
-  </div>
-  <div class="t s" data-w="2.6">Con el asistente contestando, <em>ninguna queja.</em></div>
-</div><div class="nota">Revisamos 1,249 comentarios de sus videos de mayo al 17 de noviembre y 104 del 12 al 20 de diciembre.</div></section>
 
 <section class="scene L" id="s9"><div class="cam">
   <div class="t" data-w="0.3">Contesta en segundos, <em>a cualquier hora.</em></div>
@@ -209,9 +199,9 @@ body{font-family:"Jakarta",sans-serif;color:var(--tinta);-webkit-font-smoothing:
 // "Better Times are Coming" (Mixkit), 120 BPM: un golpe cada 0.5 s, primer golpe en 0.14 s.
 // Motor de loca-luna/video-v4 (copiado de paparrandas/video): todo se calcula por cuadro a partir de t.
 const P0 = 0.14;
-const SC = [["s1",0,""],["s2",4.5,"foco"],["s3",9,"L"],["s4",15,"U"],["s5",20.5,"L"],["s6",26.5,"zoom"],["s7",32,"L"],["s8",38,"foco"],["s9",44.5,"L"],["s10",49,"zoom"]]
+const SC = [["s1",0,""],["s2",4.5,"foco"],["s3",9,"L"],["s4",15,"U"],["s5",20.5,"L"],["s6",26.5,"zoom"],["s7",32,"L"],["s9",38,"L"],["s10",42.5,"zoom"]]
   .map(([id, a, tin]) => ({ id, a: P0 + a, tin }));
-const TOTAL = P0 + 55;
+const TOTAL = P0 + 48.5;
 SC.forEach((s, i) => s.b = i < SC.length - 1 ? SC[i + 1].a : TOTAL);
 const $ = id => document.getElementById(id);
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -273,7 +263,7 @@ const DRAW = {
     cam(this.cam, 540, 960, 1 + .04 * lt / 4.5);
   },
   s3(lt) {
-    contar($("n3"), lt, .9, 2.2, 6068);
+    contar($("n3"), lt, .9, 2.2, 7466);
     [...$("burbujas").children].forEach((b, i) => {
       const a = 1.6 + i * .45, k = res(pr(lt, a, .7));
       st(b, pr(lt, a, .15), `translateY(${((1 - k) * 60 + 8 * Math.sin(lt * 1.3 + i)).toFixed(1)}px) scale(${mix(.6, 1, k).toFixed(3)})`, 0);
@@ -304,7 +294,7 @@ const DRAW = {
   s6(lt) {
     const k = out3(pr(lt, .5, 2.4));
     $("arco").setAttribute("stroke-dashoffset", (1696.5 * (1 - k)).toFixed(1));
-    const el = $("n6"); el.firstChild.nodeValue = fmt(101 * k);
+    const el = $("n6"); el.firstChild.nodeValue = fmt(124 * k);
     const kp = res(pr(lt, .5, .7));
     st(el, pr(lt, .5, .15), `scale(${mix(.7, 1, kp).toFixed(3)})`, (1 - out(pr(lt, .5, .35))) * 10);
     st($("reloj"), cl(lt / .4), `rotate(${mix(-30, 0, out(pr(lt, 0, 1.2))).toFixed(1)}deg)`, 0);
@@ -315,14 +305,6 @@ const DRAW = {
     st($("aviso7"), pr(lt, 1.0, .2), P3 + `translateY(${((1 - k) * -300).toFixed(1)}px) rotateX(${mix(30, 0, k).toFixed(2)}deg) rotateY(${mix(-8, 4, lt / 6).toFixed(2)}deg)`, (1 - out(pr(lt, 1.0, .35))) * 12);
     contar($("n7"), lt, 1.9, 2.0, 300);
     cam(this.cam, 540, 960, 1 + .035 * lt / 6);
-  },
-  s8(lt) {
-    const ha = 6 * 60, hb = 14;     // 70 px por queja; la de 0 queda como una rayita
-    const ka = res(pr(lt, 2.0, .9)), kb = res(pr(lt, 2.9, .7));
-    $("ba").style.height = (ha * ka).toFixed(1) + "px"; $("bb").style.height = (hb * kb).toFixed(1) + "px";
-    st($("na"), pr(lt, 2.0, .2), `translateY(${(620 - 120 - ha * ka - 170).toFixed(1)}px)`, 0);
-    st($("nb"), pr(lt, 2.9, .2), `translateY(${(620 - 120 - hb * kb - 170).toFixed(1)}px) scale(${mix(.6, 1, res(pr(lt, 2.9, .8))).toFixed(3)})`, 0);
-    cam(this.cam, 540, 960, 1 + .035 * lt / 6.5);
   },
   s9(lt) {
     [...$("horas9").children].forEach((h, i) => {
