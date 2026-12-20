@@ -55,6 +55,12 @@ La mensualidad cubre el uso normal de un restaurante. Si los mensajes de WhatsAp
 3. La cuenta de WhatsApp Business (Meta) queda a nombre del Restaurante. Clientia Tech queda como administrador mientras dure el servicio y sale cuando el Restaurante lo pida o el acuerdo termine.
 4. Al terminar, Clientia Tech entrega los pedidos en una hoja de Excel y borra los datos de sus servidores en un plazo de 30 días.
 
+## Lo que no se puede copiar
+
+1. El código, el panel, las pantallas, los mensajes y la forma en que el bot atiende y pasa los pedidos son de Clientia Tech.
+2. El Restaurante no los puede copiar ni replicar, ni pedirle a otra persona o empresa que lo haga, ni revenderlos o prestarlos a otro negocio, mientras dure el servicio y durante 2 años después de que termine.
+3. Usar WhatsApp o contratar otro proveedor no está prohibido; lo prohibido es copiar lo que hizo Clientia Tech.
+
 ## Lo que le toca al Restaurante
 
 1. Avisar cuando cambien precios, productos, horarios o sucursales, para que el bot no dé información vieja.
