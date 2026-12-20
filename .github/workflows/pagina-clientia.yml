@@ -4,7 +4,7 @@ name: Página Clientia Tech
 on:
   push:
     branches: [main]
-    paths: ["clientia-tech/**", "steelworks/dist/steelworks-panel.html", "con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo.html", "con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo-panel.html", "loca-luna/demo/dist/loca-luna.html", "loca-luna/demo/dist/loca-luna-panel.html", "loca-luna/demo/dist/*.jpg", "pedir/dist/**", "con-sabor-a-pueblo/correo-fin-prueba/**", "con-sabor-a-pueblo/correo-1-dia/encabezado.png", ".github/workflows/pagina-clientia.yml"]
+    paths: ["clientia-tech/**", "steelworks/dist/steelworks-panel.html", "con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo.html", "con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo-panel.html", "loca-luna/demo/dist/loca-luna.html", "loca-luna/demo/dist/loca-luna-panel.html", "loca-luna/demo/dist/*.jpg", "pedir/dist/**", "con-sabor-a-pueblo/correo-fin-prueba/**", "con-sabor-a-pueblo/correo-1-dia/encabezado.png", "con-sabor-a-pueblo/correo-hoy/encabezado.png", ".github/workflows/pagina-clientia.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,8 @@ jobs:
           cp con-sabor-a-pueblo/correo-fin-prueba/index.html con-sabor-a-pueblo/correo-fin-prueba/encabezado.png _sitio/correos/sabor-pueblo-fin-prueba/
           mkdir -p _sitio/correos/sabor-pueblo-1-dia
           cp con-sabor-a-pueblo/correo-1-dia/encabezado.png _sitio/correos/sabor-pueblo-1-dia/
+          mkdir -p _sitio/correos/sabor-pueblo-hoy
+          cp con-sabor-a-pueblo/correo-hoy/encabezado.png _sitio/correos/sabor-pueblo-hoy/
           touch _sitio/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
