@@ -16,7 +16,7 @@ Un par de cosas que nos llamaron la atención:
 
 No todo salió perfecto a la primera. Tuvimos que cambiar varias cosas sobre la marcha, y de eso aprendimos más que de cualquier plan.
 
-Desde ayer el restaurante es oficialmente nuestro primer cliente. Gracias por confiar en nosotros desde el día uno.
+Esta semana el restaurante es oficialmente nuestro primer cliente. Gracias por confiar en nosotros desde el día uno.
 
 Si tenés un restaurante en Honduras y tu WhatsApp no da abasto, escribime.
 
