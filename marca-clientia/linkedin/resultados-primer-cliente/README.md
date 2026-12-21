@@ -28,3 +28,28 @@ De hondureños, para hondureños.
 - +7,400 mensajes: Meta Insights, 18 nov a 20 dic.
 - 349 clientes en 48 h: descarga del panel, 5 dic.
 - 5 -> 0 "no contestan": comentarios de TikTok, 2-11 dic contra 12-20 dic.
+
+---
+
+# Versión 2 (rodrigo pidió estilo corporativo tipo Salesforce y un anuncio de que trabajamos con Con Sabor a Pueblo)
+
+Imagen: `clientia-x-con-sabor-a-pueblo.png` (fuente `alianza.html`). La versión 1 queda arriba por si se quiere volver.
+
+## Texto v2
+
+Nos alegra contarles que Con Sabor a Pueblo ahora trabaja con Clientia Tech.
+
+Con Sabor a Pueblo es un negocio hondureño que se ganó a su gente con chicharrón, cerdito chuko y sabor de pueblo de verdad. Con tantos clientes escribiendo por WhatsApp, el reto era claro: que nadie se quedara sin respuesta.
+
+Durante el primer mes, su asistente de WhatsApp:
+• Contestó más de 7,400 mensajes sobre precios, menú, horarios y pedidos.
+• Atendió a 349 clientes distintos en solo 48 horas.
+• Respondió los 7 días de la semana, y pasó al equipo lo que necesitaba una persona.
+
+Gracias a Ricardo y a todo el equipo de Con Sabor a Pueblo por confiar en nosotros. Este es apenas el comienzo.
+
+Si tu negocio recibe más mensajes de los que puede contestar, hablemos.
+
+De hondureños, para hondureños.
+
+#Honduras #Restaurantes #WhatsApp #AtenciónAlCliente #ClientiaTech
