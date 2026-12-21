@@ -39,7 +39,7 @@ Imagen: `clientia-x-con-sabor-a-pueblo.png` (fuente `alianza.html`). La versión
 
 Nos alegra contarles que Con Sabor a Pueblo ahora trabaja con Clientia Tech.
 
-Con Sabor a Pueblo es un negocio hondureño que se ganó a su gente con chicharrón, cerdito chuko y sabor de pueblo de verdad. Con tantos clientes escribiendo por WhatsApp, el reto era claro: que nadie se quedara sin respuesta.
+Con Sabor a Pueblo es un negocio hondureño que se ganó a su gente con sus chicharrones de panceta y un sabor de pueblo de verdad. Con tantos clientes escribiendo por WhatsApp, el reto era claro: que nadie se quedara sin respuesta.
 
 Durante el primer mes, su asistente de WhatsApp:
 • Contestó más de 7,400 mensajes sobre precios, menú, horarios y pedidos.
