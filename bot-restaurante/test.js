@@ -2346,6 +2346,12 @@ test("mensualidad por Stripe: tras 2 días de gracia el bot se calla con los cli
   };
   const factura = (cus, finISO) => ({ type: "invoice.paid", created: Math.floor(ahora.getTime() / 1000), data: { object: { customer: cus, status: "paid", amount_paid: 1750000, currency: "hnl", period_end: Math.floor(ahora.getTime() / 1000), lines: { data: [{ period: { end: Math.floor(Date.parse(finISO) / 1000) } }] } } } });
   try {
+    // no event from Stripe yet (webhook not created or wrong URL): can't know if they paid, so never cut nor warn
+    ahora = new Date("2026-12-28T11:00:00-06:00");
+    assert.equal(await estado(), null, "sin avisos de Stripe no hay corte");
+    assert.ok(await contesta("whatsapp:+50433334440"), "sin avisos de Stripe sigue contestando");
+    ahora = new Date("2026-12-23T11:00:00-06:00");
+    assert.equal((await (await stripe({ type: "customer.created", created: Math.floor(ahora.getTime() / 1000), data: { object: {} } })).json()).hizo, "ignorado");
     let e = await estado();
     assert.equal(e.estado, "pendiente"); assert.equal(e.vence, "2026-12-22"); assert.equal(e.corte, "2026-12-24"); assert.equal(e.link, "https://buy.stripe.com/prueba");
     assert.ok(await contesta("whatsapp:+50433335555"), "en la gracia contesta");
@@ -2368,6 +2374,12 @@ test("mensualidad por Stripe: tras 2 días de gracia el bot se calla con los cli
   ahora = new Date("2027-01-20T10:00:00-06:00");
   const ctx2 = await montar(dir, cfg, { now: () => ahora, negocio: preparar({ ...base, pruebaHasta: "2026-12-20" }) });
   try { assert.equal((await (await fetch(ctx2.base + "/api/negocio", { headers: { Cookie: await entrar(ctx2) } })).json()).suscripcion.estado, "al_dia"); } finally { ctx2.srv.close(); }
+  // "pagadoHasta" in the business file counts as paid (payment seen in Stripe before the webhook existed)
+  ahora = new Date("2027-01-15T10:00:00-06:00");
+  const dirP = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  fs.writeFileSync(path.join(dirP, "suscripcion.json"), JSON.stringify({ conectado: "2026-12-22T00:00:00Z" }));
+  const ctxP = await montar(dirP, cfg, { now: () => ahora, negocio: preparar({ ...base, pruebaHasta: "2026-12-20", pagadoHasta: "2027-01-20" }) });
+  try { const s = (await (await fetch(ctxP.base + "/api/negocio", { headers: { Cookie: await entrar(ctxP) } })).json()).suscripcion; assert.equal(s.estado, "al_dia"); assert.equal(s.vence, "2027-01-21"); } finally { ctxP.srv.close(); }
   // without STRIPE_WEBHOOK_SECRET it never cuts the bot
   ahora = new Date("2027-03-01T10:00:00-06:00");
   const ctx3 = await montar(fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-")), {}, { now: () => ahora, negocio: preparar({ ...base, pruebaHasta: "2026-12-20" }) });

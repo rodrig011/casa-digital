@@ -1099,7 +1099,7 @@ function start() {
     const nu = createUsuarios({ env: cfg.panelUsuarios, file: cfg.dataDir ? path.join(cfg.dataDir, "usuarios.json") : null, cifra: createCifra(cfg.dataKey) }).lista().length;
     console.log(!cfg.panelSecret ? "Panel cerrado: falta PANEL_SECRET." : nu ? `Panel en /panel con ${nu} usuario(s) autorizado(s).` : "Panel en /panel, pero no hay usuarios: npm run usuario -- agregar correo \"Nombre\"");
     const su = app.locals.suscripcion.estado();
-    console.log(su ? `Mensualidad por Stripe: al día hasta ${su.vence}, el bot se apaga el ${su.corte} si no se recibe el pago (${su.estado}).` : "Mensualidad por Stripe apagada (falta STRIPE_WEBHOOK_SECRET): el bot nunca se corta por pagos.");
+    console.log(su ? `Mensualidad por Stripe: al día hasta ${su.vence}, el bot se apaga el ${su.corte} si no se recibe el pago (${su.estado}).` : app.locals.suscripcion.activa ? "Mensualidad por Stripe: hay STRIPE_WEBHOOK_SECRET pero Stripe todavía no ha llegado a /stripe (¿falta crear el webhook en Stripe?). Mientras tanto el bot nunca se corta por pagos." : "Mensualidad por Stripe apagada (falta STRIPE_WEBHOOK_SECRET): el bot nunca se corta por pagos.");
     if (cfg.skipSignature) console.log("Aviso: SKIP_TWILIO_SIGNATURE está activo; no lo uses en producción.");
     if (app.locals.pasarela) console.log(`Pago con tarjeta por ${app.locals.pasarela.proveedor}: los pedidos pagados pasan solo a cocina.${cfg.publicUrl ? "" : " Falta PUBLIC_URL para los avisos de pago."}`);
     else if (cfg.pasarela.proveedor) console.log(`Aviso: PAGOS_PASARELA=${cfg.pasarela.proveedor} pero faltan sus claves; pago con tarjeta apagado.`);
