@@ -140,7 +140,7 @@ function createEngine(negocio) {
     return { state: r2.state, messages: [...r.messages.map(m => ({ ...m, text: (m.text || "").replace(PIDE_NOMBRE, "").trim() })).filter(m => m.text), ...r2.messages] };
   }
   // the customer named a product that is paused until a date: say so and when it comes back, before anything else
-  const UNIDADES = new Set(["libra", "media", "medio", "extra", "orden", "porcion", "unidad", "plato"]);
+  const UNIDADES = new Set(["libra", "media", "medio", "extra", "orden", "porcion", "unidad"]);
   function conPausa(r, input, now) {
     const p = enPausa(N, now);
     if (!p.length || !r.messages.length) return r;

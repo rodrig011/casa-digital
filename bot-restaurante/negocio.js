@@ -65,7 +65,7 @@ function preparar(n) {
   const STOP = new Set(["de", "del", "la", "el", "los", "las", "con", "y", "un", "una", "unas", "unos", "para", "por", "favor", "porfa", "quiero", "me", "da", "deme", "dame"]);
   // "x4" and "4px" (Marea x4 (4px), Duo de Mar (2px)) count as the number 4
   const tokens = s => norm(s).replace(/[^\w\s]/g, " ").split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.replace(/^x(\d+)$|^(\d+)px$/, "$1$2")).map(w => (w.length > 3 ? w.replace(/(es|s)$/, "") : w));
-  const GENERICAS = new Set(["libra", "media", "medio", "extra", "orden", "porcion", "unidad", "plato", "grande", "pequeno", "mediano", "doble", "sencillo", "especial", "combo"]);
+  const GENERICAS = new Set(["libra", "media", "medio", "extra", "orden", "porcion", "unidad"]);
   // suc: only products sold at that branch (a name shared by two branches is not ambiguous once the branch is known)
   const item = (q, suc) => {
     const t = norm(q).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
