@@ -27,7 +27,8 @@ function preparar(n) {
   const items = [];
   const ids = new Set();
   for (const c of n.menu || []) for (const it of c.items || []) {
-    if (it && it.activo === false) { if (it.id) { if (ids.has(it.id)) errores.push(`id repetido: ${it.id}`); ids.add(it.id); } continue; }   // agotado o pausado: el bot no lo ofrece
+    // "pausaHasta": "2027-01-16" -> no se ofrece hasta ese día inclusive (Honduras) y vuelve solo al día siguiente
+    if (it && (it.activo === false || (it.pausaHasta && hoyHN() <= String(it.pausaHasta)))) { if (it.id) { if (ids.has(it.id)) errores.push(`id repetido: ${it.id}`); ids.add(it.id); } continue; }   // agotado o pausado: el bot no lo ofrece
     if (!it.id || !it.nombre || !(+it.precio >= 0)) { errores.push(`producto incompleto en ${c.categoria}: ${JSON.stringify(it)}`); continue; }
     if (ids.has(it.id)) errores.push(`id repetido: ${it.id}`);
     ids.add(it.id);
