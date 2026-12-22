@@ -529,7 +529,8 @@ function preparar(n) {
   const items = [];
   const ids = new Set();
   for (const c of n.menu || []) for (const it of c.items || []) {
-    if (it && it.activo === false) { if (it.id) { if (ids.has(it.id)) errores.push(`id repetido: ${it.id}`); ids.add(it.id); } continue; }   // agotado o pausado: el bot no lo ofrece
+    // "pausaHasta": "2027-01-16" -> no se ofrece hasta ese día inclusive (Honduras) y vuelve solo al día siguiente
+    if (it && (it.activo === false || (it.pausaHasta && hoyHN() <= String(it.pausaHasta)))) { if (it.id) { if (ids.has(it.id)) errores.push(`id repetido: ${it.id}`); ids.add(it.id); } continue; }   // agotado o pausado: el bot no lo ofrece
     if (!it.id || !it.nombre || !(+it.precio >= 0)) { errores.push(`producto incompleto en ${c.categoria}: ${JSON.stringify(it)}`); continue; }
     if (ids.has(it.id)) errores.push(`id repetido: ${it.id}`);
     ids.add(it.id);
@@ -566,6 +567,7 @@ function preparar(n) {
   const STOP = new Set(["de", "del", "la", "el", "los", "las", "con", "y", "un", "una", "unas", "unos", "para", "por", "favor", "porfa", "quiero", "me", "da", "deme", "dame"]);
   // "x4" and "4px" (Marea x4 (4px), Duo de Mar (2px)) count as the number 4
   const tokens = s => norm(s).replace(/[^\w\s]/g, " ").split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.replace(/^x(\d+)$|^(\d+)px$/, "$1$2")).map(w => (w.length > 3 ? w.replace(/(es|s)$/, "") : w));
+  const GENERICAS = new Set(["libra", "media", "medio", "extra", "orden", "porcion", "unidad"]);
   // suc: only products sold at that branch (a name shared by two branches is not ambiguous once the branch is known)
   const item = (q, suc) => {
     const t = norm(q).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -581,6 +583,9 @@ function preparar(n) {
       if (qn.length && nums.length && !nums.every(x => qt.has(x))) continue;
       const hits = alfa.filter(w => qt.has(w)).length;
       if (!hits) continue;
+      // a unit word alone ("libra", "media", "extra") is not a product: "2 libras de chicharrón" must not become
+      // "Pierna (libra)" just because chicharrón is paused or not on the menu
+      if (alfa.some(w => !GENERICAS.has(w)) && !alfa.some(w => qt.has(w) && !GENERICAS.has(w))) continue;
       const sc = hits / alfa.length + (nums.length && nums.every(x => qt.has(x)) ? 0.5 : 0);
       if (sc > max + 1e-9) { max = sc; mejor = [i]; } else if (Math.abs(sc - max) < 1e-9) mejor.push(i);
     }
@@ -707,7 +712,7 @@ function textoCobro(negocio, n, total, monto = total) {
   const parcial = monto < total;
   return [
     c.pasarela ? `💳 *Con tarjeta:* ${LINK}\nAl pagar con tarjeta, el pedido entra solo a cocina.` : c.tarjeta ? `💳 *Con tarjeta:* ${link}` : null,
-    c.transferencia ? `🏦 *Por transferencia:* ${c.transferencia}` : null,
+    negocio.cuentaPorDueno ? `🏦 *Por transferencia:* ${negocio.dueno || "el dueño"} le pasa la cuenta por aquí.` : c.transferencia ? `🏦 *Por transferencia:* ${c.transferencia}` : null,
     parcial ? `Anticipo: *${negocio.L(monto)}* de ${negocio.L(total)} · Referencia: *${n}*\nEl resto (${negocio.L(total - monto)}) se paga al recibir.` : `Monto: *${negocio.L(total)}* · Referencia: *${n}*`,
     c.transferencia ? `${c.pasarela ? "Si paga por transferencia, mándenos" : "Al pagar, mándenos"} aquí la foto del comprobante.` : null,
   ].filter(Boolean).join("\n");
@@ -841,6 +846,38 @@ const lineaTexto = (l, fmt = L) => `${l.cantidad} × ${l.nombre}${l.nota ? ` (${
 
 // El dueño cambia el menú desde el panel: se revisa con las mismas reglas que el archivo y se cambia en el
 // mismo objeto, así el bot, la IA y el panel ven el menú nuevo al instante sin reiniciar.
+// menu.json (saved from the panel) only owns what the panel edits: name, price, category, branches, available.
+// Everything else (description, minimum, deposit, Christmas order dates) comes from the business file, so a fix there
+// reaches the bot even after the owner saved the menu once from the panel.
+// Saved as { menu, conocidos }: conocidos = the file's product ids when the panel saved, so a product added to
+// the file later (e.g. a new dish) still shows up, while one the owner removed in the panel stays removed.
+// An old save (a bare list) gets every file product it lacks.
+function menuGuardadoCon(N, guardado) {
+  let conocidos = null;
+  if (guardado && !Array.isArray(guardado) && Array.isArray(guardado.menu)) {
+    conocidos = Array.isArray(guardado.conocidos) ? new Set(guardado.conocidos) : null;
+    guardado = guardado.menu;
+  }
+  if (!Array.isArray(guardado)) return guardado;
+  const delArchivo = new Map(((N._crudo || N).menu || []).flatMap(c => (c.items || []).map(it => [it.id, it])));
+  const menu = guardado.map(c => ({ ...c, items: (c.items || []).map(it => {
+    const f = it && delArchivo.get(it.id);
+    if (!f) return it;
+    const r = { ...f, id: it.id, nombre: it.nombre, precio: it.precio };
+    if (it.sucursales) r.sucursales = it.sucursales; else delete r.sucursales;
+    if (it.activo === false) r.activo = false; else delete r.activo;
+    return r;
+  }) }));
+  // products added to the file after the panel saved its menu (e.g. a new dish) still show up
+  const enGuardado = new Set(menu.flatMap(c => c.items.map(it => it && it.id)));
+  for (const c of ((N._crudo || N).menu || [])) {
+    const nuevos = (c.items || []).filter(it => !enGuardado.has(it.id) && !(conocidos && conocidos.has(it.id)));
+    if (!nuevos.length) continue;
+    const dest = menu.find(m => m.categoria === c.categoria);
+    if (dest) dest.items.push(...nuevos); else menu.push({ ...c, items: nuevos });
+  }
+  return menu;
+}
 function aplicarMenu(N, menu) {
   const p = preparar({ ...(N._crudo || N), menu });
   N._crudo = p._crudo;
@@ -885,17 +922,26 @@ function menuDesdePanel(N, productos) {
 const DIAS_PANEL = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
 const texto = (v, max) => String(v == null ? "" : v).replace(/\r/g, "").trim().slice(0, max);
 const MODOS_BOT = ["ia", "menu", "apagado"];
+// does the bot answer today? (negocio.diasBot, Honduras time, UTC-6)
+function botHoy(N, t = Date.now()) {
+  if (!Array.isArray(N.diasBot) || !N.diasBot.length) return true;
+  return N.diasBot.includes(DIAS[new Date(+t - 6 * 3600e3).getUTCDay()]);
+}
 function ajustesDe(N) {
   const C = N.cupos, B = N.cobro;
   return {
     pausa: { activo: !!(N.pausa && N.pausa.activo), mensaje: (N.pausa && N.pausa.mensaje) || "" },
+    saturado: { activo: !!(N.saturado && N.saturado.activo), mensaje: (N.saturado && N.saturado.mensaje) || "" },   // too many messages: the bot takes nothing and sends people to the local
     bot: MODOS_BOT.includes(N.modoBot) ? N.modoBot : "ia",
     bienvenida: N.bienvenida || "",
+    diasBot: Array.isArray(N.diasBot) ? N.diasBot.filter(d => DIAS.includes(d)) : DIAS.slice(),   // days the bot answers (other days: silent, the owner answers from his app for free)
+    topeRespuestas: N.topeRespuestas != null ? N.topeRespuestas : "",   // most bot answers per customer per day ("" or 0 = no limit); then it goes to the owner
     duenoMin: N.duenoMin != null ? N.duenoMin : "",   // minutes the bot stays quiet in a chat after the owner writes there from his app ("" = the server default)   // the owner's notice sent before the first answer to each customer (every 12 h)   // ia = conversa con IA · menu = solo el menú de opciones · apagado = no contesta
     cupos: C ? { porTanda: C.porTanda, porSucursal: C.porSucursal, topes: { ...C.topes }, dias: C.dias.map(d => DIAS[d]), cierre: C.cierre, anticipacion: C.anticipacion, verDias: C.verDias, cerrados: [...C.cerrados], nota: C.nota, tandas: C.tandas.length } : null,
     cobro: { anticipo: B.anticipo, desde: B.desde === Infinity ? "" : B.desde, domicilio: B.domicilio, faltas: B.faltas, transferencia: B.transferencia },
     sucursales: N.sucursales.map(s => ({ id: s.id, nombre: s.nombre, direccion: s.direccion || "", horario: s.horario || "" })),
-    zona: (N.domicilio && N.domicilio.zona) || "", tiempoPreparacion: N.tiempoPreparacion || "", domicilioPropio: !!(N.domicilio && N.domicilio.propio),
+    zona: (N.domicilio && N.domicilio.zona) || "", tiempoPreparacion: N.tiempoPreparacion || "", domicilioPropio: !!(N.domicilio && (N.domicilio.original != null ? N.domicilio.original : N.domicilio.propio)),
+    envios: !(N.domicilio && N.domicilio.hoyNo),   // off = "hoy no hay envíos": the bot only takes pickup orders until it is turned back on
   };
 }
 function aplicarAjustes(N, a) {
@@ -904,6 +950,7 @@ function aplicarAjustes(N, a) {
   const cambios = {};
   if (a.bot != null && !MODOS_BOT.includes(a.bot)) throw new Error("Revise cómo contesta el bot.");
   if (a.pausa) cambios.pausa = { activo: !!a.pausa.activo, mensaje: texto(a.pausa.mensaje, 300) };
+  if (a.saturado) cambios.saturado = { activo: !!a.saturado.activo, mensaje: texto(a.saturado.mensaje, 300) };
   if (a.cupos && N.cupos) {
     const x = a.cupos, num = (v, min, max, nombre) => { const n = Math.round(+v); if (v === "" || !(n >= min && n <= max)) throw new Error(`Revise ${nombre}.`); return n; };
     const dias = (Array.isArray(x.dias) ? x.dias : []).map(d => norm(d)).filter(d => DIAS.includes(d));
@@ -933,8 +980,18 @@ function aplicarAjustes(N, a) {
   // todo revisado con las mismas reglas que el archivo antes de tocar nada
   const p = preparar({ ...crudo, ...(cambios.cupos ? { cupos: cambios.cupos } : {}), ...(cambios.cobro ? { cobro: cambios.cobro } : {}) });
   if (cambios.pausa) { N.pausa = cambios.pausa; crudo.pausa = cambios.pausa; }
+  if (cambios.saturado) { N.saturado = cambios.saturado; crudo.saturado = cambios.saturado; }
   if (a.bot != null) N.modoBot = crudo.modoBot = a.bot;
   if (a.bienvenida != null) N.bienvenida = crudo.bienvenida = texto(a.bienvenida, 1500);
+  if (Array.isArray(a.diasBot)) {
+    const d = a.diasBot.map(x => norm(x)).filter(x => DIAS.includes(x));
+    if (!d.length) throw new Error("Escoja al menos un día para el bot (o póngalo en Apagado).");
+    N.diasBot = crudo.diasBot = DIAS.filter(x => d.includes(x));
+  }
+  if (a.topeRespuestas != null) {
+    if (a.topeRespuestas === "" || +a.topeRespuestas === 0) { N.topeRespuestas = crudo.topeRespuestas = 0; }
+    else { const m = Math.round(+a.topeRespuestas); if (!(m >= 1 && m <= 50)) throw new Error("Revise el máximo de respuestas por cliente (1 a 50, o 0 sin límite)."); N.topeRespuestas = crudo.topeRespuestas = m; }
+  }
   if (a.duenoMin != null) {
     if (a.duenoMin === "") { delete N.duenoMin; delete crudo.duenoMin; }
     else { const m = Math.round(+a.duenoMin); if (!(m >= 0 && m <= 1440)) throw new Error("Revise los minutos que el bot se calla (0 a 1440)."); N.duenoMin = crudo.duenoMin = m; }
@@ -944,6 +1001,11 @@ function aplicarAjustes(N, a) {
   if (Array.isArray(a.sucursales)) for (const x of a.sucursales) {
     const s = N.sucursales.find(y => y.id === x.id), c = (crudo.sucursales || []).find(y => y.id === x.id);
     for (const k of ["direccion", "horario"]) if (x[k] != null) { s[k] = texto(x[k], 200); if (c && c !== s) c[k] = s[k]; }
+  }
+  if (a.envios != null && N.domicilio) {
+    if (N.domicilio.original == null) N.domicilio.original = !!N.domicilio.propio;
+    N.domicilio.hoyNo = !a.envios;
+    N.domicilio.propio = N.domicilio.original && !N.domicilio.hoyNo;
   }
   if (a.zona != null && N.domicilio) N.domicilio.zona = texto(a.zona, 200);
   if (a.tiempoPreparacion != null) N.tiempoPreparacion = crudo.tiempoPreparacion = texto(a.tiempoPreparacion, 120);
@@ -967,11 +1029,28 @@ function derivarPor(N, text) {
   const x = ` ${norm(text).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ")} `;
   if (!d.palabras.some(w => { const k = norm(w).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim(); return k && x.includes(` ${k} `); })) return null;
   const dicho = String(text).replace(/\s+/g, " ").trim().slice(0, 200);
-  return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: d.mensaje || MSG_DERIVAR, sucursal: N.sucursales[0].nombre };
+  // "extra": a fixed answer added in front when the question also names a date or topic (e.g. the 31st, only Tegucigalpa)
+  const tiene = ws => ws.some(w => { const k = norm(w).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim(); return k && x.includes(` ${k} `); });
+  const extra = (Array.isArray(d.extra) ? d.extra : []).filter(e => Array.isArray(e.palabras) && e.texto && tiene(e.palabras)).map(e => e.texto).join(" ");
+  return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: (extra ? extra + " " : "") + (d.mensaje || MSG_DERIVAR), extra, avisar: d.avisar !== false,   // avisar:false = just answer (e.g. give the other branch's number), no notice to the owner
+ sucursal: N.sucursales[0].nombre };
 }
+// "modo saturado": too many messages for the owner. The bot takes no orders, passes nothing to him and says so plainly
+const MSG_SATURADO = "Ahorita estamos saturados y no podemos tomar pedidos por aquí, pero tenemos de todo hasta las 4 de la tarde. Puede llegar directamente al local.";
+const textoSaturado = N => N.saturado && N.saturado.activo ? (N.saturado.mensaje || MSG_SATURADO) : null;
 const textoPausa = N => N.pausa && N.pausa.activo ? (N.pausa.mensaje || `En este momento ${N.nombre} no está tomando pedidos por WhatsApp. Por favor escríbanos más tarde.`) : null;
 
-module.exports = { horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, textoPausa, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
+function idsDelMenu(menu) { return (menu || []).flatMap(c => (c.items || []).map(it => it.id)); }
+// products paused until a date ("pausaHasta"): [{ nombre, vuelve: "AAAA-MM-DD" }] so the bot can say when they come back
+// instead of acting as if they never existed (the owner's welcome text or an old TikTok may still show them)
+function enPausa(N, now) {
+  const hoy = hoyHN(now), vistos = new Set();
+  return ((N._crudo || N).menu || []).flatMap(c => c.items || []).filter(it => it && it.nombre && it.activo !== false && it.pausaHasta && hoy <= String(it.pausaHasta))
+    .map(it => ({ nombre: String(it.nombre).replace(/\s*\([^)]*\)\s*$/, ""), vuelve: new Date(Date.parse(String(it.pausaHasta) + "T12:00:00Z") + 864e5).toISOString().slice(0, 10) }))
+    .filter(x => !vistos.has(x.nombre) && vistos.add(x.nombre));
+}
+const fechaCorta = f => { const d = new Date(f + "T12:00:00Z"); return `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
+module.exports = { enPausa, fechaCorta, botHoy, idsDelMenu, horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
 
 },"./engine":function(module,exports,require){// Bot de WhatsApp para restaurantes (motor de conversación con menú de opciones).
 // createEngine(negocio).handle(state, text, now, ctx?) -> { state, messages: [{ text, buttons? }] }
@@ -989,7 +1068,7 @@ module.exports = { horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFot
 // solo ofrece tandas con cupo (ctx.ocupados(fecha, tanda) = cupos ya apartados, server.js los cuenta) y, si está lleno,
 // anota al cliente en la lista de espera (lead con estado "en_espera").
 // Todo lo que dice del negocio sale de negocios/<cliente>.json (ver negocio.js).
-const { cuenta, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, norm, fechasCupos, cuposDe, topeDe, menuFotos } = require("./negocio");
+const { enPausa, fechaCorta, cuenta, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, norm, fechasCupos, cuposDe, topeDe, menuFotos } = require("./negocio");
 const { PIDE_UBICACION } = require("./repartos");
 
 const SALUDO = /^(hola|holi|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|menu principal|inicio|0)[\s!.,]*$/;
@@ -1005,9 +1084,9 @@ const HORAS = ["Lo antes posible", "En 30 minutos", "En 1 hora", "Otra hora"];
 
 function createEngine(negocio) {
   const N = negocio;
-  const PROPIO = !!N.domicilio.propio, RES = N.reservaciones, CUP = N.cupos;
+  const PROPIO_ = () => !!N.domicilio.propio, RES = N.reservaciones, CUP = N.cupos;
   const ESPERA = "Lista de espera";
-  const OP = { menu: "Ver el menú y precios", pedido: PROPIO ? "Hacer un pedido" : "Hacer un pedido para recoger", reservar: "Reservar una mesa",
+  const OP = { menu: "Ver el menú y precios", pedido: PROPIO_() ? "Hacer un pedido" : "Hacer un pedido para recoger", reservar: "Reservar una mesa",
     sucursales: N.variasSucursales ? "Sucursales y horario" : "Ubicación y horario", domicilio: "Pedir a domicilio", persona: "Hablar con una persona" };
   const MENU = [OP.menu, OP.pedido, ...(RES ? [OP.reservar] : []), OP.sucursales, OP.domicilio, OP.persona];
   const ENTREGA = ["Para recoger", "A domicilio"];
@@ -1025,7 +1104,8 @@ function createEngine(negocio) {
     return N.sucursales.map(s => [`📍 *${s.nombre}*`, s.direccion, s.telefono ? `Tel. ${s.telefono}` : null, `🕗 ${s.horario || "Horario: se lo confirma una persona de la sucursal."}`, s.mapa || null].filter(Boolean).join("\n")).join("\n\n");
   }
   function domicilioTexto() {
-    if (PROPIO) return `¡Sí! 🛵 Llevamos a domicilio${N.domicilio.zona ? ` ${N.domicilio.zona}` : ""}. El costo del envío depende de la distancia: ${N.repartidores && N.repartidores.length ? "el repartidor se lo dice por aquí y usted lo acepta antes de que preparemos su pedido" : "se lo confirmamos al tomar su pedido"}.`;
+    if (PROPIO_()) return `¡Sí! 🛵 Llevamos a domicilio${N.domicilio.zona ? ` ${N.domicilio.zona}` : ""}. El costo del envío depende de la distancia: ${N.repartidores && N.repartidores.length ? "el repartidor se lo dice por aquí y usted lo acepta antes de que preparemos su pedido" : "se lo confirmamos al tomar su pedido"}.`;
+    if (N.domicilio.hoyNo) return `Por ahora no tenemos envíos a domicilio 🙏 Es solo para recoger${N.sucursales.length === 1 && N.sucursales[0].horario ? ` en el local (${N.sucursales[0].horario.charAt(0).toLowerCase() + N.sucursales[0].horario.slice(1)})` : " en el local"}.`;
     const apps = (N.domicilio.apps || []).filter(a => a.nombre);
     const lista = apps.map(a => `• ${a.nombre}${a.url ? `: ${a.url}` : ""}`).join("\n");
     return `Por ahora no tenemos envío propio.${apps.length ? ` A domicilio puede pedirnos por:\n${lista}` : ""}\n\nTambién puede hacer su pedido aquí y pasar a recogerlo sin hacer fila.`;
@@ -1108,10 +1188,22 @@ function createEngine(negocio) {
   // a customer who already ordered from this number (ctx.nombre, server.js looks it up): the bot does not ask the name again
   const PIDE_NOMBRE = /\s*(?:Con gusto\. )?¿A nombre de quién (?:lo|la) (?:dejo|anoto|aparto)\?/;
   function handle(state, input, now, ctx = {}) {
-    const r = turno(state, input, now, ctx);
+    const r = conPausa(turno(state, input, now, ctx), input, now);
     if (!ctx.nombre || !["nombre", "res_nombre"].includes(r.state.step) || (state && state.step === r.state.step)) return r;
     const r2 = turno(r.state, ctx.nombre, now, ctx);
     return { state: r2.state, messages: [...r.messages.map(m => ({ ...m, text: (m.text || "").replace(PIDE_NOMBRE, "").trim() })).filter(m => m.text), ...r2.messages] };
+  }
+  // the customer named a product that is paused until a date: say so and when it comes back, before anything else
+  const UNIDADES = new Set(["libra", "media", "medio", "extra", "orden", "porcion", "unidad"]);
+  function conPausa(r, input, now) {
+    const p = enPausa(N, now);
+    if (!p.length || !r.messages.length) return r;
+    const dichas = new Set(N.tokens(String(input || "")));
+    const hay = p.filter(x => N.tokens(x.nombre).some(w => !UNIDADES.has(w) && !/^\d+$/.test(w) && dichas.has(w)));
+    if (!hay.length) return r;
+    const nota = hay.map(x => `*${x.nombre}* no lo tenemos por ahora: vuelve a partir del ${fechaCorta(x.vuelve)}.`).join("\n");
+    const [m0, ...resto] = r.messages;
+    return { ...r, messages: [{ ...m0, text: `${nota}\n\n${m0.text || ""}`.trim() }, ...resto] };
   }
   function turno(state, input, now, ctx = {}) {
     const s = state ? JSON.parse(JSON.stringify(state)) : fresh();
@@ -1232,7 +1324,7 @@ function createEngine(negocio) {
 
     if (!state || SALUDO.test(t)) {
       reset(); go("inicio");
-      if (!/^(menu principal|inicio|0)$/.test(t)) say(`¡Hola${ctx.nombre ? `, ${String(ctx.nombre).split(" ")[0]}` : ""}! 👋 Gracias por escribirle a *${N.nombre}*. Le atiendo a cualquier hora: menú y precios, ${PROPIO ? "pedidos para recoger o a domicilio" : "pedidos para recoger"}${RES ? ", reservaciones" : ""} y ${N.variasSucursales ? "sucursales" : "ubicación"}.`);
+      if (!/^(menu principal|inicio|0)$/.test(t)) say(`¡Hola${ctx.nombre ? `, ${String(ctx.nombre).split(" ")[0]}` : ""}! 👋 Gracias por escribirle a *${N.nombre}*. Le atiendo a cualquier hora: menú y precios, ${PROPIO_() ? "pedidos para recoger o a domicilio" : "pedidos para recoger"}${RES ? ", reservaciones" : ""} y ${N.variasSucursales ? "sucursales" : "ubicación"}.`);
       if (!(quiereDomicilio(t) || quiereMenu(t) || quierePedir(t) || quiereSucursal(t))) { menuInicio(); return done(); }
     }
 
@@ -1241,9 +1333,9 @@ function createEngine(negocio) {
         const o = pick(text, MENU);
         if (o === OP.persona || (!o && quierePersona(t))) { pasarPersona(); break; }
         if (RES && (o === OP.reservar || (!o && quiereReservar(t)))) { empezarReserva(); break; }
-        if (o === OP.domicilio && PROPIO) { empezarPedido([], true); break; }
-        if (!o && PROPIO && quiereDomicilio(t)) { const l = leerPedido(text); if (l.encontrados.length || quierePedir(t)) { empezarPedido(l.encontrados, true); break; } }
-        if (o === OP.domicilio || (!o && quiereDomicilio(t))) { reset(); go("post"); say({ text: domicilioTexto(), buttons: [PROPIO ? OP.domicilio : OP.pedido, OP.menu] }); break; }
+        if (o === OP.domicilio && PROPIO_()) { empezarPedido([], true); break; }
+        if (!o && PROPIO_() && quiereDomicilio(t)) { const l = leerPedido(text); if (l.encontrados.length || quierePedir(t)) { empezarPedido(l.encontrados, true); break; } }
+        if (o === OP.domicilio || (!o && quiereDomicilio(t))) { reset(); go("post"); say({ text: domicilioTexto(), buttons: [PROPIO_() ? OP.domicilio : OP.pedido, OP.menu] }); break; }
         if (o === OP.sucursales || (!o && quiereSucursal(t))) { reset(); go("post"); say(sucursalesTexto()); say({ text: "¿Algo más?", buttons: [OP.pedido, OP.menu] }); break; }
         if (o === OP.menu || (!o && quiereMenu(t) && !quierePedir(t))) { reset(); go("menu"); const mf = menuFotos(N); say(mf ? { ...mf, buttons: [OP.pedido, "Volver al inicio"] } : { text: `🍽️ *Menú de ${N.nombre}*\n\n${menuTexto(false)}`, buttons: [OP.pedido, "Volver al inicio"] }); break; }
         const leido = o ? { encontrados: [] } : leerPedido(text);
@@ -1262,7 +1354,7 @@ function createEngine(negocio) {
 
       case "sucursal": {
         const b = N.sucursal(pick(text, N.sucursales.map(x => x.nombre)) || text);
-        if (!b && PROPIO && d.despues !== "persona" && d.despues !== "reserva" && quiereDomicilio(t)) { d.domicilio = true; say({ text: `${domicilioTexto()}\n\n¿De qué sucursal se lo mandamos?`, buttons: N.sucursales.map(x => x.nombre) }); break; }
+        if (!b && PROPIO_() && d.despues !== "persona" && d.despues !== "reserva" && quiereDomicilio(t)) { d.domicilio = true; say({ text: `${domicilioTexto()}\n\n¿De qué sucursal se lo mandamos?`, buttons: N.sucursales.map(x => x.nombre) }); break; }
         if (!b && quiereMenu(t)) { say({ text: `🍽️ *Menú de ${N.nombre}*\n\n${menuTexto(false)}\n\n¿En qué sucursal?`, buttons: N.sucursales.map(x => x.nombre) }); break; }
         if (!b) { say({ text: "¿Cuál de estas sucursales?", buttons: N.sucursales.map(x => x.nombre) }); break; }
         d.sucursal = SUC = b.id;
@@ -1294,7 +1386,7 @@ function createEngine(negocio) {
           }
           const encSolo = encargoDe(N, d.carrito);
           if (encSolo && encSolo.soloRecoger && d.domicilio !== false) { d.domicilio = false; say(`🏠 El *${encSolo.etiqueta}* no hay envíos: este encargo es para recoger.`); }
-          if (PROPIO && d.domicilio === null) { go("entrega"); say({ text: "¿Lo recoge o se lo llevamos?", buttons: ENTREGA }); break; }
+          if (PROPIO_() && d.domicilio === null) { go("entrega"); say({ text: "¿Lo recoge o se lo llevamos?", buttons: ENTREGA }); break; }
           if (d.domicilio) { go("direccion"); say("🛵 ¿A qué dirección se lo llevamos? Colonia, calle o pasaje y una seña para encontrar la casa."); break; }
           despuesDeEntrega(); break;
         }
@@ -1453,7 +1545,7 @@ function createEngine(negocio) {
         reset(); go("inicio");
         if (o === "Volver al inicio" || !t) { menuInicio(); break; }
         if (o === "Hacer otro pedido" || o === OP.pedido) { empezarPedido(); break; }
-        if (o === OP.domicilio && PROPIO) { empezarPedido([], true); break; }
+        if (o === OP.domicilio && PROPIO_()) { empezarPedido([], true); break; }
         if (o === OP.sucursales) return handle(s, String(MENU.indexOf(OP.sucursales) + 1), now, ctx);
         if (o === OP.menu) return handle(s, "1", now, ctx);
         return handle(s, text, now, ctx);
@@ -1550,7 +1642,9 @@ function createRepartos({ negocio, store, avisos, now, log = console.log, track 
   const deRep = p => p.repartidor && lista.find(x => x.id === p.repartidor.id);
   const enCalle = r => store.pedidos.filter(p => p.repartidor && p.repartidor.id === r.id && EN_CALLE.includes(p.estado));
   const aDueno = (p, titulo, lineas) => Promise.all(avisos.destinos(p.sucursal).map(to => avisos.enviar(to, `🛵 *${titulo}*\n\n${lineas.join("\n")}`, { titulo, lineas })));
-  const aRep = (r, body) => r && track(avisos.enviar(waAddr(r.tel), body, { titulo: `Entregas · ${negocio.nombre}`, lineas: [body.replace(/\*/g, "").replace(/\n+/g, " · ")] }));
+  const aRep = (r, body, botones) => r && track(avisos.enviar(waAddr(r.tel), body, { titulo: `Entregas · ${negocio.nombre}`, lineas: [body.replace(/\*/g, "").replace(/\n+/g, " · ")] }, null, botones));
+  // buttons on the driver's notices: the id comes back as the text ("SALGO 1030"), so a tap names the order
+  const botonesRep = (p, cuales) => cuales.map(c => ({ id: `${c.toUpperCase()} ${num(p)}`, title: c === "salgo" ? "🛵 Salgo" : c === "entregado" ? "✅ Entregado" : "❌ No puedo" }));
 
   function fichaRepartidor(p, r) {
     const cotiza = p.estado === "por_envio";
@@ -1567,7 +1661,8 @@ function createRepartos({ negocio, store, avisos, now, log = console.log, track 
       ? `¿Cuánto es el envío? Conteste solo el precio, por ejemplo *60*. El cliente lo acepta y entonces pasa a cocina. Si no puede llevarlo, conteste *NO PUEDO*.`
       : `Conteste *SALGO* cuando salga, *ENTREGADO* cuando lo entregue o *NO PUEDO* para pasárselo a otro.`;
     const body = `🛵 *${r.nombre}, ${cotiza ? "nuevo envío" : "tiene una entrega"}: ${p.n}*\n\n${lineas.join("\n")}\n\n${pide}`;
-    return { titulo, lineas: [...lineas, cotiza ? "Conteste el precio del envío (por ejemplo 60) o NO PUEDO" : "Conteste SALGO, ENTREGADO o NO PUEDO"], body };
+    const botones = botonesRep(p, cotiza ? ["no puedo"] : p.estado === "listo" ? ["salgo", "no puedo"] : ["no puedo"]);
+    return { titulo, lineas: [...lineas, cotiza ? "Conteste el precio del envío (por ejemplo 60) o NO PUEDO" : "Conteste SALGO, ENTREGADO o NO PUEDO"], body, botones };
   }
 
   // the free-est driver of the order's branch; ties go to whoever waited longest for a delivery
@@ -1594,7 +1689,7 @@ function createRepartos({ negocio, store, avisos, now, log = console.log, track 
     const q = store.updatePedido(n, { repartidor: { id: r.id, nombre: r.nombre, tel: "+" + r.tel }, t_asignado: now().toISOString(), rechazos: excluir, asignadoPor: por });
     const f = fichaRepartidor(q, r);
     log(`[${n}] asignado a ${r.nombre}${antes ? ` (antes ${antes.nombre})` : ""}`);
-    track(avisos.enviar(waAddr(r.tel), f.body, f));
+    track(avisos.enviar(waAddr(r.tel), f.body, f, null, f.botones));
     if (q.ubicacion) track(avisos.ubicacion(waAddr(r.tel), q.ubicacion));
     const previo = antes && antes.id !== r.id && por !== "repartidor:" + antes.id && lista.find(x => x.id === antes.id);
     if (previo) aRep(previo, `ℹ️ ${previo.nombre}, la entrega *${q.n}* se le pasó a ${r.nombre}. Ya no tiene que llevarla.`);
@@ -1710,7 +1805,7 @@ function createRepartos({ negocio, store, avisos, now, log = console.log, track 
   function listo(p) {
     const r = deRep(p);
     if (!r) return asignar(p.n, { por: "cocina" });
-    aRep(r, `🍽️ *${p.n} ya está listo* en ${p.sucursal}. Pase a recogerlo.\n📍 Para: ${p.nombre || "el cliente"}, ${p.direccion}\nMapa: ${mapa(p, negocio)}\n💰 ${p.pagado ? `La comida ya está pagada: cobre solo el envío, ${negocio.L(p.envio || 0)}` : `Cobrar ${negocio.L(p.total + (p.envio || 0))}`}\n\nCuando salga, conteste *SALGO*.`);
+    aRep(r, `🍽️ *${p.n} ya está listo* en ${p.sucursal}. Pase a recogerlo.\n📍 Para: ${p.nombre || "el cliente"}, ${p.direccion}\nMapa: ${mapa(p, negocio)}\n💰 ${p.pagado ? `La comida ya está pagada: cobre solo el envío, ${negocio.L(p.envio || 0)}` : `Cobrar ${negocio.L(p.total + (p.envio || 0))}`}\n\nCuando salga, conteste *SALGO*.`, botonesRep(p, ["salgo", "no puedo"]));
     track(avisos.enviar(waAddr(p.tel), `✅ ¡${nom(p)}, su pedido *${p.n}* ya está listo! Lo lleva *${r.nombre}*; le avisamos por aquí cuando salga.`));
     return p;
   }
@@ -1780,7 +1875,7 @@ function createRepartos({ negocio, store, avisos, now, log = console.log, track 
     const p = ps[0];
     if (accion === "salgo") {
       const van = ps.filter(x => x.estado === "listo");
-      if (!van.length) return [{ text: p.estado === "en_camino" ? `${p.n} ya estaba en camino. Cuando lo entregue, conteste *ENTREGADO*.` : `${p.n} todavía no está listo. Le avisamos por aquí cuando lo esté.`, buttons: p.estado === "en_camino" ? ["Entregado"] : undefined }];
+      if (!van.length) return [{ text: p.estado === "en_camino" ? `${p.n} ya estaba en camino. Cuando lo entregue, conteste *ENTREGADO*.` : `${p.n} todavía no está listo. Le avisamos por aquí cuando lo esté.`, buttons: p.estado === "en_camino" ? botonesRep(p, ["entregado"]) : undefined }];
       for (const x of van) {
         let q = store.updatePedido(x.n, { estado: "en_camino", t_en_camino: t0, por: "repartidor:" + r.id });
         if (ubicacion) q = ubicacion.preparar(q);
@@ -1788,7 +1883,7 @@ function createRepartos({ negocio, store, avisos, now, log = console.log, track 
         log(`[${x.n}] en camino con ${r.nombre}`);
       }
       const det = van.map(x => { const l = links(store.getPedido(x.n)); return `*${x.n}* · ${x.nombre || "Sin nombre"}\n📍 ${x.direccion}\nMapa: ${mapa(x, negocio)}${l ? `\n📡 Compartir su ubicación con el cliente (deje la página abierta): ${l.rep}` : ""}`; }).join("\n\n");
-      return [{ text: `👍 Listo, ${r.nombre}. Le avisamos ${van.length > 1 ? "a los clientes" : "al cliente"} que va en camino.\n\n${det}\n\nCuando ${van.length > 1 ? "entregue cada uno, conteste *ENTREGADO* con el número" : "lo entregue, conteste *ENTREGADO*"}.`, buttons: ["Entregado"] }];
+      return [{ text: `👍 Listo, ${r.nombre}. Le avisamos ${van.length > 1 ? "a los clientes" : "al cliente"} que va en camino.\n\n${det}\n\nCuando ${van.length > 1 ? "entregue cada uno, conteste *ENTREGADO* con el número" : "lo entregue, conteste *ENTREGADO*"}.`, buttons: van.length > 3 ? undefined : van.map(x => ({ id: `ENTREGADO ${num(x)}`, title: van.length > 1 ? `✅ ${x.n}` : "✅ Entregado" })) }];
     }
     if (accion === "entregado") {
       if (!["listo", "en_camino"].includes(p.estado)) return [{ text: `${p.n} todavía no ha salido. Le avisamos cuando esté listo.` }];
@@ -1836,10 +1931,13 @@ const { lineaTexto, L } = require("./negocio");
 const waAddr = n => { const d = String(n || "").replace(/\D/g, ""); return d ? "whatsapp:+" + d : null; };
 const digits = n => String(n || "").replace(/\D/g, "");
 
-function fichaTexto(p, fmt = L) {
+function fichaTexto(p, fmt = L, relevo = false) {
   if (p.tipo === "persona") return {
-    titulo: `${p.nombre || "Un cliente"} pidió hablar con una persona · ${p.sucursal}`,
-    lineas: [`👤 ${p.nombre || "Sin nombre"} · +${digits(p.tel)}`, p.motivo ? `💬 ${p.motivo}` : null, `Responder: https://wa.me/${digits(p.tel)}`].filter(Boolean),
+    titulo: p.comprobante ? `Comprobante de pago ${p.n} · ${p.sucursal}` : `${p.nombre || "Un cliente"} pidió hablar con una persona · ${p.sucursal}`,
+    // with Meta the owner answers by swiping this notice: the bot sends his text from the business number (wa.me would open his personal chat)
+    lineas: [`👤 ${p.nombre || "Sin nombre"} · +${digits(p.tel)}`, p.motivo ? `💬 ${p.motivo}` : null,
+      p.comprobante ? `Revise que el dinero esté en la cuenta y toque *Pago recibido* (o conteste *OK ${String(p.n).replace(/\D/g, "")}*): al cliente le llega que su pago fue recibido.` : null,
+      `Responder: https://wa.me/${digits(p.tel)}`, relevo ? "(Opcional: deslice este aviso y escriba, y le llega al cliente desde el número del negocio.)" : null].filter(Boolean),
   };
   if (p.tipo === "reservacion") return {
     titulo: `${p.grupo ? "Reservación de grupo" : "Nueva reservación"} ${p.n} · ${p.sucursal}`,
@@ -1866,8 +1964,21 @@ function fichaTexto(p, fmt = L) {
 
 // client: Twilio client (or a mock with messages.create). Without client, messages only go to the log.
 // canal: WhatsApp directo con Meta (meta.js); si está, los avisos salen por ahí y Twilio no se usa.
-function createNotifier({ client, canal, from, contentSid, sandbox, owner, negocio, log = console.log }) {
+// extra(to): an optional one-time line that rides on the next notice to the owner (e.g. "your free trial ends...");
+// it returns { texto, listo() } or null, and listo() is called once the notice went out, so it is not repeated.
+function createNotifier({ client, canal, from, contentSid, sandbox, owner, negocio, log = console.log, extra = null }) {
   async function enviar(to, body, plantilla, media, botones) {
+    const x = extra && waAddr(to) === waAddr(owner) ? extra(to) : null;
+    if (x) {
+      body = `${body}\n\n${x.texto}`;
+      if (plantilla) plantilla = { ...plantilla, lineas: [...plantilla.lineas, x.texto] };
+      let r = null;
+      try { r = await enviarUno(to, body, plantilla, media, botones); } finally { if (r) x.listo(); else x.fallo(); }
+      return r;
+    }
+    return enviarUno(to, body, plantilla, media, botones);
+  }
+  async function enviarUno(to, body, plantilla, media, botones) {
     if (canal) return canal.enviar(to, body, plantilla, media, botones);
     if (typeof media === "function") media = null;
     if (!client || !from) { log(`[mensaje sin enviar a ${to}: faltan credenciales de Twilio]\n${body}`); return null; }
@@ -1885,18 +1996,51 @@ function createNotifier({ client, canal, from, contentSid, sandbox, owner, negoc
     return [...new Set([owner, b && b.whatsapp].map(waAddr).filter(Boolean))];
   }
 
+  // "talk to a person" notices outside the owner's 24 h window go as paid templates, one per customer (on a busy
+  // day that's hundreds). There, the first goes out and the rest wait: at most one summary every AGRUPAR minutes
+  // ("3 clientes más esperando"). Receipts and real orders always go one by one. negocio.avisos.agruparMin: 0 = off
+  const AGRUPAR = (negocio.avisos && negocio.avisos.agruparMin != null ? +negocio.avisos.agruparMin : 30) * 60e3;
+  const juntar = p => AGRUPAR > 0 && p.tipo === "persona" && !p.comprobante;
+  const grupos = new Map();   // number -> { ultimo, pendientes: [p], timer }
+  // at night (negocio.avisos.noche, Honduras time, default 8 PM to 7 AM) nothing paid goes out: one summary at 7 AM
+  const noche = Object.assign({ desde: 20, hasta: 7 }, negocio.avisos && negocio.avisos.noche);
+  const horaHN = (t = Date.now()) => new Date(t - 6 * 3600e3).getUTCHours() + new Date(t).getUTCMinutes() / 60;
+  const deNoche = (t = Date.now()) => { if (noche.desde == null || noche.desde === noche.hasta) return false; const h = horaHN(t); return noche.desde > noche.hasta ? h >= noche.desde || h < noche.hasta : h >= noche.desde && h < noche.hasta; };
+  const hastaManana = (t = Date.now()) => { let h = horaHN(t), falta = noche.hasta - h; if (falta <= 0) falta += 24; return Math.ceil(falta * 3600e3); };
+  function agrupar(n, p, mandarYa) {
+    const g = grupos.get(n) || { ultimo: 0, pendientes: [], timer: null };
+    grupos.set(n, g);
+    const deDia = !deNoche();
+    if (deDia && Date.now() - g.ultimo >= AGRUPAR && !g.timer) { g.ultimo = Date.now(); return mandarYa(); }
+    g.pendientes.push(p);
+    if (!g.timer) {
+      g.timer = setTimeout(() => {
+        const ps = g.pendientes.splice(0); g.timer = null; g.ultimo = Date.now();
+        if (!ps.length) return;
+        const pierna = ps.filter(x => /pierna/i.test(x.motivo || "")).length;
+        const t = { titulo: `${ps.length} ${ps.length === 1 ? "cliente más quiere" : "clientes más quieren"} hablar con una persona`,
+          lineas: [pierna ? `${pierna} por pierna` : null, `Últimos: ${ps.slice(-3).map(x => "+" + digits(x.tel)).join(", ")}`, "Véalos en su WhatsApp Business o en el panel, en Por atender. Si me escribe aquí, los avisos le llegan uno por uno y gratis por 24 horas."].filter(Boolean) };
+        enviar(n, `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`, t).catch(() => {});
+      }, deDia ? Math.max(0, g.ultimo + AGRUPAR - Date.now()) : hastaManana());
+      if (g.timer.unref) g.timer.unref();
+    }
+    log(`[aviso agrupado a ${n}] ${p.n}: sale en el resumen`);
+    return Promise.resolve(null);
+  }
+
   return {
     destinos,
     // the customer's pin as a WhatsApp location (only Meta can send one; with Twilio the map link in the text is enough)
     ubicacion: (to, u) => canal && canal.ubicacion ? canal.ubicacion(to, u) : Promise.resolve(null),
-    async ficha(p) {
-      const t = fichaTexto(p, negocio.L), to = destinos(p.sucursal);
+    async ficha(p, media = null) {
+      const t = fichaTexto(p, negocio.L, !!(canal && canal.vio)), to = destinos(p.sucursal);
       const body = `🔔 *${t.titulo}*\n\n${t.lineas.join("\n")}`;
       if (!to.length) { log(`[aviso sin destino: falta OWNER_WHATSAPP]\n${body}`); return []; }
       // one tap instead of typing: the button's id comes back as the command
       const num = String(p.n || "").replace(/\D/g, "");
-      const botones = p.tipo === "pedido" && ["nuevo", "cocina"].includes(p.estado) ? [{ id: `LISTO ${num}`, title: "✅ Listo" }, { id: "pedidos", title: "📋 Pendientes" }] : null;
-      return Promise.all(to.map(n => enviar(n, body, t, null, botones)));
+      const botones = p.tipo === "pedido" && ["nuevo", "cocina"].includes(p.estado) ? [{ id: `LISTO ${num}`, title: "✅ Listo" }, { id: "pedidos", title: "📋 Pendientes" }]
+        : p.tipo === "persona" && p.comprobante ? [{ id: `OK ${num}`, title: "✅ Pago recibido" }] : null;
+      return Promise.all(to.map(n => juntar(p) && canal && canal.abierta && !canal.abierta(n) ? agrupar(n, p, () => enviar(n, body, t, media, botones)) : enviar(n, body, t, media, botones)));
     },
     // to the customer, when the kitchen marks the order as ready
     listo(p) {
@@ -1930,6 +2074,11 @@ function createNotifier({ client, canal, from, contentSid, sandbox, owner, negoc
       const monto = negocio.L(p.anticipo || p.total);
       if (p.encargo || (p.diaFecha && p.tanda)) return enviar(waAddr(p.tel), `✅ Recibimos su pago del pedido *${p.n}* (${monto}). Su apartado quedó confirmado para el *${p.dia}*.${p.anticipo ? ` El resto (${negocio.L(p.total - p.anticipo)}) se paga al recibir.` : ""} ¡Gracias!`);
       return enviar(waAddr(p.tel), `✅ Recibimos su pago del pedido *${p.n}* (${monto}). Ya está en cocina; le avisamos por aquí cuando esté listo.`);
+    },
+    // to the customer, when the owner taps "Pago recibido" on a receipt the AI passed on
+    pagoComprobante(p) {
+      const g = p.pago || {};
+      return enviar(waAddr(p.tel), `✅ ${negocio.nombre} recibió su pago${g.monto ? ` de ${g.monto}` : ""}${g.para ? `, para ${g.para}` : ""}. ¡Muchas gracias!`);
     },
     enviar,
   };

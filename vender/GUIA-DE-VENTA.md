@@ -23,9 +23,14 @@ No vendemos "un bot que contesta" (Meta ya regala eso). Vendemos el pedido compl
 | **Pedidos** | Un local con pedidos por WhatsApp | L0 | L2,500 |
 | **Negocio** | Repartidores propios, apartados, cobro antes, hasta 2 sucursales | L7,500 (mitad día 30, mitad día 60) | L3,500 |
 | **Cadena** | 3 a 5 sucursales | L15,000 (mitad día 30, mitad día 60) | L5,500 |
-| **Encargos de Navidad** | Encargos del 24 y el 31, del 1 al 31 de diciembre | Pago único L3,900 (mitad al empezar, mitad el 15 de diciembre) | — |
 
-Todos los planes mensuales: 30 días sin pagar nada, sin comisión por pedido, se cancela cuando quiera. Navidad no tiene prueba gratis porque dura un mes. Con Sabor a Pueblo se queda con lo que ya se le dijo (L15,000 en dos mitades + L2,500).
+Todos los planes mensuales: 30 días sin pagar nada, sin comisión por pedido, se cancela cuando quiera.
+
+**Encargos de Navidad (L3,900) ya se cerró**: no se ofrece más en 2026. Las secciones de Navidad de esta guía quedan para Semana Santa o Navidad 2027.
+
+**Con Sabor a Pueblo** (primer cliente que paga): L15,000 de instalación + L2,500 al mes, acordado desde el principio. Pagó el primer mes el 20 de diciembre; la instalación está pendiente.
+
+**Mensajes incluidos:** Meta cobra cada respuesta después de las primeras 1,000 del mes. La propuesta de incluir 3,000 respuestas en Pedidos y vender paquetes de 1,000 por L550 todavía no está aprobada: no la ofrezca hasta que rodrigo la apruebe (ver `oferta/PLAN-DE-OFERTA.md`).
 
 Si piden rebaja: se baja la instalación, nunca la mensualidad.
 

@@ -296,6 +296,15 @@ Los ids de mensajes ya contestados se guardan en `DATA_DIR/vistos.json` (cifrado
 
 En Stripe: Developers > Webhooks > Add endpoint, URL `https://<servicio>.onrender.com/stripe`, eventos `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`, `checkout.session.completed`. Copie el "Signing secret" (whsec_...) a `STRIPE_WEBHOOK_SECRET` en Render. El estado queda en `DATA_DIR/suscripcion.json` (cifrado).
 
+### Instalación pendiente
+
+`"instalacion": { "pendiente": true, "monto": 15000, "vence": "AAAA-MM-DD" }` en el archivo del negocio.
+
+- El panel (Hoy) muestra "Pago pendiente de la instalación del sistema" con el monto y, si hay `vence`, la fecha de pago y el día en que el asistente se pausa.
+- Sin `vence` solo informa: nunca pausa nada.
+- Con `vence`: vence al final de ese día (hora de Honduras); 2 días después (`graciaDias`, 2 por defecto) el bot deja de contestarle a los clientes, igual que con la mensualidad. Dueño y repartidores sí.
+- Pagada: `"pendiente": false` en el archivo (va con el deploy) o `INSTALACION_PAGADA=si` en Render (al instante).
+
 ## Correos medidos (abiertos y clics)
 
 `correos.js` y `correos.json`: para saber si el dueño abrió un correo de Casa Digital y qué botón tocó.

@@ -84,6 +84,7 @@ function loadConfig(env = process.env) {
     anthropicModel: env.ANTHROPIC_MODEL || MODELO,
     // pago con tarjeta (opcional): cuenta de comercio del restaurante en la pasarela
     pasarela: { proveedor: (env.PAGOS_PASARELA || "").trim().toLowerCase(), usuario: env.TILOPAY_API_USER || "", clave: env.TILOPAY_API_PASSWORD || "", key: env.TILOPAY_KEY || "", moneda: env.PAGOS_MONEDA || "HNL" },
+    instalacionPagada: on(env.INSTALACION_PAGADA),   // the installation fee was paid: no notice, no cut (see negocio.instalacion)
     pagosSecret: env.PAGOS_SECRET || env.PANEL_SECRET || "",
     // mensualidad del cliente por Stripe (suscripcion.js): sin pago, el bot se apaga solo tras los días de gracia
     suscripcion: { secreto: env.STRIPE_WEBHOOK_SECRET || "", graciaDias: env.SUSCRIPCION_GRACIA_DIAS != null && env.SUSCRIPCION_GRACIA_DIAS !== "" ? Math.max(0, +env.SUSCRIPCION_GRACIA_DIAS || 0) : 2, pagadoHasta: env.SUSCRIPCION_PAGADO_HASTA || "", cliente: env.SUSCRIPCION_CLIENTE || "", link: env.SUSCRIPCION_LINK || "" },
@@ -167,7 +168,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const track = p => { pending.add(p); p.finally(() => pending.delete(p)); return p; };
   const ubicacion = createUbicacion({ store, negocio, now, base: cfg.publicUrl });
   // the drivers the owner set in the panel win over the business file (saved encrypted, see POST /api/repartidores)
-  const cartaPanel = () => negocio.menu.flatMap(c => (c.items || []).map(it => ({ id: it.id, nombre: it.nombre, categoria: c.categoria, precio: +it.precio, sucursales: it.sucursales || null, activo: it.activo !== false, ...(it.encargo ? { encargo: it.encargo.fecha || "" } : {}), ...(+it.minimo > 1 ? { minimo: +it.minimo } : {}) })));
+  const cartaPanel = () => negocio.menu.flatMap(c => (c.items || []).map(it => ({ id: it.id, nombre: it.nombre, categoria: c.categoria, precio: +it.precio, sucursales: it.sucursales || null, activo: it.activo !== false, ...(it.encargo ? { encargo: it.encargo.fecha || "" } : {}), ...(+it.minimo > 1 ? { minimo: +it.minimo } : {}), ...(it.pausaHasta && new Date(now().getTime() - 6 * 3600e3).toISOString().slice(0, 10) <= String(it.pausaHasta) ? { pausaHasta: String(it.pausaHasta) } : {}) })));
   // the menu the owner edited in the panel wins over the file's (prices, products, where each one is sold)
   const archivoMenu = cfg.dataDir ? path.join(cfg.dataDir, "menu.json") : null;
   const idsArchivo = idsDelMenu((negocio._crudo || negocio).menu);   // the file's products, before the panel's save
@@ -615,7 +616,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     // the restaurant's own drivers answer SALGO / ENTREGADO / NO PUEDO on the same number
     // the monthly fee wasn't paid (Stripe, suscripcion.js) and the grace days are over: customers get no answer and the
     // owner gets no alerts; the owner's own settings stay as they were and it all comes back by itself once Stripe says it's paid
-    if (!esNegocio(from) && !repartos.deTel(from) && suscripcion.suspendido()) return [];
+    if (!esNegocio(from) && !repartos.deTel(from) && (suscripcion.suspendido() || instalacionVencida())) return [];
     const deRepartidor = repartos.mensaje(from, text);
     if (deRepartidor) return deRepartidor;
     // the customer answers the delivery price (SÍ / RECOGER / CANCELAR)
@@ -886,13 +887,33 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (!logoArchivo) return res.status(404).end();
     res.set({ "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'", "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400" }).sendFile(logoArchivo);
   });
+  // installation fee (negocio.instalacion = { pendiente, monto, vence: "AAAA-MM-DD", graciaDias = 2 }): agreed with the owner;
+  // with a due date, the panel shows it and after vence + graciaDias the bot stops answering customers, like the monthly fee.
+  // Without "vence" it only informs. Paid: "pendiente": false in the file, or INSTALACION_PAGADA=si in Render (instant).
+  const DIA_MS = 864e5;
+  function instalacionEstado() {
+    const i = negocio.instalacion;
+    if (!i || !i.pendiente || !(+i.monto > 0) || cfg.instalacionPagada) return null;
+    const v = /^\d{4}-\d{2}-\d{2}$/.test(String(i.vence || "")) ? Date.parse(i.vence + "T00:00:00-06:00") + DIA_MS : 0;   // due at the end of that day (Honduras)
+    const gracia = i.graciaDias != null ? Math.max(0, +i.graciaDias || 0) : 2, corte = v ? v + gracia * DIA_MS : 0;
+    const diaHN = ms => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+    return { monto: +i.monto, ...(i.link ? { link: String(i.link) } : {}), ...(i.nota ? { nota: String(i.nota).slice(0, 200) } : {}),
+      ...(v ? { vence: i.vence, corte: diaHN(corte), estado: now().getTime() >= corte ? "apagado" : now().getTime() >= v ? "vencido" : "pendiente" } : { estado: "pendiente" }) };
+  }
+  let instalacionAntes = false;
+  function instalacionVencida() {
+    const e = instalacionEstado(), ahora = !!(e && e.estado === "apagado");
+    if (ahora !== instalacionAntes) log(ahora ? `[instalacion] no se recibió el pago de la instalación (vencía ${e.vence}): el bot ya no le contesta a los clientes` : "[instalacion] el bot vuelve a contestar");
+    instalacionAntes = ahora;
+    return ahora;
+  }
   // free trial (negocio.pruebaHasta, AAAA-MM-DD, last free day) and this month's replies to customers vs the plan's (negocio.mensajesIncluidos)
   function pruebaYUso() {
     const hoyHN = new Date(now().getTime() - 6 * 3600e3).toISOString().slice(0, 10);
     const hasta = /^\d{4}-\d{2}-\d{2}$/.test(String(negocio.pruebaHasta || "")) ? negocio.pruebaHasta : null;
     const prueba = hasta ? { hasta, dias: Math.round((Date.parse(hasta) - Date.parse(hoyHN)) / 864e5) } : null;
     const u = uso.resumen(1);
-    return { prueba, suscripcion: suscripcion.estado(), uso: { mes: u.mes, desde: u.desde, respuestas: u.enviadosCliente, incluidos: +negocio.mensajesIncluidos || 0 } };
+    return { prueba, suscripcion: suscripcion.estado(), instalacion: instalacionEstado(), uso: { mes: u.mes, desde: u.desde, respuestas: u.enviadosCliente, incluidos: +negocio.mensajesIncluidos || 0 } };
   }
   app.get("/api/negocio", (req, res) => {
     if (sinSesion(req, res)) return;

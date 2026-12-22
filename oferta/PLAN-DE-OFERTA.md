@@ -2,6 +2,13 @@
 
 16 de noviembre de 2026. Documento interno: aquí van precios y márgenes, no se le manda a ningún cliente.
 
+> **Revisión del 21 de diciembre de 2026 (lo que cambió desde que se escribió esto):**
+> - **Primer cliente que paga:** Con Sabor a Pueblo. Lo acordado desde el principio: L15,000 de instalación + L2,500 al mes. Pagó el primer mes (L2,500) por Stripe el 20 de diciembre (cubre hasta el 20 de enero); la instalación de L15,000 está pendiente.
+> - **Encargos de Navidad:** se cerró sin ventas. No se ofrece más en 2026; se puede repetir para Semana Santa o Navidad 2027.
+> - **El costo real es mucho más alto que el de la tabla.** Meta cobra cada respuesta del bot después de las primeras 1,000 del mes (US$0.0112 en Honduras, según el Insights de rodrigo). Con Sabor a Pueblo, del 18 nov. al 20 dic.: 7,466 respuestas y US$70.31 de Meta, más Dualhook US$12, Render US$7.25 y Claude unos US$5-10. Son unos **US$95-100 (≈ L2,600) en un mes de Navidad**, contra L2,500 que entran (US$87.73 netos después de Stripe). Un mes normal (100-250 respuestas al día después del arreglo del 12 dic.) baja a unos US$45-90.
+> - Por eso la propuesta del consejo (12 y 20 dic.) es que cada plan incluya un número de respuestas (Pedidos 3,000) y paquetes de 1,000 por L550 si se pasa. **No está aprobada por rodrigo todavía**: no se le promete a ningún cliente hasta que la apruebe. A Ricardo no se le cobra nada extra en enero; se habla en febrero con sus números.
+> - Las columnas "Lo que nos cuesta" y "Lo que queda" de abajo son del 16 de noviembre y ya no valen.
+
 ## La decisión en corto
 
 1. **Tres planes fijos, nada más.** El de entrada no cobra instalación. Así se quita el L15,000 que hizo caer a los tres interesados.

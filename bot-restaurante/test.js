@@ -2413,3 +2413,50 @@ test("pausaHasta: el producto no se ofrece hasta esa fecha (hora de Honduras) y 
   assert.deepEqual(con(hoy).items.map(i => i.id), ["q"]);
   assert.deepEqual(con("2000-01-01").items.map(i => i.id), ["p", "q"]);
 });
+
+test("producto en pausa: el menú de respaldo dice cuándo vuelve y 'libra' sola no cambia chicharrón por pierna", () => {
+  const { createEngine } = require("./engine");
+  const { enPausa } = require("./negocio");
+  const neg = preparar({ nombre: "X", sucursales: [{ id: "a", nombre: "A" }], menu: [
+    { categoria: "S", items: [{ id: "ch", nombre: "Chicharrón de panceta (libra)", precio: 320, pausaHasta: "2999-01-16" }, { id: "ch2", nombre: "Chicharrón de panceta (media libra)", precio: 160, pausaHasta: "2999-01-16" }, { id: "g", nombre: "Guacamole (extra)", precio: 90 }] },
+    { categoria: "E", items: [{ id: "p", nombre: "Pierna de cerdo (libra)", precio: 320 }] }] });
+  assert.deepEqual(enPausa(neg).map(x => [x.nombre, x.vuelve]), [["Chicharrón de panceta", "2999-01-17"]]);
+  assert.equal(neg.item("2 libras de chicharron"), null, "una unidad sola no es un producto");
+  assert.equal(neg.item("pierna").id, "p");
+  const motor = createEngine(neg);
+  let r = motor.handle(null, "hola", NOW);
+  r = motor.handle(r.state, "quiero 2 libras de chicharron", NOW);
+  const txt = r.messages.map(m => m.text).join("\n");
+  assert.match(txt, /Chicharrón de panceta\* no lo tenemos por ahora: vuelve a partir del 17 de enero/);
+  assert.doesNotMatch(txt, /Su pedido[\s\S]*Pierna/);
+});
+
+test("instalación pendiente: el panel la muestra y, con fecha, tras 2 días de gracia el bot se pausa con los clientes", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8"));
+  let ahora = new Date("2026-12-27T11:00:00-06:00");
+  const neg = extra => preparar({ ...base, instalacion: { pendiente: true, monto: 15000, ...extra } });
+  const contesta = async (ctx, tel) => textoDe((await post(ctx, "/whatsapp", { From: tel, Body: "hola" })).xml).trim() !== "";
+  const estado = async ctx => (await (await fetch(ctx.base + "/api/negocio", { headers: { Cookie: await entrar(ctx) } })).json()).instalacion;
+  let ctx = await montar(dir, {}, { now: () => ahora, negocio: neg({}) });
+  try {
+    assert.deepEqual(await estado(ctx), { monto: 15000, estado: "pendiente" }, "sin fecha solo informa");
+    ahora = new Date("2027-03-01T11:00:00-06:00");
+    assert.ok(await contesta(ctx, "whatsapp:+50433331001"), "sin fecha nunca se pausa");
+  } finally { ctx.srv.close(); }
+  ahora = new Date("2026-12-27T11:00:00-06:00");
+  ctx = await montar(dir, {}, { now: () => ahora, negocio: neg({ vence: "2026-12-28" }) });
+  try {
+    let e = await estado(ctx);
+    assert.equal(e.estado, "pendiente"); assert.equal(e.vence, "2026-12-28"); assert.equal(e.corte, "2026-12-31");
+    ahora = new Date("2026-12-30T11:00:00-06:00");
+    assert.equal((await estado(ctx)).estado, "vencido");
+    assert.ok(await contesta(ctx, "whatsapp:+50433331002"), "en la gracia contesta");
+    ahora = new Date("2026-12-31T08:00:00-06:00");
+    assert.equal((await estado(ctx)).estado, "apagado");
+    assert.equal(await contesta(ctx, "whatsapp:+50433331003"), false, "sin pago no contesta a clientes");
+    assert.ok(textoDe((await post(ctx, "/whatsapp", { From: "whatsapp:+50499990000", Body: "pedidos" })).xml).trim(), "al dueño sí");
+  } finally { ctx.srv.close(); }
+  ctx = await montar(dir, { instalacionPagada: true }, { now: () => ahora, negocio: neg({ vence: "2026-12-28" }) });
+  try { assert.equal(await estado(ctx), null); assert.ok(await contesta(ctx, "whatsapp:+50433331004"), "pagada: contesta"); } finally { ctx.srv.close(); }
+});
