@@ -231,7 +231,7 @@ table tfoot td{font-weight:600;border-bottom:0}
 .burbuja{white-space:pre-wrap;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:10px;margin:6px 0;max-width:92%;background:rgba(127,127,127,.12)}
 .burbuja.cli{margin-left:auto;background:rgba(255,76,0,.12)}
 .comp-foto{display:inline-block;margin-top:8px}.comp-foto img{display:block;max-width:220px;max-height:300px;border-radius:8px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.08);min-width:120px;min-height:80px;object-fit:contain}.burbuja span{display:block;font-size:11px;opacity:.65;margin-bottom:2px}
-</style>
+td.num{white-space:nowrap}</style>
 </head>
 <body>
 <aside class="side">
@@ -554,16 +554,16 @@ let repAviso = "";
 let editMenu = null, menuError = "", menuGuardando = false, menuAviso = "";
 const carta = () => N.carta || N.menu.map(i => ({ ...i, sucursales: null, activo: true }));
 const dondeTxt = s => !s || !s.length ? "Todas" : s.map(id => (N.sucursales.find(b => b.id === id) || {}).nombre || id).join(" y ");
-const extraTxt = i => [i.encargo ? `Encargo para el ${new Date(i.encargo + "T12:00").toLocaleDateString("es-HN", { day: "numeric", month: "short" })}` : "", i.minimo > 1 ? `mínimo ${i.minimo}` : ""].filter(Boolean).join(" · ");
+const extraTxt = i => [i.pausaHasta ? `En pausa: vuelve solo el ${new Date(Date.parse(i.pausaHasta + "T12:00") + 864e5).toLocaleDateString("es-HN", { day: "numeric", month: "short" })}` : "", i.encargo ? `Encargo para el ${new Date(i.encargo + "T12:00").toLocaleDateString("es-HN", { day: "numeric", month: "short" })}` : "", i.minimo > 1 ? `mínimo ${i.minimo}` : ""].filter(Boolean).join(" · ");
 const menuOriginal = () => JSON.stringify(carta().map(i => [i.id, i.nombre, i.categoria, String(i.precio), (i.sucursales || []).join(","), i.activo]));
 const menuActual = () => JSON.stringify(editMenu.filter(i => i.id || i.nombre.trim() || String(i.precio).trim()).map(i => [i.id, i.nombre.trim(), i.categoria.trim(), String(i.precio).trim(), i.suc, i.activo]));
 function pintarMenu(v) {
-  const C = carta(), varias = N.sucursales.length > 1, disp = C.filter(i => i.activo).length;
+  const C = carta(), varias = N.sucursales.length > 1, disp = C.filter(i => i.activo && !i.pausaHasta).length;
   if (editMenu) { v.innerHTML = (menuAviso ? `<p class="ayuda ok" role="status">✓ ${esc(menuAviso)}</p>` : "") + menuEditable(); montarMenu(); return; }
   v.innerHTML = `${menuAviso ? `<p class="ayuda ok" role="status">✓ ${esc(menuAviso)}</p>` : `<p class="ayuda">Esto es lo que el bot ofrece y cobra. Usted cambia precios, agrega o quita productos, o marca algo <b>Agotado</b> con <b>Editar menú</b>; el bot lo usa desde que toca Guardar.</p>`}
     <div class="card">${H(`Menú · ${disp} ${disp === 1 ? "producto disponible" : "productos disponibles"}`, "menu", `<button class="btn h-acc" id="menu-editar">Editar menú</button>`)}
     <table><tr><th>Producto</th><th class="solo-pc">Categoría</th>${varias ? "<th>Se vende en</th>" : ""}<th class="r">Precio</th><th class="solo-pc">Estado</th></tr>
-    ${C.map(i => `<tr${i.activo ? "" : ' class="apagado"'}><td><b>${esc(i.nombre)}</b>${extraTxt(i) ? `<small class="sub-t">${esc(extraTxt(i))}</small>` : ""}${i.activo ? "" : ` <span class="tag solo-cel">Agotado</span>`}</td><td class="solo-pc">${esc(i.categoria)}</td>${varias ? `<td>${esc(dondeTxt(i.sucursales))}</td>` : ""}<td class="r num">${L(i.precio)}</td><td class="solo-pc">${i.activo ? `<span class="tag t-listo">Disponible</span>` : `<span class="tag">Agotado</span>`}</td></tr>`).join("")}</table></div>`;
+    ${C.map(i => `<tr${i.activo && !i.pausaHasta ? "" : ' class="apagado"'}><td><b>${esc(i.nombre)}</b>${extraTxt(i) ? `<small class="sub-t">${esc(extraTxt(i))}</small>` : ""}${i.activo ? "" : ` <span class="tag solo-cel">Agotado</span>`}</td><td class="solo-pc">${esc(i.categoria)}</td>${varias ? `<td>${esc(dondeTxt(i.sucursales))}</td>` : ""}<td class="r num">${L(i.precio)}</td><td class="solo-pc">${!i.activo ? `<span class="tag">Agotado</span>` : i.pausaHasta ? `<span class="tag t-por_confirmar">En pausa</span>` : `<span class="tag t-listo">Disponible</span>`}</td></tr>`).join("")}</table></div>`;
   $("#menu-editar").onclick = () => { editMenu = C.map(i => ({ id: i.id, nombre: i.nombre, categoria: i.categoria, precio: String(i.precio), suc: (i.sucursales || []).join(","), activo: i.activo, extra: extraTxt(i) })); menuError = ""; menuAviso = ""; pintar(); const x = document.querySelector("#menu-edit input"); if (x) x.focus(); };
   if (menuAviso) { clearTimeout(pintar.tMenu); pintar.tMenu = setTimeout(() => { menuAviso = ""; if (vista === "menu") repintar(); }, 7000); }
 }

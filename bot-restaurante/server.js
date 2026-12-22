@@ -168,7 +168,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const track = p => { pending.add(p); p.finally(() => pending.delete(p)); return p; };
   const ubicacion = createUbicacion({ store, negocio, now, base: cfg.publicUrl });
   // the drivers the owner set in the panel win over the business file (saved encrypted, see POST /api/repartidores)
-  const cartaPanel = () => negocio.menu.flatMap(c => (c.items || []).map(it => ({ id: it.id, nombre: it.nombre, categoria: c.categoria, precio: +it.precio, sucursales: it.sucursales || null, activo: it.activo !== false, ...(it.encargo ? { encargo: it.encargo.fecha || "" } : {}), ...(+it.minimo > 1 ? { minimo: +it.minimo } : {}) })));
+  const cartaPanel = () => negocio.menu.flatMap(c => (c.items || []).map(it => ({ id: it.id, nombre: it.nombre, categoria: c.categoria, precio: +it.precio, sucursales: it.sucursales || null, activo: it.activo !== false, ...(it.encargo ? { encargo: it.encargo.fecha || "" } : {}), ...(+it.minimo > 1 ? { minimo: +it.minimo } : {}), ...(it.pausaHasta && new Date(now().getTime() - 6 * 3600e3).toISOString().slice(0, 10) <= String(it.pausaHasta) ? { pausaHasta: String(it.pausaHasta) } : {}) })));
   // the menu the owner edited in the panel wins over the file's (prices, products, where each one is sold)
   const archivoMenu = cfg.dataDir ? path.join(cfg.dataDir, "menu.json") : null;
   const idsArchivo = idsDelMenu((negocio._crudo || negocio).menu);   // the file's products, before the panel's save
