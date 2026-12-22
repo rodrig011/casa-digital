@@ -290,7 +290,8 @@ Los ids de mensajes ya contestados se guardan en `DATA_DIR/vistos.json` (cifrado
 - **Después de la gracia**: el bot no le contesta a los clientes ni manda avisos (tampoco gasta Meta ni Claude). El dueño y los repartidores sí. La configuración del dueño no se toca.
 - **Al pagar**: Stripe avisa, y el bot vuelve a contestar al instante, sin deploy.
 - Sin `STRIPE_WEBHOOK_SECRET` todo esto está apagado: el bot nunca se corta por pagos.
-- Si el cliente pagó por otro lado: `SUSCRIPCION_PAGADO_HASTA=AAAA-MM-DD` en Render.
+- **Seguro**: aunque el secreto esté puesto, el corte solo se arma cuando Stripe ya llegó a `/stripe` con firma buena al menos una vez. Si el webhook no existe o apunta mal, el bot no puede saber si el cliente pagó, así que no se corta ni le muestra "pago pendiente" a un cliente que sí pagó. El log del arranque dice si Stripe ya llegó.
+- Si el cliente pagó por otro lado, o pagó antes de que existiera el webhook: `"pagadoHasta": "AAAA-MM-DD"` en el archivo del negocio (va con el deploy) o `SUSCRIPCION_PAGADO_HASTA=AAAA-MM-DD` en Render. Con Sabor a Pueblo: pagó el 20 dic. 2026 por Stripe (factura NJCZQ3FN-0001, cubre hasta el 20 ene. 2027), cuando todavía no había webhook.
 - El primer pago que llega queda como "el cliente" (cus_...); pagos de otros clientes en la misma cuenta de Stripe no cuentan. Para fijarlo a mano: `SUSCRIPCION_CLIENTE=cus_...`.
 
 En Stripe: Developers > Webhooks > Add endpoint, URL `https://<servicio>.onrender.com/stripe`, eventos `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`, `checkout.session.completed`. Copie el "Signing secret" (whsec_...) a `STRIPE_WEBHOOK_SECRET` en Render. El estado queda en `DATA_DIR/suscripcion.json` (cifrado).

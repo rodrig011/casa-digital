@@ -8,7 +8,10 @@
 // Si nunca ha pagado, vence el día después de la prueba (negocio.pruebaHasta) a medianoche de Honduras.
 // Corte = vence + graciaDias. Antes del corte el panel avisa "pago pendiente"; después el bot no le contesta a los clientes.
 // Sin STRIPE_WEBHOOK_SECRET todo esto queda apagado (el bot nunca se corta por pagos).
-// SUSCRIPCION_PAGADO_HASTA=AAAA-MM-DD da por pagado hasta ese día (si el cliente pagó por otro lado).
+// Seguro: aunque haya secreto, el corte solo se arma cuando Stripe ya llegó a POST /stripe al menos una vez con firma buena.
+// Si el webhook no está creado en Stripe (o apunta mal), no hay forma de saber si el cliente pagó: el bot NO se corta
+// ni el panel le dice "pago pendiente" a un cliente que sí pagó.
+// SUSCRIPCION_PAGADO_HASTA=AAAA-MM-DD (o "pagadoHasta" en negocios/<cliente>.json) da por pagado hasta ese día.
 // El primer pago que llega "aparta" al cliente de Stripe (cus_...): pagos de otros clientes de la misma cuenta no cuentan.
 const crypto = require("crypto");
 const fs = require("fs");
@@ -41,13 +44,13 @@ function createSuscripcion({ secreto = "", graciaDias = 2, pagadoHasta = "", cli
 
   function vence() {
     const prueba = fecha(negocio && negocio.pruebaHasta);
-    const manual = fecha(pagadoHasta);
-    const ds = [s.pagadoHasta || 0, isNaN(prueba) ? 0 : prueba + 2 * DIA, isNaN(manual) ? 0 : manual + DIA];
+    const manual = fecha(pagadoHasta), archivo = fecha(negocio && negocio.pagadoHasta);
+    const ds = [s.pagadoHasta || 0, isNaN(prueba) ? 0 : prueba + 2 * DIA, isNaN(manual) ? 0 : manual + DIA, isNaN(archivo) ? 0 : archivo + DIA];
     return Math.max(...ds) || 0;
   }
   // al_dia | pendiente (venció, todavía en gracia) | apagado
   function estado() {
-    if (!activa) return null;
+    if (!activa || !s.conectado) return null;           // Stripe never reached /stripe: we can't know, never cut
     const v = vence();
     if (!v) return null;                               // sin prueba ni pagos registrados: no hay con qué cortar
     const corte = v + graciaDias * DIA, t = now().getTime();
@@ -107,12 +110,13 @@ function createSuscripcion({ secreto = "", graciaDias = 2, pagadoHasta = "", cli
     app.post("/stripe", express.json({ limit: "200kb", verify: (req, res, buf) => { req.crudo = buf; } }), (req, res) => {
       if (!activa) return res.status(404).send("no");
       if (!firmaStripe(req.crudo, req.get("stripe-signature"), secreto, now().getTime())) { log("[suscripcion] aviso de Stripe con firma mala, rechazado"); return res.status(400).send("firma"); }
+      if (!s.conectado) { s.conectado = now().toISOString(); guardar(); log("[suscripcion] Stripe ya llega a /stripe: el corte por falta de pago queda armado"); }
       try { res.json({ ok: true, hizo: evento(req.body || {}) }); }
       catch (e) { log(`[suscripcion] ${e.message}`); res.status(500).send("error"); }
     });
   }
 
-  return { activa, estado, suspendido, evento, montar };
+  return { activa, conectado: () => !!s.conectado, estado, suspendido, evento, montar };
 }
 
 module.exports = { createSuscripcion, firmaStripe };
