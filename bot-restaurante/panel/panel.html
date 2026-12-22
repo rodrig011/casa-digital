@@ -777,7 +777,10 @@ function avisoInstalacion() {
   const ins = N.instalacion;
   if (!ins || !(+ins.monto > 0)) return "";
   const pagar = ins.link ? ` <a class="btn sm" href="${esc(ins.link)}" target="_blank" rel="noopener">Pagar</a>` : "";
-  return `<div class="pausa-on pago-pend pago-ins" role="status"><span>Pago pendiente de la instalación del sistema: ${esc(L(ins.monto)).replace(" ", "\u00a0")}. ${esc(ins.nota || "Le escribimos por WhatsApp para coordinarlo.")}</span>${pagar}</div>`;
+  const monto = esc(L(ins.monto)).replace(" ", "\u00a0");
+  if (ins.estado === "apagado") return `<div class="pausa-on" role="alert"><span>El asistente está pausado porque no hemos recibido el pago de la instalación del sistema (${monto}). Vuelve a contestar en cuanto se recibe el pago.</span>${pagar}</div>`;
+  const cuando = ins.vence ? ` La fecha de pago es el ${fechaLarga(ins.vence)}; si no se recibe, el asistente se pausa el ${fechaLarga(ins.corte)}.` : "";
+  return `<div class="pausa-on pago-pend pago-ins" role="status"><span>Pago pendiente de la instalación del sistema: ${monto}.${cuando} ${esc(ins.nota || "Le escribimos por WhatsApp para coordinarlo.")}</span>${pagar}</div>`;
 }
 function avisoMensualidad() {
   const su = N.suscripcion;
