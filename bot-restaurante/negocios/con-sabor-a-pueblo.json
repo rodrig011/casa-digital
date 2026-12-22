@@ -185,7 +185,8 @@
   "instalacion": {
     "pendiente": true,
     "monto": 15000,
-    "nota": "Lo coordinamos con usted por WhatsApp."
+    "vence": "2027-01-02",
+    "nota": "Cualquier duda, escríbanos por WhatsApp."
   },
   "mensajesIncluidos": 0,
   "topeRespuestas": 8,

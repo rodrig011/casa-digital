@@ -883,6 +883,13 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const logoArchivo = negocio.logo && /^negocios\/[\w-]+\.(svg|png)$/.test(negocio.logo) ? path.join(__dirname, negocio.logo) : null;
   // tab icon of every page this server shows (panel, login, payment): the restaurant's own logo
   app.get("/favicon.ico", (req, res) => logoArchivo ? res.redirect(301, "/panel/logo") : res.status(404).end());
+  // the panel's typefaces (OFL), served from here so the CSP stays "font-src 'self'"
+  const FUENTES = { "hanken.woff2": "hanken-grotesk-latin.woff2", "plex-mono.woff2": "ibm-plex-mono-latin-400-normal.woff2" };
+  app.get("/panel/fuentes/:f", (req, res) => {
+    const f = FUENTES[req.params.f];
+    if (!f) return res.status(404).end();
+    res.set({ "Cache-Control": "public, max-age=604800, immutable", "X-Content-Type-Options": "nosniff" }).type("font/woff2").sendFile(path.join(__dirname, "panel", "fuentes", f));
+  });
   app.get("/panel/logo", (req, res) => {
     if (!logoArchivo) return res.status(404).end();
     res.set({ "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'", "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400" }).sendFile(logoArchivo);
