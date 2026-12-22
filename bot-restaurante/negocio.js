@@ -65,6 +65,7 @@ function preparar(n) {
   const STOP = new Set(["de", "del", "la", "el", "los", "las", "con", "y", "un", "una", "unas", "unos", "para", "por", "favor", "porfa", "quiero", "me", "da", "deme", "dame"]);
   // "x4" and "4px" (Marea x4 (4px), Duo de Mar (2px)) count as the number 4
   const tokens = s => norm(s).replace(/[^\w\s]/g, " ").split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.replace(/^x(\d+)$|^(\d+)px$/, "$1$2")).map(w => (w.length > 3 ? w.replace(/(es|s)$/, "") : w));
+  const GENERICAS = new Set(["libra", "media", "medio", "extra", "orden", "porcion", "unidad", "plato", "grande", "pequeno", "mediano", "doble", "sencillo", "especial", "combo"]);
   // suc: only products sold at that branch (a name shared by two branches is not ambiguous once the branch is known)
   const item = (q, suc) => {
     const t = norm(q).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -80,6 +81,9 @@ function preparar(n) {
       if (qn.length && nums.length && !nums.every(x => qt.has(x))) continue;
       const hits = alfa.filter(w => qt.has(w)).length;
       if (!hits) continue;
+      // a unit word alone ("libra", "media", "extra") is not a product: "2 libras de chicharrón" must not become
+      // "Pierna (libra)" just because chicharrón is paused or not on the menu
+      if (alfa.some(w => !GENERICAS.has(w)) && !alfa.some(w => qt.has(w) && !GENERICAS.has(w))) continue;
       const sc = hits / alfa.length + (nums.length && nums.every(x => qt.has(x)) ? 0.5 : 0);
       if (sc > max + 1e-9) { max = sc; mejor = [i]; } else if (Math.abs(sc - max) < 1e-9) mejor.push(i);
     }
@@ -535,4 +539,13 @@ const textoSaturado = N => N.saturado && N.saturado.activo ? (N.saturado.mensaje
 const textoPausa = N => N.pausa && N.pausa.activo ? (N.pausa.mensaje || `En este momento ${N.nombre} no está tomando pedidos por WhatsApp. Por favor escríbanos más tarde.`) : null;
 
 function idsDelMenu(menu) { return (menu || []).flatMap(c => (c.items || []).map(it => it.id)); }
-module.exports = { botHoy, idsDelMenu, horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
+// products paused until a date ("pausaHasta"): [{ nombre, vuelve: "AAAA-MM-DD" }] so the bot can say when they come back
+// instead of acting as if they never existed (the owner's welcome text or an old TikTok may still show them)
+function enPausa(N, now) {
+  const hoy = hoyHN(now), vistos = new Set();
+  return ((N._crudo || N).menu || []).flatMap(c => c.items || []).filter(it => it && it.nombre && it.activo !== false && it.pausaHasta && hoy <= String(it.pausaHasta))
+    .map(it => ({ nombre: String(it.nombre).replace(/\s*\([^)]*\)\s*$/, ""), vuelve: new Date(Date.parse(String(it.pausaHasta) + "T12:00:00Z") + 864e5).toISOString().slice(0, 10) }))
+    .filter(x => !vistos.has(x.nombre) && vistos.add(x.nombre));
+}
+const fechaCorta = f => { const d = new Date(f + "T12:00:00Z"); return `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
+module.exports = { enPausa, fechaCorta, botHoy, idsDelMenu, horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };

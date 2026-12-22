@@ -2413,3 +2413,20 @@ test("pausaHasta: el producto no se ofrece hasta esa fecha (hora de Honduras) y 
   assert.deepEqual(con(hoy).items.map(i => i.id), ["q"]);
   assert.deepEqual(con("2000-01-01").items.map(i => i.id), ["p", "q"]);
 });
+
+test("producto en pausa: el menú de respaldo dice cuándo vuelve y 'libra' sola no cambia chicharrón por pierna", () => {
+  const { createEngine } = require("./engine");
+  const { enPausa } = require("./negocio");
+  const neg = preparar({ nombre: "X", sucursales: [{ id: "a", nombre: "A" }], menu: [
+    { categoria: "S", items: [{ id: "ch", nombre: "Chicharrón de panceta (libra)", precio: 320, pausaHasta: "2999-01-16" }, { id: "ch2", nombre: "Chicharrón de panceta (media libra)", precio: 160, pausaHasta: "2999-01-16" }, { id: "g", nombre: "Guacamole (extra)", precio: 90 }] },
+    { categoria: "E", items: [{ id: "p", nombre: "Pierna de cerdo (libra)", precio: 320 }] }] });
+  assert.deepEqual(enPausa(neg).map(x => [x.nombre, x.vuelve]), [["Chicharrón de panceta", "2999-01-17"]]);
+  assert.equal(neg.item("2 libras de chicharron"), null, "una unidad sola no es un producto");
+  assert.equal(neg.item("pierna").id, "p");
+  const motor = createEngine(neg);
+  let r = motor.handle(null, "hola", NOW);
+  r = motor.handle(r.state, "quiero 2 libras de chicharron", NOW);
+  const txt = r.messages.map(m => m.text).join("\n");
+  assert.match(txt, /Chicharrón de panceta\* no lo tenemos por ahora: vuelve a partir del 17 de enero/);
+  assert.doesNotMatch(txt, /Su pedido[\s\S]*Pierna/);
+});

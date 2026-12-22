@@ -892,7 +892,9 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const hasta = /^\d{4}-\d{2}-\d{2}$/.test(String(negocio.pruebaHasta || "")) ? negocio.pruebaHasta : null;
     const prueba = hasta ? { hasta, dias: Math.round((Date.parse(hasta) - Date.parse(hoyHN)) / 864e5) } : null;
     const u = uso.resumen(1);
-    return { prueba, suscripcion: suscripcion.estado(), uso: { mes: u.mes, desde: u.desde, respuestas: u.enviadosCliente, incluidos: +negocio.mensajesIncluidos || 0 } };
+    // installation fee still owed (negocio.instalacion = { pendiente: true, monto, link?, nota? }): a calm notice in the panel, nothing is cut
+    const ins = negocio.instalacion && negocio.instalacion.pendiente && +negocio.instalacion.monto > 0 ? { monto: +negocio.instalacion.monto, ...(negocio.instalacion.link ? { link: String(negocio.instalacion.link) } : {}), ...(negocio.instalacion.nota ? { nota: String(negocio.instalacion.nota).slice(0, 200) } : {}) } : null;
+    return { prueba, suscripcion: suscripcion.estado(), instalacion: ins, uso: { mes: u.mes, desde: u.desde, respuestas: u.enviadosCliente, incluidos: +negocio.mensajesIncluidos || 0 } };
   }
   app.get("/api/negocio", (req, res) => {
     if (sinSesion(req, res)) return;

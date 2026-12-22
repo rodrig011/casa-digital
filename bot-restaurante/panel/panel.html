@@ -761,7 +761,7 @@ async function guardarAjustes() {
   ajGuardando = false; pintar.forzar = true; pintar(); pintar.forzar = false;
 }
 // trae otra vez los días de apartados (cambian con la configuración)
-async function refrescarNegocio() { try { const r = await fetch("/api/negocio", { cache: "no-store" }); if (r.ok) { const n = await r.json(); N.cupos = n.cupos; N.uso = n.uso; N.prueba = n.prueba; N.suscripcion = n.suscripcion; if (!ajCambio()) N.ajustes = n.ajustes; } } catch {} }
+async function refrescarNegocio() { try { const r = await fetch("/api/negocio", { cache: "no-store" }); if (r.ok) { const n = await r.json(); N.cupos = n.cupos; N.uso = n.uso; N.prueba = n.prueba; N.suscripcion = n.suscripcion; N.instalacion = n.instalacion; if (!ajCambio()) N.ajustes = n.ajustes; } } catch {} }
 
 // ---- Seguridad: cómo está protegido el panel, quién tiene acceso y quién hizo qué ----
 let S = null, sCargando = false;
@@ -771,7 +771,15 @@ const MALOS = ["fallo", "bloqueado", "codigo_malo"];
 // free trial days left + this month's assistant replies vs. the plan's (from /api/negocio: prueba, uso)
 const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 // monthly fee (Stripe): only shown once it's due; "apagado" = the bot stopped answering customers until it's paid
-function avisoPago() {
+function avisoPago() { return avisoMensualidad() + avisoInstalacion(); }
+// installation fee still owed: informative only (the bot keeps working)
+function avisoInstalacion() {
+  const ins = N.instalacion;
+  if (!ins || !(+ins.monto > 0)) return "";
+  const pagar = ins.link ? ` <a class="btn sm" href="${esc(ins.link)}" target="_blank" rel="noopener">Pagar</a>` : "";
+  return `<div class="pausa-on pago-pend pago-ins" role="status"><span>Pago pendiente de la instalación del sistema: ${esc(L(ins.monto)).replace(" ", "\u00a0")}. ${esc(ins.nota || "Le escribimos por WhatsApp para coordinarlo.")}</span>${pagar}</div>`;
+}
+function avisoMensualidad() {
   const su = N.suscripcion;
   if (!su || su.estado === "al_dia") return "";
   const pagar = su.link ? ` <a class="btn sm" href="${esc(su.link)}" target="_blank" rel="noopener">Pagar</a>` : "";

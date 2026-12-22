@@ -182,6 +182,11 @@
   "pruebaHasta": "2026-12-20",
   "avisoPruebaDesde": "2026-12-14",
   "pagadoHasta": "2027-01-20",
+  "instalacion": {
+    "pendiente": true,
+    "monto": 15000,
+    "nota": "Lo coordinamos con usted por WhatsApp."
+  },
   "mensajesIncluidos": 0,
   "topeRespuestas": 8,
   "presentacion": "🤖 Hola, soy el asistente virtual de Con Sabor a Pueblo.",

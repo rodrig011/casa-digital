@@ -14,7 +14,7 @@
 // solo ofrece tandas con cupo (ctx.ocupados(fecha, tanda) = cupos ya apartados, server.js los cuenta) y, si está lleno,
 // anota al cliente en la lista de espera (lead con estado "en_espera").
 // Todo lo que dice del negocio sale de negocios/<cliente>.json (ver negocio.js).
-const { cuenta, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, norm, fechasCupos, cuposDe, topeDe, menuFotos } = require("./negocio");
+const { enPausa, fechaCorta, cuenta, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, norm, fechasCupos, cuposDe, topeDe, menuFotos } = require("./negocio");
 const { PIDE_UBICACION } = require("./repartos");
 
 const SALUDO = /^(hola|holi|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|menu principal|inicio|0)[\s!.,]*$/;
@@ -134,10 +134,22 @@ function createEngine(negocio) {
   // a customer who already ordered from this number (ctx.nombre, server.js looks it up): the bot does not ask the name again
   const PIDE_NOMBRE = /\s*(?:Con gusto\. )?¿A nombre de quién (?:lo|la) (?:dejo|anoto|aparto)\?/;
   function handle(state, input, now, ctx = {}) {
-    const r = turno(state, input, now, ctx);
+    const r = conPausa(turno(state, input, now, ctx), input, now);
     if (!ctx.nombre || !["nombre", "res_nombre"].includes(r.state.step) || (state && state.step === r.state.step)) return r;
     const r2 = turno(r.state, ctx.nombre, now, ctx);
     return { state: r2.state, messages: [...r.messages.map(m => ({ ...m, text: (m.text || "").replace(PIDE_NOMBRE, "").trim() })).filter(m => m.text), ...r2.messages] };
+  }
+  // the customer named a product that is paused until a date: say so and when it comes back, before anything else
+  const UNIDADES = new Set(["libra", "media", "medio", "extra", "orden", "porcion", "unidad", "plato"]);
+  function conPausa(r, input, now) {
+    const p = enPausa(N, now);
+    if (!p.length || !r.messages.length) return r;
+    const dichas = new Set(N.tokens(String(input || "")));
+    const hay = p.filter(x => N.tokens(x.nombre).some(w => !UNIDADES.has(w) && !/^\d+$/.test(w) && dichas.has(w)));
+    if (!hay.length) return r;
+    const nota = hay.map(x => `*${x.nombre}* no lo tenemos por ahora: vuelve a partir del ${fechaCorta(x.vuelve)}.`).join("\n");
+    const [m0, ...resto] = r.messages;
+    return { ...r, messages: [{ ...m0, text: `${nota}\n\n${m0.text || ""}`.trim() }, ...resto] };
   }
   function turno(state, input, now, ctx = {}) {
     const s = state ? JSON.parse(JSON.stringify(state)) : fresh();
