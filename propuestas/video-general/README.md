@@ -1,4 +1,4 @@
-# Casa Digital · video corto general (38 s)
+# Casa Digital · video corto general (40 s)
 
 Video vertical 1080×1920 del 15 nov 2026. Sirve para **cualquier restaurante**: no lleva el nombre, las fotos ni los datos de ningún negocio. Es el que se manda cuando alguien contesta el primer mensaje por WhatsApp, para no tener que hacer un video a la medida antes de que el dueño lo pida.
 
@@ -13,7 +13,9 @@ Archivo final: `../casa-digital-video-corto.mp4`.
 5. Llega ordenado a la cocina. Y al cliente le llega el aviso.
 6. Y usted ve el día desde su celular.
 7. Todo esto queda automático: tomar el pedido, mandarlo a la cocina, avisarle al cliente, sumar la venta del día.
-8. ¿Lo vemos con su menú? Rodrigo Herrera, por WhatsApp, +1 (765) 543-4251. Casa Digital by Clientia Tech.
+8. ¿Lo vemos con su menú? Rodrigo Herrera, por WhatsApp, +1 (765) 543-4251. De hondureños, para hondureños. Casa Digital by Clientia Tech.
+
+(21 dic 2026: se agregó el cierre "De hondureños, para hondureños", que rodrigo pidió en todos los videos, y un compás más al final para que se lea. La versión de 38 s sin ese cierre queda en el historial de git.)
 
 El mensaje es "los pedidos llegan ordenados a la cocina y el dueño ve todo en un panel", no "un bot que contesta".
 

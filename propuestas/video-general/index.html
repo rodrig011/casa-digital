@@ -72,6 +72,7 @@ body{font-family:"Archivo",sans-serif;color:var(--tinta);-webkit-font-smoothing:
 #s8 .t.s{top:740px;white-space:normal;font-size:54px;color:#DADAD5;}
 #s8 .t.q{top:1130px;font-size:40px;color:var(--gris-n);}
 #s8 .num{top:1196px;font-size:132px;white-space:nowrap;}
+#s8 .t.hn{top:1430px;font-size:78px;white-space:nowrap;color:#fff;}
 #s8 .by{position:absolute;left:84px;top:1640px;display:flex;align-items:center;gap:26px;font-size:42px;font-weight:450;color:#DADAD5;}
 #s8 .by img{width:70px;height:80px;}
 #s8 .by b{font-weight:700;color:#fff;}
@@ -151,6 +152,7 @@ body{font-family:"Archivo",sans-serif;color:var(--tinta);-webkit-font-smoothing:
   <div class="t s" data-w="1.2" data-stg="0.05">Se lo armamos con sus productos y sus precios, para que lo pruebe antes de decidir nada.</div>
   <div class="t s q" data-w="2.6">Rodrigo Herrera, por WhatsApp</div>
   <div class="t num" id="num8">+1 (765) 543-4251</div>
+  <div class="t hn" data-w="4.4">De hondureños, para hondureños.</div>
   <div class="by" id="by8"><img src="src/clientia.svg" alt=""><span><b>Casa Digital</b> by Clientia Tech</span></div>
 </div></section>
 
@@ -162,7 +164,7 @@ const P0 = 0.035, BAR = 4 * 60 / 110;
 // [escena, compás de inicio, cómo entra]  L = barrido lateral · U = barrido vertical · zoom = la cámara atraviesa · foco = desenfoque · corte
 const SC = [["s1",0,""],["s2",2,"L"],["s3",3.5,"corte"],["s4",4.5,"zoom"],["s5",7.5,"L"],["s6",10,"U"],["s7",12.5,"L"],["s8",14.5,"foco"]]
   .map(([id, k, tin]) => ({ id, a: P0 + BAR * k, tin }));
-const TOTAL = P0 + BAR * 17.5;
+const TOTAL = P0 + BAR * 18.5;   // un compás más para que se lea el cierre
 SC.forEach((s, i) => s.b = i < SC.length - 1 ? SC[i + 1].a : TOTAL);
 const $ = id => document.getElementById(id);
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
