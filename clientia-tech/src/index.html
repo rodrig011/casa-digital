@@ -18,7 +18,7 @@
 <meta property="og:title" content="Clientia Tech · Ningún cliente sin respuesta">
 <meta property="og:description" content="Bot de WhatsApp, pantalla de cocina y panel del dueño para restaurantes de Honduras. Pruebe el bot en la página.">
 <meta name="theme-color" content="#DCEEFF">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://clientiatech.com/#org","name":"Clientia Tech","url":"https://clientiatech.com/","image":"https://clientiatech.com/og.png","description":"Pedidos por WhatsApp, pantalla de cocina y panel del dueño para restaurantes de Honduras.","founder":[{"@type":"Person","name":"Rodrigo Herrera"},{"@type":"Person","name":"Dylan Jiménez"}],"areaServed":{"@type":"Country","name":"Honduras"},"contactPoint":{"@type":"ContactPoint","contactType":"ventas y soporte","telephone":"+17655434251","url":"https://wa.me/17655434251","availableLanguage":"es","areaServed":"HN","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"08:00","closes":"20:00"}}},{"@type":"WebSite","@id":"https://clientiatech.com/#web","url":"https://clientiatech.com/","name":"Clientia Tech","inLanguage":"es-HN","publisher":{"@id":"https://clientiatech.com/#org"}},{"@type":"Service","name":"Pedidos por WhatsApp para restaurantes","serviceType":"Bot de WhatsApp para restaurantes, pantalla de cocina y panel del dueño","provider":{"@id":"https://clientiatech.com/#org"},"areaServed":[{"@type":"Country","name":"Honduras"},{"@type":"City","name":"Tegucigalpa"},{"@type":"City","name":"San Pedro Sula"}],"url":"https://clientiatech.com/pedidos-por-whatsapp-restaurantes.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://clientiatech.com/#org","name":"Clientia Tech","url":"https://clientiatech.com/","image":"https://clientiatech.com/og.png","description":"Pedidos por WhatsApp, pantalla de cocina y panel del dueño para restaurantes de Honduras.","founder":[{"@type":"Person","name":"Rodrigo Herrera"}],"areaServed":{"@type":"Country","name":"Honduras"},"contactPoint":{"@type":"ContactPoint","contactType":"ventas y soporte","telephone":"+17655434251","url":"https://wa.me/17655434251","availableLanguage":"es","areaServed":"HN","hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"08:00","closes":"20:00"}}},{"@type":"WebSite","@id":"https://clientiatech.com/#web","url":"https://clientiatech.com/","name":"Clientia Tech","inLanguage":"es-HN","publisher":{"@id":"https://clientiatech.com/#org"}},{"@type":"Service","name":"Pedidos por WhatsApp para restaurantes","serviceType":"Bot de WhatsApp para restaurantes, pantalla de cocina y panel del dueño","provider":{"@id":"https://clientiatech.com/#org"},"areaServed":[{"@type":"Country","name":"Honduras"},{"@type":"City","name":"Tegucigalpa"},{"@type":"City","name":"San Pedro Sula"}],"url":"https://clientiatech.com/pedidos-por-whatsapp-restaurantes.html"}]}</script>
 <link rel="icon" href="{{LOGO_FAVICON}}">
 <style>
 /* Clientia Tech, built from scratch on the "Slush" reference (.claude/skills/slush-style):
@@ -233,7 +233,7 @@ figcaption{font-weight:700;font-size:13px;letter-spacing:.032em;text-transform:u
 
 /* ---------- about ---------- */
 .yo{background:var(--lav);display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:start}
-.yo .socios{grid-column:1 / span 5;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yo .socios{grid-column:1 / span 4;display:grid;grid-template-columns:1fr;gap:12px;max-width:380px}
 .yo figure{margin:0}
 .yo .foto{border:1.5px solid var(--carbon);border-radius:30px;overflow:hidden;background:#5A5D63}
 .yo .foto.dy{background:#C9CBD0}
@@ -420,15 +420,14 @@ footer .nombre{font-family:var(--disp);text-transform:uppercase;font-size:11.6vw
 <section class="sec yo" id="quien" aria-labelledby="t-yo">
   <div class="socios">
     <figure><div class="foto rv"><img src="{{IMG:rodrigo}}" width="800" height="1000" alt="Rodrigo Herrera, de Clientia Tech, de traje azul" loading="lazy"></div><figcaption><b>Rodrigo Herrera</b>Sistemas e instalación</figcaption></figure>
-    <figure><div class="foto dy rv" style="--i:1"><img src="{{IMG:dylan}}" width="800" height="1000" alt="Dylan Jiménez, de Clientia Tech, de traje negro" loading="lazy"></div><figcaption><b>Dylan Jiménez</b>Finanzas y cobros</figcaption></figure>
   </div>
   <div class="texto">
-    <h2 id="t-yo" class="d rv">Rodrigo y Dylan.</h2>
+    <h2 id="t-yo" class="d rv">Rodrigo Herrera.</h2>
     <div class="bio rv" style="--i:1">
-      <p>Somos dos amigos hondureños y los dueños de Clientia Tech. Rodrigo estudia en Ivy Tech y arma los sistemas. Dylan estudia Finanzas en Harding University y lleva los números.</p>
+      <p>Soy hondureño y el dueño de Clientia Tech. Estudio en Ivy Tech y armo cada sistema yo mismo: el bot, la pantalla de cocina y el panel. Si algo falla, me escribe a mí.</p>
     </div>
     <div class="datos rv" style="--i:2">
-      <div><b>Le atendemos nosotros</b>En español, por WhatsApp o videollamada.</div>
+      <div><b>Le atiendo yo</b>En español, por WhatsApp o videollamada.</div>
       <div><b>Antes de pagar</b>Lo ve funcionando con su propio menú.</div>
       <div><b>Soporte</b>Lunes a sábado, de 8 a. m. a 8 p. m., hora de Honduras.</div>
       <div><b>WhatsApp</b><a href="{{WA}}" target="_blank" rel="noopener">+1 (765) 543-4251</a></div>
