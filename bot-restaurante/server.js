@@ -175,6 +175,16 @@ function createApp(cfg = loadConfig(), deps = {}) {
     try { aplicarMenu(negocio, menuGuardadoCon(negocio, leerJSON(archivoMenu, null, cifra))); }
     catch (e) { console.log(`Aviso: no se pudo usar el menú guardado desde el panel (${e.message}); uso el del archivo.`); }
   }
+  // products paused until a date ("pausaHasta" in the file) come back by themselves: check every hour and
+  // re-apply the menu when the set of paused products changes
+  const pausados = () => ((negocio._crudo || negocio).menu || []).flatMap(c => (c.items || []).filter(it => it && it.pausaHasta && !negocio.items.some(i => i.id === it.id)).map(it => it.id)).join(",");
+  if (((negocio._crudo || negocio).menu || []).some(c => (c.items || []).some(it => it && it.pausaHasta))) {
+    let antes = pausados();
+    setInterval(() => {
+      try { aplicarMenu(negocio, (negocio._crudo || negocio).menu); const ahora = pausados(); if (ahora !== antes) log(`[menu] productos en pausa: ${ahora || "ninguno"}`); antes = ahora; }
+      catch (e) { console.log("[menu] " + e.message); }
+    }, 3600e3).unref();
+  }
   // the settings the owner changed in the panel (apartados, pause, payments, hours) win over the file's
   const archivoAjustes = cfg.dataDir ? path.join(cfg.dataDir, "ajustes.json") : null;
   if (archivoAjustes && fs.existsSync(archivoAjustes)) {

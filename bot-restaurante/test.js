@@ -17,6 +17,8 @@ const { hashClave } = require("./auth");
 const NOW = new Date("2026-10-17T12:00:00-06:00");
 const VERBOSE = !!process.env.VERBOSE;
 const N = cargarNegocio("negocios/ejemplo.json");
+// Con Sabor a Pueblo's file as the tests know it: products paused until a date ("pausaHasta") are back on
+const leerCSP = () => { const c = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")); for (const m of c.menu) for (const it of m.items) delete it.pausaHasta; return c; };
 const E = createEngine(N);
 
 function run(titulo, ...xs) {
@@ -44,7 +46,7 @@ test("moneda: quetzales en Guatemala, dólares en El Salvador, lempiras si no di
 });
 
 test("sucursal dicha como la dice la gente: «en San Pedro» es San Pedro Sula y «tegus» es Tegucigalpa", () => {
-  const c = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8"));
+  const c = leerCSP();
   const C = preparar({ ...c, sucursales: [...c.sucursales, { id: "sps", nombre: "San Pedro Sula" }] });
   assert.equal(C.sucursalEn("quiero 2 cerditos a domicilio en San Pedro").id, "sps");
   assert.equal(C.sucursalEn("para Tegus porfa").id, "tegucigalpa");
@@ -1337,7 +1339,7 @@ test("ubicación: el cliente manda su pin de WhatsApp y le llega al repartidor c
 
 test("ajustes: apagar los envíos por un día deja solo pedidos para recoger, y se vuelven a prender", () => {
   const { ajustesDe, aplicarAjustes } = require("./negocio"), { system } = require("./ia"), { createEngine } = require("./engine");
-  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const N = preparar(leerCSP());
   assert.equal(ajustesDe(N).envios, true);
   const a = aplicarAjustes(N, { envios: false });
   assert.equal(a.envios, false); assert.equal(a.domicilioPropio, true, "el panel sigue mostrando el interruptor");
@@ -1351,7 +1353,7 @@ test("ajustes: apagar los envíos por un día deja solo pedidos para recoger, y 
 
 test("pausa con IA: el bot sigue dando información pero no crea pedidos ni apartados", () => {
   const { aplicarAjustes } = require("./negocio"), { system, ejecutar } = require("./ia");
-  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const N = preparar(leerCSP());
   assert.doesNotMatch(system(N), /no use crear_pedido/);
   aplicarAjustes(N, { pausa: { activo: true, mensaje: "Hoy no estamos haciendo apartados." } });
   assert.match(system(N), /no use crear_pedido/); assert.match(system(N), /pasar_a_persona/); assert.match(system(N), /Hoy no estamos haciendo apartados/);
@@ -1361,7 +1363,7 @@ test("pausa con IA: el bot sigue dando información pero no crea pedidos ni apar
 
 test("menú guardado del panel: la fecha de la pierna y la descripción salen del archivo; nombre y precio del panel", () => {
   const { menuGuardadoCon, aplicarMenu } = require("./negocio");
-  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const N = preparar(leerCSP());
   const g = JSON.parse(JSON.stringify(N._crudo.menu)), viejo = g.flatMap(c => c.items).find(i => i.id === "pierna");
   Object.assign(viejo, { precio: 330, desc: "vieja", encargo: { fecha: "2026-12-24", hasta: "2026-12-15" } });
   aplicarMenu(N, menuGuardadoCon(N, g));
@@ -1371,7 +1373,7 @@ test("menú guardado del panel: la fecha de la pierna y la descripción salen de
 
 test("menú guardado en el panel: un producto nuevo del archivo (chiles rellenos) igual aparece", () => {
   const { menuGuardadoCon, aplicarMenu } = require("./negocio");
-  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const N = preparar(leerCSP());
   const g = JSON.parse(JSON.stringify(N._crudo.menu)).map(c => ({ ...c, items: c.items.filter(i => i.id !== "chiles-rellenos") }));
   aplicarMenu(N, menuGuardadoCon(N, g));
   const ch = N.items.find(i => i.id === "chiles-rellenos");
@@ -1381,7 +1383,7 @@ test("menú guardado en el panel: un producto nuevo del archivo (chiles rellenos
 
 test("menú guardado con «conocidos»: lo que el dueño quitó en el panel no vuelve, lo nuevo del archivo sí", () => {
   const { menuGuardadoCon, aplicarMenu } = require("./negocio");
-  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const N = preparar(leerCSP());
   const sin = id => JSON.parse(JSON.stringify(N._crudo.menu)).map(c => ({ ...c, items: c.items.filter(i => i.id !== id && i.id !== "chiles-rellenos") }));
   aplicarMenu(N, menuGuardadoCon(N, { menu: sin("tortillas"), conocidos: ["cerdito", "chicharron-libra", "chicharron-media", "guacamole", "tortillas", "pierna"] }));
   assert.ok(N.items.find(i => i.id === "chiles-rellenos"), "el nuevo aparece");
@@ -1390,7 +1392,7 @@ test("menú guardado con «conocidos»: lo que el dueño quitó en el panel no v
 
 test("notas con fechas: el aviso de que se canceló la Villa Navideña se quita solo después del 14", () => {
   const { notasVigentes } = require("./ia");
-  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const N = preparar(leerCSP());
   const en = f => notasVigentes(N, new Date(f + "T18:00:00Z").getTime()).some(t => /Villa Navideña se CANCELÓ/.test(t));
   assert.equal(en("2026-12-09"), true); assert.equal(en("2026-12-14"), true); assert.equal(en("2026-12-15"), false);
   assert.ok(notasVigentes(N, new Date("2026-12-20T18:00:00Z").getTime()).some(t => /31 de diciembre/.test(t)), "las notas sin fecha siguen");
@@ -1398,7 +1400,7 @@ test("notas con fechas: el aviso de que se canceló la Villa Navideña se quita 
 
 test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local; nunca dice que el pedido quedó", async () => {
   const { aplicarAjustes, ajustesDe } = require("./negocio"), { system, ejecutar } = require("./ia");
-  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const N = preparar(leerCSP());
   assert.doesNotMatch(system(N), /SATURADOS/); assert.match(system(N), /Nunca diga ni dé a entender que un pedido quedó anotado/);
   aplicarAjustes(N, { saturado: { activo: true, mensaje: ajustesDe(N).saturado.mensaje } });
   assert.equal(ajustesDe(N).saturado.activo, true);
@@ -1414,23 +1416,23 @@ test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local
   aplicarAjustes(N, { saturado: { activo: false, mensaje: "" }, pausa: { activo: true, mensaje: "" } });
   assert.match(system(N), /todavía no está anotado/); assert.doesNotMatch(system(N), /SATURADOS/);
   // por WhatsApp (sin IA): cualquier pedido recibe el mensaje de saturado y nada se anota; San Pedro tampoco avisa al dueño
-  const neg = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const neg = preparar(leerCSP());
   neg.saturado = { activo: true, mensaje: "Ahorita estamos saturados, llegue al local." };
   const ctx = await montar(null, {}, { negocio: neg });
   try {
     const de = { From: "whatsapp:+50499990011" };
     assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "quiero 2 libras de chicharrón" })).xml), /Ahorita estamos saturados, llegue al local\./);
-    assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "el 24 están en san pedro?" })).xml), /El 24 de diciembre sí vamos a estar en San Pedro Sula.*8773-1971/s);
+    assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "el 24 están en san pedro?" })).xml), /El 24 de diciembre solo hay pierna de cerdo en San Pedro Sula.*8773-1971/s);
     assert.equal(ctx.app.locals.store.pedidos.length, 0);
   } finally { ctx.srv.close(); }
 });
 
 test("derivar con extra: si preguntan por San Pedro el 31, el bot dice que ese día solo es Tegucigalpa", () => {
   const { derivarPor } = require("./negocio");
-  const N = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const N = preparar(leerCSP());
   assert.match(derivarPor(N, "el 31 van a estar en SPS?").mensaje, /^El 31 de diciembre solo vamos a vender en Tegucigalpa.*Este número es de Tegucigalpa.*8773-1971/);
   assert.doesNotMatch(derivarPor(N, "están en san pedro este sábado?").mensaje, /31|24/);
-  assert.match(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /^El 24 de diciembre sí vamos a estar en San Pedro Sula/);
+  assert.match(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /^El 24 de diciembre solo hay pierna de cerdo en San Pedro Sula/);
   assert.doesNotMatch(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /31/);
 });
 
@@ -1622,7 +1624,7 @@ test("repartidores (Libby's Cajun): el repartidor cotiza el envío, el cliente l
 const sinBienvenida = c => { delete c.bienvenida; delete c.cuentaPorDueno; c.cupos = { ...c.cupos, anticipacion: 0, cierre: "13:00", nota: "" }; return c; };
 test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra o media con guacamole aparte), tope de apartados por sábado, depósito que el dueño aprueba con OK, pierna por encargo con 50%", async () => {
   const { mezclarPrivado, montoCobro } = require("./negocio");
-  const base = sinBienvenida(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const base = sinBienvenida(leerCSP());
   const privado = { sucursales: { tegucigalpa: { whatsapp: "+504 8888-2222" }, sps: { whatsapp: "+504 8888-3333" } }, cobro: { transferencia: "Banco de prueba, cuenta 000" } };
   const N2 = preparar(mezclarPrivado(base, privado));
   assert.deepEqual(N2.sucursales.map(s => s.id), ["tegucigalpa"], "San Pedro Sula salió del bot");
@@ -1663,10 +1665,10 @@ test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra 
   ({ st, ult } = correr(["hola", "Hacer un pedido", "6 pierna de cerdo", "Confirmar pedido"]));
   assert.match(ult, /no hay envíos: este encargo es para recoger/); assert.doesNotMatch(ult, /se lo llevamos/);
   ({ st, ult } = correr(["hola", "Hacer un pedido", "6 pierna de cerdo", "Confirmar pedido", "Rosa"]));
-  assert.equal(st.lead.encargo, true); assert.ok(!st.lead.direccion); assert.equal(st.lead.diaFecha, "2026-12-24"); assert.equal(st.lead.total, 1920); assert.equal(st.lead.anticipo, 960);
-  assert.match(ult, /Para el jueves 24 de diciembre/); assert.match(ult, /Anticipo: \*L 960\* de L 1,920/);
+  assert.equal(st.lead.encargo, true); assert.ok(!st.lead.direccion); assert.equal(st.lead.diaFecha, "2026-12-31"); assert.equal(st.lead.total, 1920); assert.equal(st.lead.anticipo, 960);
+  assert.match(ult, /Para el jueves 31 de diciembre/); assert.match(ult, /Anticipo: \*L 960\* de L 1,920/);
   assert.equal(montoCobro(N2, [{ id: "pierna", subtotal: 1600 }]), 800);
-  { const { ejecutar } = require("./ia"); assert.match(ejecutar(N2, "crear_pedido", { nombre: "Ana", productos: [{ id: "pierna", cantidad: 5 }], fecha: "2026-12-24", direccion: "Col. Palmira" }, { now: NOW }).error, /solo para recoger/); }
+  { const { ejecutar } = require("./ia"); assert.match(ejecutar(N2, "crear_pedido", { nombre: "Ana", productos: [{ id: "pierna", cantidad: 5 }], fecha: "2026-12-31", direccion: "Col. Palmira" }, { now: NOW }).error, /solo para recoger/); }
   ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo", "Confirmar pedido"], new Date("2026-12-23T09:00:00-06:00")));
   assert.match(ult, /Ya se cerraron los pedidos de Pierna/);
   ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo y 1 cerdito chuko", "Confirmar pedido"]));
@@ -1702,7 +1704,7 @@ test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra 
 
 test("Con Sabor a Pueblo: a lo de San Pedro Sula el bot contesta que este número es de Tegucigalpa y da el de San Pedro (8773-1971), sin avisar al dueño", async () => {
   const { mezclarPrivado, derivarPor } = require("./negocio");
-  const base = sinBienvenida(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const base = sinBienvenida(leerCSP());
   const N2 = preparar(mezclarPrivado(base, { sucursales: { tegucigalpa: { whatsapp: "+504 8888-2222" } } }));
   for (const t of ["¿Están en San Pedro este sábado?", "precio en SPS", "y en sampedro?", "van al Expocentro?", "están en el bazar del sábado", "S.P.S."]) assert.ok(derivarPor(N2, t), t);
   for (const t of ["hola", "quiero 2 cerditos", "¿dónde están en Tegus?", "pedro", "sps2"]) assert.equal(derivarPor(N2, t), null, t);
@@ -1723,7 +1725,7 @@ test("Con Sabor a Pueblo: a lo de San Pedro Sula el bot contesta que este númer
 
 test("ia (Con Sabor a Pueblo): la pierna pide anticipo del 50% y respeta el mínimo; el cerdito a L220", () => {
   const { mezclarPrivado } = require("./negocio");
-  const N2 = preparar(mezclarPrivado(sinBienvenida(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8"))), { cobro: { transferencia: "Banco de prueba" } }));
+  const N2 = preparar(mezclarPrivado(sinBienvenida(leerCSP()), { cobro: { transferencia: "Banco de prueba" } }));
   const { ejecutar } = require("./ia");
   if (!ejecutar) return;
   const c = { now: NOW, numero: () => "PED-2001", ocupados: () => 0 };
@@ -1738,7 +1740,7 @@ test("ia (Con Sabor a Pueblo): la pierna pide anticipo del 50% y respeta el mín
 
 test("Con Sabor a Pueblo a domicilio: el repartidor dice solo «120», el cliente acepta, paga la comida por transferencia y con el OK pasa a cocina", async () => {
   const { mezclarPrivado } = require("./negocio");
-  const base = sinBienvenida(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const base = sinBienvenida(leerCSP());
   // Kevin still says "sps" (the branch that was removed): he stays, for Tegucigalpa, and the bot starts
   const privado = { sucursales: { tegucigalpa: { whatsapp: "+504 8888-1111" } }, repartidores: [{ id: "kevin", nombre: "Kevin", whatsapp: "+504 7777-0001", sucursal: "sps" }], cobro: { transferencia: "Banco de prueba, cuenta 000" } };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
@@ -1813,7 +1815,7 @@ test("demo de un cliente: /demo/claude arma el sistema y las herramientas del ne
 
 test("panel: Configuración cambia el máximo de apartados (general y por ciudad), los días, las fechas cerradas, los pagos y pausa los pedidos; queda guardado", async () => {
   const { mezclarPrivado, fechasCupos, topeDe, aplicarAjustes } = require("./negocio");
-  const base = sinBienvenida(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const base = sinBienvenida(leerCSP());
   const negocio = () => preparar(mezclarPrivado(base, { cobro: { transferencia: "Banco de prueba (ejemplo)" } }));
   // reglas, sin servidor
   const N = negocio();
@@ -1900,7 +1902,7 @@ test("revisar.js: dice qué falta en Render sin mostrar claves, y en línea preg
 
 test("panel real sin WhatsApp todavía: arranca, se entra con la contraseña, avisa que falta conectar y guarda menú y configuración", async () => {
   const { mezclarPrivado } = require("./negocio");
-  const base = sinBienvenida(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  const base = sinBienvenida(leerCSP());
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const ctx = await montar(dir, { negocio: "negocios/con-sabor-a-pueblo.json", sid: "", token: "" }, { negocio: preparar(mezclarPrivado(base, {})), client: null, meta: null });
   try {
@@ -2390,4 +2392,12 @@ test("correos: clic y apertura se anotan, solo van a enlaces del archivo, y /cor
     r = await fetch(`${base}/correos`, { method: "POST", body: new URLSearchParams({ clave: "secreto-largo" }) });
     assert.equal(r.status, 200); const html = await r.text(); assert.match(html, /Abierto/); assert.match(html, /pagar/);
   } finally { srv.close(); }
+});
+
+test("pausaHasta: el producto no se ofrece hasta esa fecha (hora de Honduras) y vuelve solo después", () => {
+  const base = { nombre: "X", sucursales: [{ id: "a", nombre: "A" }], menu: [{ categoria: "M", items: [{ id: "p", nombre: "Plato", precio: 10 }, { id: "q", nombre: "Otro", precio: 5 }] }] };
+  const con = f => { const c = JSON.parse(JSON.stringify(base)); c.menu[0].items[0].pausaHasta = f; return preparar(c); };
+  const hoy = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
+  assert.deepEqual(con(hoy).items.map(i => i.id), ["q"]);
+  assert.deepEqual(con("2000-01-01").items.map(i => i.id), ["p", "q"]);
 });
