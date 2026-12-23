@@ -175,42 +175,83 @@ function cookies(req) {
   return Object.fromEntries(String(req.get("Cookie") || "").split(";").map(c => c.trim().split("=")).filter(p => p[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join("="))]));
 }
 
-// ---- the login page (same look as the panel) ----
+// ---- the login page (same look as the panel: dark service screen, one ember accent) ----
 function paginaEntrar({ error = "", correo = "", aviso = "", marca = "el restaurante", color = "#C8102E", logo = "", paso = null, google = false } = {}) {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Entrar · Panel ${esc(marca)}</title><meta name="theme-color" content="#F3F3F3">${logo ? `<link rel="icon" href="${esc(logo)}">` : ""}
+  const ico = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const sello = logo ? `<img src="${esc(logo)}" alt="">` : `<i style="--m:${esc(color)}">${esc(String(marca).trim()[0] || "?").toUpperCase()}</i>`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Entrar · Panel ${esc(marca)}</title><meta name="theme-color" content="#0B0C0F">${logo ? `<link rel="icon" href="${esc(logo)}">` : ""}
 <style>
-:root{--bg:#F3F3F3;--band:#B0C4DF;--card:#fff;--line:#E5E5E5;--line2:#C9C9C9;--tx:#181818;--tx2:#444;--tx3:#706E6B;--brand:#0176D3;--brand-d:#014486;--red:#BA0517;--red-bg:#FEDED8;--ok-bg:#EEF4FF;color-scheme:light;}
-@media (prefers-color-scheme:dark){:root{--bg:#1B1B1B;--band:#16325C;--card:#242424;--line:#3A3A3A;--line2:#4A4A4A;--tx:#F3F3F3;--tx2:#C9C9C9;--tx3:#A0A0A0;--brand:#1B96FF;--brand-d:#78B0FD;--red:#FE5C4C;--red-bg:#4A1410;--ok-bg:#0B2A4E;color-scheme:dark;}}
-*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:linear-gradient(var(--band) 0 220px,var(--bg) 220px);color:var(--tx);font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding:16px;-webkit-font-smoothing:antialiased}
-main{width:min(400px,100%);min-width:0}
-.brand{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:16px;font-weight:700}.brand i{width:36px;height:36px;border-radius:4px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px;background:${esc(color)}}.brand img{width:44px;height:44px;border-radius:50%;flex:none}.brand small{display:block;font-weight:400;font-size:12px;color:var(--tx2)}
-form{background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1);padding:24px;display:grid;gap:14px}
-h1{margin:0;font-size:18px;font-weight:700}p{margin:0;color:var(--tx3);font-size:13px}
-label{display:grid;gap:4px;font-size:12px;color:var(--tx2)}
-input{width:100%;min-width:0;height:40px;border-radius:4px;border:1px solid var(--line2);background:var(--card);color:var(--tx);padding:0 12px;font:inherit;font-size:16px}
-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 3px var(--brand)}
-button{height:40px;border:1px solid var(--brand);border-radius:4px;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer}button:hover{background:var(--brand-d)}
-.err{background:var(--red-bg);color:var(--red);border-radius:4px;padding:10px 12px;font-size:13px}
-.ok{background:var(--ok-bg);border-radius:4px;padding:10px 12px;font-size:13px}
-small.pie{display:block;text-align:center;color:var(--tx3);margin-top:14px;font-size:12px}small.pie a{color:var(--brand)}
-input.codigo{font-size:24px;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}
-label.si{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)}label.si input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--brand)}
-.o{display:flex;align-items:center;gap:10px;color:var(--tx3);font-size:12px}.o::before,.o::after{content:"";flex:1;height:1px;background:var(--line)}
-a.g{height:40px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line2);border-radius:4px;color:var(--tx);text-decoration:none;font-weight:600;background:var(--card)}a.g:hover{background:var(--bg)}
-.candado{display:flex;align-items:center;gap:6px;justify-content:center;color:var(--tx3);font-size:12px;margin-top:10px}
-</style></head><body><main>
-<div class="brand">${logo ? `<img src="${esc(logo)}" alt="">` : `<i>${esc(String(marca).trim()[0] || "?").toUpperCase()}</i>`}<div>${esc(marca)}<small>Panel del dueño · Casa Digital</small></div></div>
+@font-face{font-family:"Hanken Grotesk";font-weight:400 800;font-display:swap;src:url(/panel/fuentes/hanken.woff2) format("woff2")}
+@font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(/panel/fuentes/plex-mono.woff2) format("woff2")}
+:root{--bg:#0B0C0F;--card:#14161B;--in:#0E1014;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--tx:#F4F1EC;--tx2:#B9B4AC;--tx3:#7F7A73;--brand:#FF5B1F;--brand2:#FF8A3D;--red:#FF7468;--red-bg:rgba(255,92,76,.12);--ok:#5BE38F;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--tx);font:450 15px/1.5 "Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.escena{position:relative;overflow:hidden;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--line);isolation:isolate}
+.escena::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 70% 60% at 30% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 30% 40%,#000 20%,transparent 75%)}
+.escena::after{content:"";position:absolute;z-index:-1;width:620px;height:620px;left:-140px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(255,91,31,.34),rgba(255,91,31,.08) 45%,transparent 70%);filter:blur(10px);animation:brasa 9s ease-in-out infinite alternate}
+@keyframes brasa{to{transform:translate(60px,40px) scale(1.08)}}
+.marca{display:flex;align-items:center;gap:14px}
+.sello{width:56px;height:56px;border-radius:16px;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--line2),0 10px 40px rgba(255,91,31,.35);background:#fff;display:grid;place-items:center}
+.sello img{width:100%;height:100%;object-fit:cover}.sello i{font-style:normal;font-weight:800;font-size:24px;color:#fff;background:var(--m);width:100%;height:100%;display:grid;place-items:center}
+.marca b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}.marca small{display:block;color:var(--tx3);font-size:13px}
+h1.gran{font-size:clamp(34px,4.2vw,56px);line-height:1.02;letter-spacing:-.04em;font-weight:750;margin:0 0 22px}
+h1.gran em{font-style:normal;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;color:var(--tx2)}
+.lista li{display:flex;align-items:center;gap:12px}.lista li span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--brand2);background:rgba(255,91,31,.1);box-shadow:inset 0 0 0 1px rgba(255,91,31,.22);flex:none}
+.vivo{display:inline-flex;align-items:center;gap:8px;font:400 12px/1 "Plex Mono",ui-monospace,monospace;color:var(--tx3);letter-spacing:.04em;text-transform:uppercase}
+.vivo i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(91,227,143,.6);animation:pulso 2s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 8px rgba(91,227,143,0)}100%{box-shadow:0 0 0 0 rgba(91,227,143,0)}}
+.lado{display:grid;place-items:center;padding:32px 24px}
+main{width:min(400px,100%)}
+form{display:grid;gap:16px}
+.cab h2{margin:0 0 6px;font-size:26px;font-weight:750;letter-spacing:-.03em}.cab p{margin:0;color:var(--tx3);font-size:14px}
+label{display:grid;gap:7px;font-size:12px;font-weight:600;color:var(--tx2);letter-spacing:.06em;text-transform:uppercase}
+input{width:100%;min-width:0;height:52px;border-radius:12px;border:1px solid var(--line2);background:var(--in);color:var(--tx);padding:0 16px;font:inherit;font-size:16px;letter-spacing:0;text-transform:none;transition:border-color .15s,box-shadow .15s}
+input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,91,31,.18)}
+button{height:52px;border:0;border-radius:12px;background:linear-gradient(180deg,#FF6A2E,#F24E12);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 30px -8px rgba(255,91,31,.6);transition:transform .12s cubic-bezier(.23,1,.32,1),filter .15s}
+button:hover{filter:brightness(1.06)}button:active{transform:scale(.98)}
+.err{background:var(--red-bg);color:var(--red);border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,92,76,.25)}
+.ok{background:rgba(91,227,143,.08);color:var(--ok);border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:inset 0 0 0 1px rgba(91,227,143,.2)}
+small.pie{display:block;text-align:center;color:var(--tx3);margin-top:18px;font-size:13px}small.pie a{color:var(--brand2)}
+input.codigo{height:64px;font:400 28px "Plex Mono",ui-monospace,monospace;letter-spacing:.45em;text-align:center}
+label.si{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--tx2);letter-spacing:0;text-transform:none}label.si input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--brand)}
+.o{display:flex;align-items:center;gap:12px;color:var(--tx3);font-size:12px}.o::before,.o::after{content:"";flex:1;height:1px;background:var(--line)}
+a.g{height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;color:var(--tx);text-decoration:none;font-weight:600;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2)}a.g:hover{background:#1A1D23}
+.candado{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--tx3);font:400 11px "Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;margin-top:28px}
+.solo-cel{display:none}
+@media (max-width:860px){
+  body{grid-template-columns:1fr;align-content:start}
+  .escena{padding:28px 22px 30px;border-right:0;border-bottom:1px solid var(--line);gap:26px}
+  .escena::after{width:420px;height:420px;left:-120px;top:-160px}
+  h1.gran{font-size:34px;margin:0}.lista,.escena .vivo{display:none}
+  .lado{padding:28px 22px 40px;place-items:start center}
+}
+@media (prefers-reduced-motion:reduce){.escena::after,.vivo i{animation:none}}
+</style></head><body>
+<section class="escena" aria-hidden="false">
+  <div class="marca"><span class="sello">${sello}</span><div><b>${esc(marca)}</b><small>Panel del dueño · Casa Digital</small></div></div>
+  <div>
+    <h1 class="gran">Su negocio,<br><em>en vivo.</em></h1>
+    <ul class="lista">
+      <li><span>${ico("M4 5h16v11H8l-4 4z")}</span>Los pedidos de WhatsApp llegan aquí al momento</li>
+      <li><span>${ico("M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2")}</span>Pagos, cocina y entregas en un toque</li>
+      <li><span>${ico("M5 4h14v16H5zM9 8h6M9 12h6M9 16h4")}</span>Su menú y sus precios, cuando usted quiera</li>
+    </ul>
+  </div>
+  <span class="vivo"><i></i>Panel en tiempo real</span>
+</section>
+<div class="lado"><main>
 ${paso ? `<form method="post" action="/panel/codigo" autocomplete="off">
-<div><h1>Código de WhatsApp</h1><p>Le mandamos un código de 6 números al WhatsApp que termina en ${esc(paso.final)}. Vence en ${MIN_CODIGO} minutos.</p></div>
+<div class="cab"><h2>Código de WhatsApp</h2><p>Le mandamos un código de 6 números al WhatsApp que termina en ${esc(paso.final)}. Vence en ${MIN_CODIGO} minutos.</p></div>
 ${error ? `<div class="err" role="alert">${esc(error)}</div>` : ""}
 <label>Código<input class="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus></label>
 <label class="si"><input type="checkbox" name="recordar" value="1" checked>Recordar este teléfono ${DIAS_EQUIPO} días</label>
 <button type="submit">Confirmar</button>
 </form>
 <small class="pie">¿No le llegó? <a href="/panel/entrar">Volver a entrar</a> y le mandamos otro.</small>` : `<form method="post" action="/panel/entrar" autocomplete="on">
-<div><h1>Entrar al panel</h1><p>Solo para personas autorizadas por ${esc(marca)}.</p></div>
+<div class="cab"><h2>Entrar al panel</h2><p>Solo para personas autorizadas por ${esc(marca)}.</p></div>
 ${error ? `<div class="err" role="alert">${esc(error)}</div>` : ""}${aviso ? `<div class="ok">${esc(aviso)}</div>` : ""}
 <label>Correo<input name="correo" type="email" autocomplete="username" required autofocus value="${esc(correo)}"></label>
 <label>Contraseña<input name="clave" type="password" autocomplete="current-password" required minlength="1"></label>
@@ -219,7 +260,8 @@ ${google ? `<div class="o"><span>o</span></div><a class="g" href="/panel/google"
 </form>
 <small class="pie">¿Olvidó su contraseña? Pídale al dueño que se la cambie.</small>`}
 <div class="candado"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Conexión cifrada · Casa Digital</div>
-</main></body></html>`;
+</main></div>
+</body></html>`;
 }
 
 // mounts /panel, /panel/entrar, /panel/codigo, /panel/salir and /panel/yo on an express app
