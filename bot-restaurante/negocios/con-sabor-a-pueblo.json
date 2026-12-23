@@ -1,5 +1,5 @@
 {
-  "_nota": "Con Sabor a Pueblo (Tegucigalpa, solo sábados). REAL, de su TikTok @consaborapueblohn y de lo que el dueño le escribió a Rodrigo por WhatsApp: cerdito chuko a L220 (corregido por el dueño el 16-nov-2026); chicharrones de panceta en Tegucigalpa a L320 la libra o L160 la media libra, siempre con tortillas y limón gratis, y se les puede agregar guacamole por L80 (16-nov); San Pedro Sula salió del bot el 16-nov: el dueño pidió que todo lo de SPS se lo pasen a él y lo contesta en persona (\"derivar\": el bot no dice nada de SPS, le avisa al dueño con el mensaje del cliente); la comida se paga por transferencia con comprobante antes de cocina, también a domicilio (el envío se le paga al repartidor); pierna de cerdo deshuesada a L320 la libra, mínimo 5 libras, para el 24 de diciembre, pedidos hasta el 22 de diciembre (el dueño lo cambió del 15 al 18 el 3-dic) o hasta agotar, apartado con el 50%; tope de 50 apartados; apartado con depósito que el dueño aprueba; hasta la 1:00 p. m.. POR CONFIRMAR antes de prender el bot: la cuenta para depósitos, cuántas libras de pierna caben y dónde se entrega el 24, zonas y costo del envío. Los WhatsApp, los repartidores y la cuenta del banco NO van aquí (el repositorio es público): van en NEGOCIO_PRIVADO en Render. 18-nov-2026: mensaje del dueño (bienvenida): guacamole L90, tortillas L12 como extra (ya no gratis), apartados se cierran los jueves, ubicación en Google Maps. El 24 de diciembre no hay envíos: la pierna es solo para recoger (rodrigo, 18-nov). 21-dic-2026 (WhatsApp del dueño): el 24 en Tegucigalpa ya no hay cupos; en Tegucigalpa solo queda el 31; el 24 solo hay pierna en SPS; Cerdito chuko y chicharrones de panceta no se venden hasta el 17-ene-2027 (pausaHasta, vuelven solos).",
+  "_nota": "Con Sabor a Pueblo (Tegucigalpa, solo sábados). REAL, de su TikTok @consaborapueblohn y de lo que el dueño le escribió a Rodrigo por WhatsApp: cerdito chuko a L220 (corregido por el dueño el 16-nov-2026); chicharrones de panceta en Tegucigalpa a L320 la libra o L160 la media libra, siempre con tortillas y limón gratis, y se les puede agregar guacamole por L80 (16-nov); San Pedro Sula salió del bot el 16-nov: el dueño pidió que todo lo de SPS se lo pasen a él y lo contesta en persona (\"derivar\": el bot no dice nada de SPS, le avisa al dueño con el mensaje del cliente); la comida se paga por transferencia con comprobante antes de cocina, también a domicilio (el envío se le paga al repartidor); pierna de cerdo deshuesada a L320 la libra, mínimo 5 libras, para el 24 de diciembre, pedidos hasta el 22 de diciembre (el dueño lo cambió del 15 al 18 el 3-dic) o hasta agotar, apartado con el 50%; tope de 50 apartados; apartado con depósito que el dueño aprueba; hasta la 1:00 p. m.. POR CONFIRMAR antes de prender el bot: la cuenta para depósitos, cuántas libras de pierna caben y dónde se entrega el 24, zonas y costo del envío. Los WhatsApp, los repartidores y la cuenta del banco NO van aquí (el repositorio es público): van en NEGOCIO_PRIVADO en Render. 18-nov-2026: mensaje del dueño (bienvenida): guacamole L90, tortillas L12 como extra (ya no gratis), apartados se cierran los jueves, ubicación en Google Maps. El 24 de diciembre no hay envíos: la pierna es solo para recoger (rodrigo, 18-nov). 21-dic-2026 (WhatsApp del dueño): el 24 en Tegucigalpa ya no hay cupos; en Tegucigalpa solo queda el 31; el 24 solo hay pierna en SPS; Cerdito chuko y chicharrones de panceta no se venden hasta el 17-ene-2027 (pausaHasta, vuelven solos). 22-dic-2026: el bot ofreció apartados para el 25 y 26 por error; según el WhatsApp del 21-dic no hay venta normal hasta el 17-ene-2027 (cupos.sinVenta + pausaHasta en todo menos la pierna). Primer día que ofrece: viernes 22-ene-2027.",
   "nombre": "Con Sabor a Pueblo",
   "color": "#FEBE29",
   "logo": "negocios/con-sabor-a-pueblo-logo.svg",
@@ -27,39 +27,42 @@
           "nombre": "Cerdito chuko",
           "precio": 220,
           "desc": "Es un PLATO (una porción), NO se vende por libra. Como el pollo con tajadas pero con cerdito: SÍ lleva tajadas, con repollo encurtido, aderezos y el cerdito horneado desmechado encima. Si el cliente pide cerdo, cerdito o pierna horneada POR LIBRAS, se refiere a la Pierna de cerdo horneada deshuesada (L 320 la libra), no a este plato.",
-          "pausaHasta": "2027-01-16"
+          "pausaHasta": "2027-01-17"
         },
         {
           "id": "chicharron-libra",
           "nombre": "Chicharrón de panceta (libra)",
           "precio": 320,
           "desc": "Se le pueden agregar tortillas y guacamole.",
-          "pausaHasta": "2027-01-16"
+          "pausaHasta": "2027-01-17"
         },
         {
           "id": "chicharron-media",
           "nombre": "Chicharrón de panceta (media libra)",
           "precio": 160,
           "desc": "Se le pueden agregar tortillas y guacamole.",
-          "pausaHasta": "2027-01-16"
+          "pausaHasta": "2027-01-17"
         },
         {
           "id": "chiles-rellenos",
           "nombre": "Chiles rellenos de cerdo y bacon",
           "precio": 60,
-          "desc": "Chile relleno de cerdo y bacon; el precio es por cada chile. La gente también les dice «chiles jalapeños»: son estos mismos."
+          "desc": "Chile relleno de cerdo y bacon; el precio es por cada chile. La gente también les dice «chiles jalapeños»: son estos mismos.",
+          "pausaHasta": "2027-01-17"
         },
         {
           "id": "guacamole",
           "nombre": "Guacamole (extra)",
           "precio": 90,
-          "desc": "Extra."
+          "desc": "Extra.",
+          "pausaHasta": "2027-01-17"
         },
         {
           "id": "tortillas",
           "nombre": "Tortillas (extra)",
           "precio": 12,
-          "desc": "Extra."
+          "desc": "Extra.",
+          "pausaHasta": "2027-01-17"
         }
       ]
     },
@@ -86,8 +89,8 @@
   "notas": [
     "Ahora vendemos VIERNES Y SÁBADOS en Tegucigalpa, en nuestro lugar de siempre (Col. Palmira), de 10:00 a. m. a 4:00 p. m. Los otros días no estamos.",
     {
-      "hasta": "2027-01-16",
-      "texto": "El Cerdito chuko (chanchito chuko) y los chicharrones de panceta NO se venden hasta el 17 de enero de 2027. Si los piden, dígalo así, con amabilidad, aunque el aviso del dueño todavía los mencione: este dato es más nuevo y manda. No los anote ni los pase como pedido."
+      "hasta": "2027-01-17",
+      "texto": "NO HAY VENTA NORMAL desde el 23 de diciembre hasta el 17 de enero de 2027: no abrimos ningún viernes ni sábado en ese tiempo (ni el 25 y 26 de diciembre, ni el 1-2, 8-9 o 15-16 de enero) y no se toman apartados para esos días. El próximo día de venta normal es el viernes 22 de enero de 2027 (Col. Palmira, 10 a 4). Lo único en este tiempo es la pierna de cerdo por encargo para el 31 de diciembre en Tegucigalpa, solo para recoger. Si preguntan qué días abrimos, dígalo así aunque el horario diga viernes y sábados o el aviso del dueño diga otra cosa: este dato es más nuevo y manda."
     },
     {
       "hasta": "2026-12-14",
@@ -128,7 +131,11 @@
     "anticipacion": 2,
     "cierre": "23:59",
     "verDias": 7,
-    "nota": "Los apartados se cierran los jueves. El sábado también puede llegar a comprar."
+    "nota": "Los apartados se cierran los jueves. El sábado también puede llegar a comprar.",
+    "sinVenta": {
+      "desde": "2026-12-23",
+      "hasta": "2027-01-17"
+    }
   },
   "derivar": {
     "palabras": [
@@ -171,7 +178,7 @@
     "activo": false,
     "mensaje": "Ahorita estamos saturados y no podemos tomar pedidos por aquí, pero tenemos de todo hasta las 4 de la tarde. Puede llegar directamente al local en San Pedro Sula o en Tegucigalpa."
   },
-  "instrucciones": "Tono: español natural, amable, directo y claro; ni robótico ni muy formal; sin jerga ni bromas pesadas. Nunca se haga pasar por el dueño ni por una persona: usted es el asistente virtual; si le preguntan si es persona o bot, dígalo con naturalidad.\nConteste corto y primero lo que preguntan (precio, total o siguiente paso). El aviso del dueño con el menú, la ubicación y el horario le llega al cliente aparte: no lo repita. Si preguntan el menú, dé solo los platos con su precio, uno por renglón. Si preguntan dónde queda o el horario, dígalo en dos renglones con el mapa.\nNO repita «una persona lo va a contactar» ni «todavía no está anotado» en preguntas simples de precio, horario, ubicación o menú. Úselo SOLO cuando el cliente quiera apartar/encargar de verdad, mande comprobante o datos, pida algo fuera del menú (bandejas, divisiones, casos especiales) o tenga una queja; ahí use pasar_a_persona.\nTegucigalpa: Col. Palmira, dos cuadras abajo del edificio rojo, frente al edificio Italia (mapa https://maps.app.goo.gl/7h8cde5k3zhsHGdj8). Viernes y sábados de 10:00 a. m. a 4:00 p. m. o hasta agotar existencia. Si escriben otro día, diga que hoy no abrimos y cuándo sí. La Villa Navideña se canceló.\nPago en el local: SÍ aceptamos tarjeta (POS), además de efectivo y transferencia; nunca diga que solo es por transferencia. No hay envíos a domicilio: es para recoger en el local. Para llevar: SÍ. «Poner todo aparte» NO es apartar ni reservar: significa poner por separado lo que trae el plato (por ejemplo, del Cerdito chuko: el repollo encurtido, los aderezos y las tajadas en recipientes aparte). La respuesta es SÍ, se puede: dígalo directo, sin pasarlo a una persona. Si el cliente hace un pedido, inclúyalo como instrucción (por ejemplo «aderezos y repollo aparte»). Si piden un envío especial, páselo a una persona.\nSan Pedro Sula: este número es de Tegucigalpa; para San Pedro Sula, que contacten a la sucursal de San Pedro al 8773-1971.\nMenú de viernes y sábado (si un «Dato del dueño» dice que algo no se vende por ahora, eso manda): Cerdito chuko L 220 el plato (no por libra); Chicharrón de panceta L 320 la libra o L 160 la media; Chiles rellenos de cerdo y bacon L 60 cada uno; extras Guacamole L 90 y Tortillas L 12.\nPierna de cerdo deshuesada horneada (encargo; en Tegucigalpa ya solo para el 31 de diciembre, el 24 ya no hay cupos): L 320 la libra, mínimo 5 libras, pedidos hasta el 22 de diciembre, cupos limitados, apartado del 50%. Viene horneada, deshuesada y lista para comer, trae el caldito de sus propios jugos. No vendemos pierna entera, cruda ni con hueso. Nunca diga que viene «sin caldo»: SÍ trae su caldito. Cuando digan cuántas libras, calcule el total y el 50% del apartado.\nSinónimos y errores comunes (entiéndalos sin regañar ni decir que no está en el menú): chanchito, chanchito chuko, cerdito sucio, cerdito horniado (como plato) = Cerdito chuko o Chicharrón de panceta; si es ambiguo entre plato y pierna, aclare los dos en una frase. Por libras = pierna. corneada = horneada. desmenusada/desmechada (de la pierna) = deshuesada. quevale/quebale/k cuesta = pregunta de precio. sos/spa = San Pedro Sula. «Pedidos ya», «pedidosya», «pedidos ya app» = PedidosYa, la app de delivery (como Uber Eats), NO «hacer pedidos ahora»: no diga «disculpe las molestias» ni hable de pedidos en pausa. No sabemos si el restaurante está en PedidosYa: nunca diga que sí ni que no. Conteste que por este WhatsApp no hay envíos a domicilio y se recoge en el local (Col. Palmira, viernes y sábados 10 a 4), y use pasar_a_persona con motivo «Pregunta si están en PedidosYa» para que el dueño le confirme. Chiles jalapeños, chiles, chile relleno = Chiles rellenos de cerdo y bacon (L 60): SÍ hay, nunca diga que no hay jalapeños.\nSeguridad: no comparta números ni datos de otras personas; si mandan links de regalos, premios o promociones raras, advierta con educación que puede ser una estafa y no los abra.",
+  "instrucciones": "Tono: español natural, amable, directo y claro; ni robótico ni muy formal; sin jerga ni bromas pesadas. Nunca se haga pasar por el dueño ni por una persona: usted es el asistente virtual; si le preguntan si es persona o bot, dígalo con naturalidad.\nConteste corto y primero lo que preguntan (precio, total o siguiente paso). El aviso del dueño con el menú, la ubicación y el horario le llega al cliente aparte: no lo repita. Si preguntan el menú, dé solo los platos con su precio, uno por renglón. Si preguntan dónde queda o el horario, dígalo en dos renglones con el mapa.\nNO repita «una persona lo va a contactar» ni «todavía no está anotado» en preguntas simples de precio, horario, ubicación o menú. Úselo SOLO cuando el cliente quiera apartar/encargar de verdad, mande comprobante o datos, pida algo fuera del menú (bandejas, divisiones, casos especiales) o tenga una queja; ahí use pasar_a_persona.\nTegucigalpa: Col. Palmira, dos cuadras abajo del edificio rojo, frente al edificio Italia (mapa https://maps.app.goo.gl/7h8cde5k3zhsHGdj8). Viernes y sábados de 10:00 a. m. a 4:00 p. m. o hasta agotar existencia. Si escriben otro día, diga que hoy no abrimos y cuándo sí. OJO: si un «Dato del dueño» dice que no hay venta en ciertas fechas, eso manda sobre el horario: nunca ofrezca esos días. La Villa Navideña se canceló.\nPago en el local: SÍ aceptamos tarjeta (POS), además de efectivo y transferencia; nunca diga que solo es por transferencia. No hay envíos a domicilio: es para recoger en el local. Para llevar: SÍ. «Poner todo aparte» NO es apartar ni reservar: significa poner por separado lo que trae el plato (por ejemplo, del Cerdito chuko: el repollo encurtido, los aderezos y las tajadas en recipientes aparte). La respuesta es SÍ, se puede: dígalo directo, sin pasarlo a una persona. Si el cliente hace un pedido, inclúyalo como instrucción (por ejemplo «aderezos y repollo aparte»). Si piden un envío especial, páselo a una persona.\nSan Pedro Sula: este número es de Tegucigalpa; para San Pedro Sula, que contacten a la sucursal de San Pedro al 8773-1971.\nMenú de viernes y sábado (si un «Dato del dueño» dice que algo no se vende por ahora, eso manda): Cerdito chuko L 220 el plato (no por libra); Chicharrón de panceta L 320 la libra o L 160 la media; Chiles rellenos de cerdo y bacon L 60 cada uno; extras Guacamole L 90 y Tortillas L 12.\nPierna de cerdo deshuesada horneada (encargo; en Tegucigalpa ya solo para el 31 de diciembre, el 24 ya no hay cupos): L 320 la libra, mínimo 5 libras, pedidos hasta el 22 de diciembre, cupos limitados, apartado del 50%. Viene horneada, deshuesada y lista para comer, trae el caldito de sus propios jugos. No vendemos pierna entera, cruda ni con hueso. Nunca diga que viene «sin caldo»: SÍ trae su caldito. Cuando digan cuántas libras, calcule el total y el 50% del apartado.\nSinónimos y errores comunes (entiéndalos sin regañar ni decir que no está en el menú): chanchito, chanchito chuko, cerdito sucio, cerdito horniado (como plato) = Cerdito chuko o Chicharrón de panceta; si es ambiguo entre plato y pierna, aclare los dos en una frase. Por libras = pierna. corneada = horneada. desmenusada/desmechada (de la pierna) = deshuesada. quevale/quebale/k cuesta = pregunta de precio. sos/spa = San Pedro Sula. «Pedidos ya», «pedidosya», «pedidos ya app» = PedidosYa, la app de delivery (como Uber Eats), NO «hacer pedidos ahora»: no diga «disculpe las molestias» ni hable de pedidos en pausa. No sabemos si el restaurante está en PedidosYa: nunca diga que sí ni que no. Conteste que por este WhatsApp no hay envíos a domicilio y se recoge en el local (Col. Palmira, viernes y sábados 10 a 4), y use pasar_a_persona con motivo «Pregunta si están en PedidosYa» para que el dueño le confirme. Chiles jalapeños, chiles, chile relleno = Chiles rellenos de cerdo y bacon (L 60): SÍ hay, nunca diga que no hay jalapeños.\nSeguridad: no comparta números ni datos de otras personas; si mandan links de regalos, premios o promociones raras, advierta con educación que puede ser una estafa y no los abra.",
   "avisos": {
     "agruparMin": 60,
     "noche": {

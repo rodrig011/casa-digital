@@ -18,7 +18,7 @@ const NOW = new Date("2026-10-17T12:00:00-06:00");
 const VERBOSE = !!process.env.VERBOSE;
 const N = cargarNegocio("negocios/ejemplo.json");
 // Con Sabor a Pueblo's file as the tests know it: products paused until a date ("pausaHasta") are back on
-const leerCSP = () => { const c = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")); for (const m of c.menu) for (const it of m.items) delete it.pausaHasta; return c; };
+const leerCSP = () => { const c = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")); for (const m of c.menu) for (const it of m.items) delete it.pausaHasta; if (c.cupos) delete c.cupos.sinVenta; return c; };
 const E = createEngine(N);
 
 function run(titulo, ...xs) {
@@ -2459,4 +2459,16 @@ test("instalación pendiente: el panel la muestra y, con fecha, tras 2 días de 
   } finally { ctx.srv.close(); }
   ctx = await montar(dir, { instalacionPagada: true }, { now: () => ahora, negocio: neg({ vence: "2026-12-28" }) });
   try { assert.equal(await estado(ctx), null); assert.ok(await contesta(ctx, "whatsapp:+50433331004"), "pagada: contesta"); } finally { ctx.srv.close(); }
+});
+
+test("cupos.sinVenta: no ofrece días en ese rango, aunque el panel guarde la configuración", () => {
+  const { aplicarAjustes, fechasCupos } = require("./negocio");
+  const c = JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8"));
+  const N = preparar(c);
+  const ahora = new Date("2026-12-22T23:00:00Z");
+  assert.deepEqual(fechasCupos(N, ahora).map(f => f.fecha), []);
+  aplicarAjustes(N, { cupos: { dias: ["viernes", "sabado"], porTanda: 50, cierre: "23:59", anticipacion: 2, verDias: 60, cerrados: [], nota: "" } });
+  const f = fechasCupos(N, ahora).map(f => f.fecha);
+  assert.ok(f.every(x => x > "2027-01-17"), f.join(","));
+  assert.equal(f[0], "2027-01-22");
 });
