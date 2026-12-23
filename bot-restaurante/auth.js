@@ -187,30 +187,19 @@ function paginaEntrar({ error = "", correo = "", aviso = "", marca = "el restaur
 @font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(/panel/fuentes/plex-mono.woff2) format("woff2")}
 :root{--bg:#0B0C0F;--card:#14161B;--in:#0E1014;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--tx:#F4F1EC;--tx2:#B9B4AC;--tx3:#7F7A73;--brand:#FF5B1F;--brand2:#FF8A3D;--red:#FF7468;--red-bg:rgba(255,92,76,.12);--ok:#5BE38F;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;background:var(--bg);color:var(--tx);font:450 15px/1.5 "Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.escena{position:relative;overflow:hidden;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--line);isolation:isolate}
-.escena::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 70% 60% at 30% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 30% 40%,#000 20%,transparent 75%)}
-.escena::after{content:"";position:absolute;z-index:-1;width:620px;height:620px;left:-140px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(255,91,31,.34),rgba(255,91,31,.08) 45%,transparent 70%);filter:blur(10px);animation:brasa 9s ease-in-out infinite alternate}
-@keyframes brasa{to{transform:translate(60px,40px) scale(1.08)}}
-.marca{display:flex;align-items:center;gap:14px}
-.sello{width:56px;height:56px;border-radius:16px;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--line2),0 10px 40px rgba(255,91,31,.35);background:#fff;display:grid;place-items:center}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--tx);font:450 15px/1.5 "Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center}
+.marca{display:flex;align-items:center;gap:14px;margin-bottom:36px}
+.sello{width:56px;height:56px;border-radius:16px;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--line2);background:#fff;display:grid;place-items:center}
 .sello img{width:100%;height:100%;object-fit:cover}.sello i{font-style:normal;font-weight:800;font-size:24px;color:#fff;background:var(--m);width:100%;height:100%;display:grid;place-items:center}
 .marca b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}.marca small{display:block;color:var(--tx3);font-size:13px}
-h1.gran{font-size:clamp(34px,4.2vw,56px);line-height:1.02;letter-spacing:-.04em;font-weight:750;margin:0 0 22px}
-h1.gran em{font-style:normal;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;color:var(--tx2)}
-.lista li{display:flex;align-items:center;gap:12px}.lista li span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--brand2);background:rgba(255,91,31,.1);box-shadow:inset 0 0 0 1px rgba(255,91,31,.22);flex:none}
-.vivo{display:inline-flex;align-items:center;gap:8px;font:400 12px/1 "Plex Mono",ui-monospace,monospace;color:var(--tx3);letter-spacing:.04em;text-transform:uppercase}
-.vivo i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(91,227,143,.6);animation:pulso 2s infinite}
-@keyframes pulso{70%{box-shadow:0 0 0 8px rgba(91,227,143,0)}100%{box-shadow:0 0 0 0 rgba(91,227,143,0)}}
-.lado{display:grid;place-items:center;padding:32px 24px}
+.lado{width:100%;display:grid;place-items:center;padding:32px 22px}
 main{width:min(400px,100%)}
 form{display:grid;gap:16px}
 .cab h2{margin:0 0 6px;font-size:26px;font-weight:750;letter-spacing:-.03em}.cab p{margin:0;color:var(--tx3);font-size:14px}
-label{display:grid;gap:7px;font-size:12px;font-weight:600;color:var(--tx2);letter-spacing:.06em;text-transform:uppercase}
+label{display:grid;gap:7px;font-size:13.5px;font-weight:600;color:var(--tx2)}
 input{width:100%;min-width:0;height:52px;border-radius:12px;border:1px solid var(--line2);background:var(--in);color:var(--tx);padding:0 16px;font:inherit;font-size:16px;letter-spacing:0;text-transform:none;transition:border-color .15s,box-shadow .15s}
 input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,91,31,.18)}
-button{height:52px;border:0;border-radius:12px;background:linear-gradient(180deg,#FF6A2E,#F24E12);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 30px -8px rgba(255,91,31,.6);transition:transform .12s cubic-bezier(.23,1,.32,1),filter .15s}
+button{height:52px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1),filter .15s}
 button:hover{filter:brightness(1.06)}button:active{transform:scale(.98)}
 .err{background:var(--red-bg);color:var(--red);border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,92,76,.25)}
 .ok{background:rgba(91,227,143,.08);color:var(--ok);border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:inset 0 0 0 1px rgba(91,227,143,.2)}
@@ -219,30 +208,13 @@ input.codigo{height:64px;font:400 28px "Plex Mono",ui-monospace,monospace;letter
 label.si{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--tx2);letter-spacing:0;text-transform:none}label.si input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--brand)}
 .o{display:flex;align-items:center;gap:12px;color:var(--tx3);font-size:12px}.o::before,.o::after{content:"";flex:1;height:1px;background:var(--line)}
 a.g{height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;color:var(--tx);text-decoration:none;font-weight:600;background:var(--card);box-shadow:inset 0 0 0 1px var(--line2)}a.g:hover{background:#1A1D23}
-.candado{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--tx3);font:400 11px "Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;margin-top:28px}
-.solo-cel{display:none}
 @media (max-width:860px){
-  body{grid-template-columns:1fr;align-content:start}
-  .escena{padding:28px 22px 30px;border-right:0;border-bottom:1px solid var(--line);gap:26px}
-  .escena::after{width:420px;height:420px;left:-120px;top:-160px}
-  h1.gran{font-size:34px;margin:0}.lista,.escena .vivo{display:none}
-  .lado{padding:28px 22px 40px;place-items:start center}
+  body{align-content:start}
+  .lado{padding:48px 22px 40px;place-items:start center}
 }
-@media (prefers-reduced-motion:reduce){.escena::after,.vivo i{animation:none}}
 </style></head><body>
-<section class="escena" aria-hidden="false">
-  <div class="marca"><span class="sello">${sello}</span><div><b>${esc(marca)}</b><small>Panel del dueño · Casa Digital</small></div></div>
-  <div>
-    <h1 class="gran">Su negocio,<br><em>en vivo.</em></h1>
-    <ul class="lista">
-      <li><span>${ico("M4 5h16v11H8l-4 4z")}</span>Los pedidos de WhatsApp llegan aquí al momento</li>
-      <li><span>${ico("M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2")}</span>Pagos, cocina y entregas en un toque</li>
-      <li><span>${ico("M5 4h14v16H5zM9 8h6M9 12h6M9 16h4")}</span>Su menú y sus precios, cuando usted quiera</li>
-    </ul>
-  </div>
-  <span class="vivo"><i></i>Panel en tiempo real</span>
-</section>
 <div class="lado"><main>
+<div class="marca"><span class="sello">${sello}</span><div><b>${esc(marca)}</b><small>Panel del dueño</small></div></div>
 ${paso ? `<form method="post" action="/panel/codigo" autocomplete="off">
 <div class="cab"><h2>Código de WhatsApp</h2><p>Le mandamos un código de 6 números al WhatsApp que termina en ${esc(paso.final)}. Vence en ${MIN_CODIGO} minutos.</p></div>
 ${error ? `<div class="err" role="alert">${esc(error)}</div>` : ""}
@@ -259,7 +231,6 @@ ${error ? `<div class="err" role="alert">${esc(error)}</div>` : ""}${aviso ? `<d
 ${google ? `<div class="o"><span>o</span></div><a class="g" href="/panel/google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar con Google</a>` : ""}
 </form>
 <small class="pie">¿Olvidó su contraseña? Pídale al dueño que se la cambie.</small>`}
-<div class="candado"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Conexión cifrada · Casa Digital</div>
 </main></div>
 </body></html>`;
 }
