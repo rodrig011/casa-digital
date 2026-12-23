@@ -1368,7 +1368,7 @@ test("menú guardado del panel: la fecha de la pierna y la descripción salen de
   Object.assign(viejo, { precio: 330, desc: "vieja", encargo: { fecha: "2026-12-24", hasta: "2026-12-15" } });
   aplicarMenu(N, menuGuardadoCon(N, g));
   const p = N.items.find(i => i.id === "pierna");
-  assert.equal(p.encargo.hasta, "2026-12-22"); assert.equal(p.precio, 330); assert.match(p.desc, /HORNEADA/);
+  assert.equal(p.encargo.hasta, "2026-12-28"); assert.equal(p.precio, 330); assert.match(p.desc, /HORNEADA/);
 });
 
 test("menú guardado en el panel: un producto nuevo del archivo (chiles rellenos) igual aparece", () => {
@@ -1422,18 +1422,18 @@ test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local
   try {
     const de = { From: "whatsapp:+50499990011" };
     assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "quiero 2 libras de chicharrón" })).xml), /Ahorita estamos saturados, llegue al local\./);
-    assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "el 24 están en san pedro?" })).xml), /El 24 de diciembre solo hay pierna de cerdo en San Pedro Sula.*8773-1971/s);
+    assert.match(textoDe((await post(ctx, "/whatsapp", { ...de, Body: "el 24 están en san pedro?" })).xml), /El 24 de diciembre ya se cerró, también en San Pedro Sula.*8773-1971/s);
     assert.equal(ctx.app.locals.store.pedidos.length, 0);
   } finally { ctx.srv.close(); }
 });
 
-test("derivar con extra: si preguntan por San Pedro el 31, el bot dice que ese día solo es Tegucigalpa", () => {
+test("derivar con extra: si preguntan por San Pedro el 31 o el 24, el bot dice lo que hay ese día y da el número de San Pedro", () => {
   const { derivarPor } = require("./negocio");
   const N = preparar(leerCSP());
-  assert.match(derivarPor(N, "el 31 van a estar en SPS?").mensaje, /^El 31 de diciembre solo vamos a vender en Tegucigalpa.*Este número es de Tegucigalpa.*8773-1971/);
+  assert.match(derivarPor(N, "el 31 van a estar en SPS?").mensaje, /^El 31 de diciembre sí hay pierna por encargo en San Pedro Sula también.*Este número es de Tegucigalpa.*8773-1971/);
   assert.doesNotMatch(derivarPor(N, "están en san pedro este sábado?").mensaje, /31|24/);
-  assert.match(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /^El 24 de diciembre solo hay pierna de cerdo en San Pedro Sula/);
-  assert.doesNotMatch(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /31/);
+  assert.match(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /^El 24 de diciembre ya se cerró, también en San Pedro Sula/);
+  assert.doesNotMatch(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /sí hay pierna por encargo/);
 });
 
 test("panel: Descargar conversaciones baja lo que escribió cada cliente y lo que contestó el bot; sin sesión no", async () => {
@@ -1669,7 +1669,7 @@ test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra 
   assert.match(ult, /Para el jueves 31 de diciembre/); assert.match(ult, /Anticipo: \*L 960\* de L 1,920/);
   assert.equal(montoCobro(N2, [{ id: "pierna", subtotal: 1600 }]), 800);
   { const { ejecutar } = require("./ia"); assert.match(ejecutar(N2, "crear_pedido", { nombre: "Ana", productos: [{ id: "pierna", cantidad: 5 }], fecha: "2026-12-31", direccion: "Col. Palmira" }, { now: NOW }).error, /solo para recoger/); }
-  ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo", "Confirmar pedido"], new Date("2026-12-23T09:00:00-06:00")));
+  ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo", "Confirmar pedido"], new Date("2026-12-29T09:00:00-06:00")));
   assert.match(ult, /Ya se cerraron los pedidos de Pierna/);
   ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo y 1 cerdito chuko", "Confirmar pedido"]));
   assert.match(ult, /se pide en un pedido aparte/);
