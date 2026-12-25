@@ -2534,6 +2534,8 @@ test("finanzas: gastos, cierre de caja y costos se guardan y se validan", () => 
   assert.equal(fz.guardarCierre({ fecha: "2026-12-20", mostradorEfectivo: "500", contado: "1480", esperado: 1500 })["2026-12-20"].contado, 1480);
   const c = fz.guardarCostos({ costos: { pollo: "72", fantasma: 5, vacio: "" }, isv18: ["cerveza", "fantasma"] }, ["pollo", "cerveza", "vacio"]);
   assert.deepEqual(c, { costos: { pollo: 72 }, isv18: ["cerveza"] });
+  const r = fz.resumen();
+  assert.equal(r.hoy, "2026-12-20"); assert.equal(r.cierresUltimos7[0].diferencia, -20); assert.equal(r.platosConCosto, 1); assert.equal(r.facturacion.puedeEmitirFacturas, false);
 });
 
 test("finanzas: las rutas piden sesión, guardan desde el panel y entran en el respaldo", async () => {
@@ -2562,6 +2564,9 @@ test("finanzas: las rutas piden sesión, guardan desde el panel y entran en el r
     assert.ok(seg.eventos.some(e => e.evento === "factura" && /CV-000001/.test(e.como)));
     const pan = await (await fetch(ctx.base + "/panel", { headers: { Cookie: cookie } })).text();
     assert.match(pan, /pintarFinanzas/); assert.match(pan, /COMPROBANTE DE VENTA/);
+  } finally { ctx.srv.close(); }
+});
+
 // ---------- Clia, la asistente del panel ----------
 test("Clia: contesta con datos de solo lectura, sin teléfonos, con sesión, mismo sitio y tope diario", async () => {
   const { tools: cliaTools } = require("./clia");
