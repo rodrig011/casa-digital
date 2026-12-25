@@ -313,3 +313,16 @@ En Stripe: Developers > Webhooks > Add endpoint, URL `https://<servicio>.onrende
 - En el correo, los botones apuntan a `https://<bot>/c/<id>/ir/<enlace>`: anota el clic y lleva al enlace del archivo, nunca a otro lado.
 - La apertura se anota cuando el correo carga `https://<bot>/c/<id>/imagen.png`, que lleva a la imagen del encabezado. Tiene que ir como imagen remota: el conector de Gmail las quita en los borradores, así que en Gmail se mete con **Insertar foto > Dirección web (URL)**. Apple Mail y Gmail precargan imágenes, así que "abierto" puede salir sin que lo lea; el clic sí es la persona.
 - Se ve en `https://<bot>/correos`. Si ya entró al panel con un correo de `CORREOS_USUARIOS` (por defecto rodrigo.herrera@clientiatech.com), lo ve sin clave; si no, pide la clave `CORREOS_CLAVE` (si no está, `LEADS_TOKEN`). El dueño del restaurante no lo ve. Se guarda en `DATA_DIR/correos.json`, cifrado, solo fechas.
+
+## 15. Finanzas y Facturas
+
+El panel trae dos secciones nuevas para el dueño (archivo `finanzas.js`, datos en `DATA_DIR/finanzas.json`, cifrados con `DATA_KEY` y dentro del respaldo):
+
+- **Finanzas:** ventas de hoy, 7 días, el mes o el mes pasado comparadas con el periodo anterior; ventas por día; estado de resultados (ventas, ISV incluido, costo de la comida, gastos y lo que le queda); cómo le pagaron; los platos que más le dejan; el ISV cobrado; **cierre de caja** (ventas de mostrador, efectivo contado y la diferencia); **gastos** por categoría; **costo de cada plato** y qué productos pagan ISV 18 %. Botón «Descargar para el contador» (CSV con ventas, gastos y facturas).
+- **Facturas:** nueva factura (desde cero o con «Facturar» en un pedido), consumidor final o con RTN, ISV 15 %, 18 % o exento, descuento, total en letras, imprimir o guardar PDF, anular con motivo.
+- **Regla del SAR:** solo sale «FACTURA» cuando el dueño llenó sus datos del SAR (razón social, RTN, dirección, CAI, 000-001-01, rango, fecha límite) **y** confirmó que el SAR autorizó ese CAI para emitir desde un sistema. Si no, el panel hace «COMPROBANTE DE VENTA» con su propia numeración (CV-000001) y la leyenda «sin valor fiscal». No emite fuera del rango ni después de la fecha límite. Antes de usarlo con un cliente, que lo revise su contador.
+- Para esconderlas en un negocio: `"finanzas": false` en su archivo `negocios/<cliente>.json`.
+
+### Panel de demostración
+
+`npm run demo-panel` arma `panel/demo/dist/panel.html`, que se publica en https://clientiatech.com/demos/panel.html. Es el mismo panel con un restaurante inventado («Fogón del Valle», `panel/demo/negocio-demo.json`): `simulador.js` contesta las rutas dentro de la página con pedidos de ejemplo generados a la hora del que mira, y Finanzas y Facturas usan la lógica real de `finanzas.js`. Nada sale de la página ni se guarda. Después de cambiar el panel, vuelva a correr `npm run demo-panel` y suba el resultado.

@@ -45,6 +45,7 @@ const { createTranscriptor } = require("./transcribir");
 const { crearRespaldo } = require("./respaldo");
 const { createSuscripcion } = require("./suscripcion");
 const { createCorreos, cargarCorreos } = require("./correos");
+const { createFinanzas, montarFinanzas } = require("./finanzas");
 const { createClia, montarClia } = require("./clia");
 
 const on = v => /^(1|true|on|si|sí|yes)$/i.test(String(v || "").trim());
@@ -831,7 +832,12 @@ function createApp(cfg = loadConfig(), deps = {}) {
     google: { ...(cfg.google || {}), base: cfg.publicUrl }, ...(deps.googleFetch ? { fetch: deps.googleFetch } : {}) });
   const sinSesion = (req, res) => { if (panel.usuarioDe(req)) return false; res.status(401).json({ error: "sin sesión" }); return true; };
   // Clia: contesta dudas del panel y preguntas sobre los datos, solo lectura (clia.js)
-  const clia = "clia" in deps ? deps.clia : (cfg.cliaKey || deps.cliaClient) ? createClia({ negocio, pedidos: () => store.pedidos, uso, apiKey: cfg.cliaKey, client: deps.cliaClient, file: cfg.dataDir ? path.join(cfg.dataDir, "clia.json") : null, cifra,
+  // Finanzas y facturas del dueño (finanzas.js): gastos, cierre de caja, costos y facturas, guardados en DATA_DIR
+  const finanzas = createFinanzas({ archivo: cfg.dataDir ? path.join(cfg.dataDir, "finanzas.json") : null, cifra, now, log });
+  app.locals.finanzas = finanzas;
+  montarFinanzas(app, { finanzas, sinSesion, usuarioDe: panel.usuarioDe, bitacora, idsMenu: () => (negocio.menu || []).flatMap(c => c.items.map(i => i.id)), log });
+
+  const clia = "clia" in deps ? deps.clia : (cfg.cliaKey || deps.cliaClient) ? createClia({ negocio, pedidos: () => store.pedidos, uso, fuentes: { finanzas: () => finanzas.resumen() }, apiKey: cfg.cliaKey, client: deps.cliaClient, file: cfg.dataDir ? path.join(cfg.dataDir, "clia.json") : null, cifra,
     limiteDia: cfg.cliaLimiteDia, limitePersona: cfg.cliaLimitePersona, now: () => now().getTime(), log }) : null;
   montarClia(app, { clia, usuarioDe: panel.usuarioDe, express, log });
 
@@ -936,7 +942,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (sinSesion(req, res)) return;
     res.set("Cache-Control", "no-store").json({ ...pruebaYUso(), nombre: negocio.nombre, color: negocio.color, logo: logoArchivo ? "/panel/logo" : "", whatsapp: meta ? "meta" : client ? "twilio" : "", moneda: negocio.moneda, cobro: negocio.cobro.activo, reservaciones: !!negocio.reservaciones,
       cupos: negocio.cupos ? { tandas: negocio.cupos.tandas, porTanda: negocio.cupos.porTanda, porSucursal: negocio.cupos.porSucursal, cierre: negocio.cupos.cierre, topes: negocio.cupos.topes, cerrados: negocio.cupos.cerrados, dias: fechasCupos(negocio, now(), true).map(f => ({ ...f, abierto: fechasCupos(negocio, now()).some(x => x.fecha === f.fecha) })) } : null,
-      sucursales: negocio.sucursales.map(({ id, nombre }) => ({ id, nombre })), menu: negocio.items.map(({ id, nombre, categoria, precio }) => ({ id, nombre, categoria, precio })), carta: cartaPanel(), repartidores: repartos.lista.map(({ id, nombre, sucursal, tel, activo }) => ({ id, nombre, sucursal, tel, activo: activo !== false })), ...(negocio.proveedores ? { proveedores: negocio.proveedores } : {}), domicilioPropio: !!(negocio.domicilio && negocio.domicilio.propio), modoIA: !!ia, ajustes: ajustesDe(negocio), usuario: panel.usuarioDe(req).nombre });
+      sucursales: negocio.sucursales.map(({ id, nombre }) => ({ id, nombre })), menu: negocio.items.map(({ id, nombre, categoria, precio }) => ({ id, nombre, categoria, precio })), carta: cartaPanel(), repartidores: repartos.lista.map(({ id, nombre, sucursal, tel, activo }) => ({ id, nombre, sucursal, tel, activo: activo !== false })), ...(negocio.proveedores ? { proveedores: negocio.proveedores } : {}), domicilioPropio: !!(negocio.domicilio && negocio.domicilio.propio), modoIA: !!ia, finanzas: negocio.finanzas !== false, ajustes: ajustesDe(negocio), usuario: panel.usuarioDe(req).nombre });
   });
   app.post("/api/pedidos/:n/estado", express.json({ limit: "2kb" }), (req, res) => {
     if (sinSesion(req, res)) return;
