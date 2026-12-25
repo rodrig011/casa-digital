@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Capacitación · Casa Digital</title>
+<style>
+@font-face{font-family:"Archivo";src:url(src/archivo.woff2) format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;}
+:root{--tinta:#0F0F0E;--papel:#EDEDEA;--gris:#8D8D87;--linea:#2A2A27;--acento:#FB4903;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--tinta);color:var(--papel);font-family:"Archivo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.capa{position:absolute;inset:0}
+/* encabezado */
+#cab{position:absolute;left:90px;right:90px;top:96px}
+#cab .k{font-size:34px;font-weight:500;color:var(--gris);letter-spacing:.01em}
+#cab h1{margin-top:14px;font-stretch:72%;font-weight:800;font-size:78px;line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+/* pantalla del panel */
+#ventana{position:absolute;left:90px;top:340px;width:900px;height:1180px;border-radius:44px;overflow:hidden;background:#0B0B0A;box-shadow:0 0 0 2px var(--linea)}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#cam img{position:absolute;left:0;top:0;width:390px;height:844px;display:block}
+#sombra{position:absolute;z-index:5;left:0;top:0;width:390px;height:844px;pointer-events:none}
+#aro{position:absolute;border:2.2px solid var(--acento);border-radius:9px;box-shadow:0 0 0 9999px rgba(0,0,0,.52)}
+#dedo{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 3px var(--acento),0 4px 12px rgba(0,0,0,.4)}
+#onda{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff}
+/* subtítulo */
+#sub{position:absolute;left:90px;right:90px;top:1568px;font-size:50px;line-height:1.24;font-weight:480;letter-spacing:-.005em;text-wrap:pretty}
+/* portada y cierre */
+.tarjeta{position:absolute;left:90px;right:90px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.tarjeta .k{font-size:38px;font-weight:500;color:var(--gris)}
+.tarjeta h2{margin-top:22px;font-stretch:68%;font-weight:800;font-size:138px;line-height:.93;letter-spacing:-.012em;text-wrap:balance}
+.tarjeta p{margin-top:44px;font-size:52px;line-height:1.24;font-weight:450;color:#CFCFCA;text-wrap:pretty}
+.tarjeta .num{font-variant-numeric:tabular-nums;color:var(--papel);font-weight:600}
+.firma{position:absolute;left:90px;right:90px;bottom:120px;display:flex;align-items:center;gap:22px;font-size:34px;color:var(--gris)}
+.firma img{width:44px;height:auto}
+.lema{margin-top:70px;font-stretch:80%;font-weight:700;font-size:64px;color:var(--papel)}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script>
+// CFG = { titulo, numero, de, escenas: [{ tipo, narra, img, foco, toque, t0, dur }] } lo pone render.mjs
+const S0 = 900 / 390, VW = 900, VH = 1180;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = x => { x = clamp(x, 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const salida = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+let CFG = null;
+
+// cámara de cada escena: zoom y centro, para que lo importante quede en medio de la ventana
+function camara(e) {
+  if (!e || e.tipo !== "panel") return { z: 1, cx: 195, cy: 422 };
+  const f = e.foco || e.toque;
+  // acerca solo cuando lo iluminado es chico (un botón), sin perder de vista la tarjeta entera
+  const z = e.foco && f.w < 230 && f.h < 120 ? 1.2 : 1;
+  const cy = f ? f.y + f.h / 2 : 300;
+  const cx = z > 1 ? 195 + (f.x + f.w / 2 - 195) * .5 : 195;
+  return { z, cx, cy };
+}
+function transformDe(c) {
+  const s = S0 * c.z, iw = 390 * s, ih = 844 * s;
+  const tx = clamp(VW / 2 - c.cx * s, VW - iw, 0), ty = clamp(VH / 2 - c.cy * s, VH - ih, 0);
+  return `translate(${tx}px,${ty}px) scale(${s})`;
+}
+const mezcla = (a, b, k) => ({ z: a.z + (b.z - a.z) * k, cx: a.cx + (b.cx - a.cx) * k, cy: a.cy + (b.cy - a.cy) * k });
+
+window.cargar = cfg => {
+  CFG = cfg;
+  const panelIdx = cfg.escenas.map((e, i) => e.tipo === "panel" ? i : -1).filter(i => i >= 0);
+  document.getElementById("raiz").innerHTML = `
+    <div class="capa" id="vPanel">
+      <div id="cab"><div class="k">Capacitación · Video ${cfg.numero} de ${cfg.de}</div><h1>${esc(cfg.titulo)}</h1></div>
+      <div id="ventana"><div id="cam">${panelIdx.map(i => `<img id="im${i}" src="${cfg.base}/${cfg.escenas[i].img}" style="opacity:0">`).join("")}
+        <div id="sombra"><div id="aro" style="opacity:0"></div><div id="onda" style="opacity:0"></div><div id="dedo" style="opacity:0"></div></div></div></div>
+      <div id="sub"></div>
+    </div>
+    <div class="capa" id="vTitulo"><div class="tarjeta"><div class="k">Capacitación · Video ${cfg.numero} de ${cfg.de}</div><h2>${esc(cfg.titulo)}</h2><p id="tNarra"></p></div>
+      <div class="firma"><img src="src/clientia.svg" alt="">Casa Digital by Clientia Tech</div></div>
+    <div class="capa" id="vCierre"><div class="tarjeta"><div class="k">¿Le quedó alguna duda?</div><h2>Escríbanos por WhatsApp</h2>
+      <p><span class="num">+1 (765) 543-4251</span><br>Lunes a sábado, 8 a. m. a 8 p. m.</p><div class="lema">De hondureños, para hondureños.</div></div>
+      <div class="firma"><img src="src/clientia.svg" alt="">Casa Digital by Clientia Tech</div></div>`;
+  return Promise.all([...document.images].map(im => im.decode().catch(() => {})));
+};
+
+window.seek = t => {
+  const E = CFG.escenas;
+  let i = E.findIndex(e => t < e.t0 + e.dur); if (i < 0) i = E.length - 1;
+  const e = E[i], lt = t - e.t0;
+  const vis = { vPanel: e.tipo === "panel", vTitulo: e.tipo === "titulo", vCierre: e.tipo === "cierre" };
+  // fundido entre tipos de escena distintos
+  const prev = E[i - 1], ent = prev && prev.tipo !== e.tipo ? salida(lt / .45) : 1;
+  for (const [id, on] of Object.entries(vis)) {
+    const el = document.getElementById(id);
+    el.style.opacity = on ? ent : (prev && id === { panel: "vPanel", titulo: "vTitulo", cierre: "vCierre" }[prev.tipo] && ent < 1 ? 1 - ent : 0);
+    el.style.transform = on ? `translateY(${(1 - ent) * 40}px)` : "none";
+  }
+  if (e.tipo === "titulo") document.getElementById("tNarra").textContent = e.narra;
+  if (e.tipo !== "panel") return;
+
+  // imagen: fundido corto desde la escena anterior
+  const pPrev = prev && prev.tipo === "panel" ? i - 1 : -1;
+  const k = pPrev >= 0 ? salida(lt / .35) : 1;
+  document.querySelectorAll("#cam img").forEach(im => {
+    const n = +im.id.slice(2);
+    im.style.opacity = n === i ? k : n === pPrev ? 1 : 0;
+    im.style.zIndex = n === i ? 2 : 1;
+  });
+  // cámara: viaja desde la de la escena anterior
+  const c = pPrev >= 0 ? mezcla(camara(prev), camara(e), ease(lt / .8)) : camara(e);
+  document.getElementById("cam").style.transform = transformDe(c);
+  // foco: aro y sombra
+  const aro = document.getElementById("aro"), f = e.foco;
+  if (f) {
+    const a = salida((lt - .55) / .4), pad = 5;
+    Object.assign(aro.style, { left: f.x - pad + "px", top: f.y - pad + "px", width: f.w + 2 * pad + "px", height: f.h + 2 * pad + "px", opacity: a,
+      transform: `scale(${1.04 - .04 * a})` });
+  } else aro.style.opacity = 0;
+  // dedo: toca al final de la escena
+  const dedo = document.getElementById("dedo"), onda = document.getElementById("onda"), q = e.toque;
+  if (q) {
+    const tt = lt - (e.dur - 1.0);
+    const x = q.x + q.w / 2, y = q.y + q.h / 2;
+    const ap = salida(tt / .25), pr = tt > .3 && tt < .5 ? .82 : 1;
+    Object.assign(dedo.style, { left: x + "px", top: y + "px", opacity: tt < 0 ? 0 : tt > .85 ? Math.max(0, 1 - (tt - .85) / .15) : ap,
+      transform: `translateY(${(1 - ap) * 18}px) scale(${pr})` });
+    const r = clamp((tt - .35) / .5, 0, 1);
+    Object.assign(onda.style, { left: x + "px", top: y + "px", opacity: tt > .35 ? (1 - r) * .9 : 0, transform: `scale(${1 + r * 2.2})` });
+  } else { dedo.style.opacity = 0; onda.style.opacity = 0; }
+  // subtítulo
+  const sub = document.getElementById("sub");
+  if (sub.dataset.i !== String(i)) { sub.dataset.i = i; sub.textContent = e.narra; }
+  const sa = salida(lt / .3);
+  sub.style.opacity = sa; sub.style.transform = `translateY(${(1 - sa) * 14}px)`;
+};
+window.READY = true;
+</script>
+</body>
+</html>
