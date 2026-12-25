@@ -2472,3 +2472,95 @@ test("cupos.sinVenta: no ofrece días en ese rango, aunque el panel guarde la co
   assert.ok(f.every(x => x > "2027-01-17"), f.join(","));
   assert.equal(f[0], "2027-01-22");
 });
+
+// ---------- finanzas y facturas (finanzas.js) ----------
+test("facturas: cuentas con ISV incluido (15 y 18 %), descuento repartido y total en letras", () => {
+  const { calcularFactura, lempirasEnLetras } = require("./finanzas");
+  const c = calcularFactura([{ nombre: "Carne asada", cantidad: 2, precio: 240, isv: 15 }, { nombre: "Cerveza", cantidad: 2, precio: 60, isv: 18 }, { nombre: "Agua", cantidad: 1, precio: 20, isv: 0 }]);
+  assert.equal(c.total, 620); assert.equal(c.gravado15, 417.39); assert.equal(c.isv15, 62.61); assert.equal(c.gravado18, 101.69); assert.equal(c.isv18, 18.31); assert.equal(c.exento, 20);
+  assert.equal(+(c.gravado15 + c.isv15 + c.gravado18 + c.isv18 + c.exento).toFixed(2), 620);
+  const d = calcularFactura([{ nombre: "A", cantidad: 1, precio: 100, isv: 15 }, { nombre: "B", cantidad: 1, precio: 100, isv: 15 }], 50);
+  assert.equal(d.total, 150); assert.equal(d.descuento, 50); assert.equal(+(d.gravado15 + d.isv15).toFixed(2), 150);
+  assert.equal(lempirasEnLetras(1230.5), "Mil doscientos treinta lempiras con 50/100");
+  assert.equal(lempirasEnLetras(21), "Veintiún lempiras con 00/100");
+  assert.equal(lempirasEnLetras(1), "Un lempira con 00/100");
+  assert.equal(lempirasEnLetras(100), "Cien lempiras con 00/100");
+  assert.equal(lempirasEnLetras(251000.07), "Doscientos cincuenta y un mil lempiras con 07/100");
+});
+
+test("facturas: sin datos del SAR solo comprobantes sin valor fiscal; con CAI numera dentro del rango y no pasa la fecha límite", () => {
+  const { createFinanzas } = require("./finanzas");
+  let reloj = new Date("2026-12-20T15:00:00Z");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fin-")), archivo = path.join(dir, "finanzas.json");
+  const fz = createFinanzas({ archivo, now: () => reloj });
+  const linea = [{ nombre: "Pollo", cantidad: 1, precio: 195, isv: 15 }];
+  const cv = fz.emitir({ lineas: linea });
+  assert.equal(cv.fiscal, false); assert.equal(cv.num, "CV-000001"); assert.equal(cv.cliente, "Consumidor final");
+  assert.ok(fz.todo().falta.length);
+  assert.throws(() => fz.guardarFiscal({ rtn: "123" }), /14 números/);
+  assert.throws(() => fz.guardarFiscal({ cai: "ABC" }), /CAI/);
+  const sar = { razonSocial: "Ejemplo S. de R.L.", rtn: "0801-1990-123456", direccion: "Tegucigalpa", cai: "1a2b3c-4d5e6f-a1b2c3-d4e5f6-0a1b2c-3d", establecimiento: "000", punto: "001", tipo: "01", desde: 1, hasta: 2, fechaLimite: "2026-12-31" };
+  assert.ok(fz.guardarFiscal(sar).falta.some(x => /autorizó/.test(x)), "sin confirmar la autorización del SAR no es factura");
+  assert.deepEqual(fz.guardarFiscal({ ...sar, autorizado: true }).falta, []);
+  const f1 = fz.emitir({ lineas: linea, cliente: "Inversiones Ejemplo", rtn: "08011990123457" });
+  assert.equal(f1.fiscal, true); assert.equal(f1.num, "000-001-01-00000001"); assert.equal(f1.emisor.cai, "1A2B3C-4D5E6F-A1B2C3-D4E5F6-0A1B2C-3D"); assert.equal(f1.emisor.rango, "000-001-01-00000001 al 000-001-01-00000002");
+  assert.throws(() => fz.emitir({ lineas: linea, rtn: "0801" }), /14 números/);
+  assert.equal(fz.emitir({ lineas: linea }).num, "000-001-01-00000002");
+  assert.throws(() => fz.emitir({ lineas: linea }), /Se terminaron los números/);
+  assert.throws(() => fz.guardarFiscal({ ...sar, autorizado: true, hasta: 1 }), /rango termina antes/);
+  fz.guardarFiscal({ ...sar, autorizado: true, hasta: 10 });
+  reloj = new Date("2027-01-02T15:00:00Z");
+  assert.throws(() => fz.emitir({ lineas: linea }), /venció/);
+  assert.throws(() => fz.anular(f1.num, ""), /por qué/);
+  assert.equal(fz.anular(f1.num, "RTN equivocado", "Dueño").anulada.motivo, "RTN equivocado");
+  assert.throws(() => fz.anular(f1.num, "otra vez"), /ya estaba anulada/);
+  // it survives a restart
+  const otra = createFinanzas({ archivo, now: () => reloj });
+  assert.equal(otra.todo().facturas.length, 3); assert.ok(otra.todo().facturas[1].anulada);
+  assert.throws(() => otra.emitir({ lineas: [{ nombre: "", cantidad: 1, precio: 10, isv: 15 }] }), /nombre/);
+  assert.throws(() => otra.emitir({ lineas: [{ nombre: "X", cantidad: 1, precio: 10, isv: 12 }] }), /Revise/);
+});
+
+test("finanzas: gastos, cierre de caja y costos se guardan y se validan", () => {
+  const { createFinanzas } = require("./finanzas");
+  const fz = createFinanzas({ archivo: null, now: () => new Date("2026-12-20T15:00:00Z") });
+  assert.throws(() => fz.agregarGasto({ fecha: "2026-12-20", categoria: "Gas", monto: "abc" }), /monto/);
+  assert.throws(() => fz.agregarGasto({ fecha: "2026-12-20", categoria: "Viajes", monto: 10 }), /categoría/);
+  const g = fz.agregarGasto({ fecha: "2026-12-20", categoria: "Gas", monto: "L 1,250.50", descripcion: "Tambo" });
+  assert.equal(g[0].monto, 1250.5);
+  assert.equal(fz.borrarGasto(g[0].id).length, 0);
+  assert.throws(() => fz.guardarCierre({ fecha: "2026-12-21", contado: 10 }), /no ha pasado/);
+  assert.throws(() => fz.guardarCierre({ fecha: "2026-12-20" }), /contó/);
+  assert.equal(fz.guardarCierre({ fecha: "2026-12-20", mostradorEfectivo: "500", contado: "1480", esperado: 1500 })["2026-12-20"].contado, 1480);
+  const c = fz.guardarCostos({ costos: { pollo: "72", fantasma: 5, vacio: "" }, isv18: ["cerveza", "fantasma"] }, ["pollo", "cerveza", "vacio"]);
+  assert.deepEqual(c, { costos: { pollo: 72 }, isv18: ["cerveza"] });
+});
+
+test("finanzas: las rutas piden sesión, guardan desde el panel y entran en el respaldo", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const ctx = await montar(dir);
+  try {
+    assert.equal((await fetch(ctx.base + "/api/finanzas")).status, 401);
+    assert.equal((await fetch(ctx.base + "/api/facturas", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 401);
+    const cookie = await entrar(ctx), h = { Cookie: cookie, "Content-Type": "application/json" };
+    const ini = await (await fetch(ctx.base + "/api/finanzas", { headers: h })).json();
+    assert.deepEqual(ini.gastos, []); assert.ok(ini.falta.length); assert.ok(ini.categorias.includes("Planilla"));
+    const g = await fetch(ctx.base + "/api/finanzas/gastos", { method: "POST", headers: h, body: JSON.stringify({ fecha: "2026-10-17", categoria: "Alquiler", monto: 15000 }) });
+    assert.equal(g.status, 200); assert.equal((await g.json()).gastos[0].por, "Dueño");
+    const mal = await fetch(ctx.base + "/api/finanzas/gastos", { method: "POST", headers: h, body: JSON.stringify({ fecha: "2026-10-17", categoria: "Alquiler", monto: 0 }) });
+    assert.equal(mal.status, 400); assert.match((await mal.json()).error, /monto/);
+    const ajeno = await fetch(ctx.base + "/api/finanzas/gastos", { method: "POST", headers: { ...h, Origin: "https://otro.sitio" }, body: JSON.stringify({ fecha: "2026-10-17", categoria: "Gas", monto: 1 }) });
+    assert.equal(ajeno.status, 403);
+    const cs = await (await fetch(ctx.base + "/api/finanzas/costos", { method: "POST", headers: h, body: JSON.stringify({ costos: { c3: 60, inventado: 9 } }) })).json();
+    assert.deepEqual(cs.costos, { c3: 60 });
+    const f = await (await fetch(ctx.base + "/api/facturas", { method: "POST", headers: h, body: JSON.stringify({ lineas: [{ nombre: "Combo 3 piezas", cantidad: 2, precio: 150, isv: 15 }], metodo: "tarjeta" }) })).json();
+    assert.equal(f.num, "CV-000001"); assert.equal(f.total, 300); assert.equal(f.metodo, "tarjeta"); assert.equal(f.por, "Dueño");
+    assert.ok(fs.existsSync(path.join(dir, "finanzas.json")));
+    const { crearRespaldo } = require("./respaldo");
+    assert.ok(crearRespaldo(dir, NOW).archivos["finanzas.json"], "el respaldo lleva las facturas");
+    const seg = await (await fetch(ctx.base + "/api/seguridad", { headers: h })).json();
+    assert.ok(seg.eventos.some(e => e.evento === "factura" && /CV-000001/.test(e.como)));
+    const pan = await (await fetch(ctx.base + "/panel", { headers: { Cookie: cookie } })).text();
+    assert.match(pan, /pintarFinanzas/); assert.match(pan, /COMPROBANTE DE VENTA/);
+  } finally { ctx.srv.close(); }
+});

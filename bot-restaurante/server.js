@@ -44,6 +44,7 @@ const { createTranscriptor } = require("./transcribir");
 const { crearRespaldo } = require("./respaldo");
 const { createSuscripcion } = require("./suscripcion");
 const { createCorreos, cargarCorreos } = require("./correos");
+const { createFinanzas, montarFinanzas } = require("./finanzas");
 
 const on = v => /^(1|true|on|si|sí|yes)$/i.test(String(v || "").trim());
 const ESTADOS = ["por_pagar", "nuevo", "cocina", "listo", "en_camino", "por_envio", "entregado", "no_vino", "cancelado", "atendido", "por_confirmar", "confirmada", "sin_cupo", "en_espera"];
@@ -1085,6 +1086,11 @@ function createApp(cfg = loadConfig(), deps = {}) {
 ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.color)};color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:12px">Volver a WhatsApp</a>` : ""}
 </main></body></html>`);
   });
+
+  // Finanzas y facturas del dueño (finanzas.js): gastos, cierre de caja, costos y facturas, guardados en DATA_DIR
+  const finanzas = createFinanzas({ archivo: cfg.dataDir ? path.join(cfg.dataDir, "finanzas.json") : null, cifra, now, log });
+  app.locals.finanzas = finanzas;
+  montarFinanzas(app, { finanzas, sinSesion, usuarioDe: panel.usuarioDe, bitacora, idsMenu: () => (negocio.menu || []).flatMap(c => c.items.map(i => i.id)), log });
 
   if (cfg.demoIA && (cfg.demoKey || deps.demoClient)) {
     montarDemo(app, { negocio: cargarNegocio("negocios/ejemplo.json"), apiKey: cfg.demoKey, model: cfg.anthropicModel, client: deps.demoClient, origenes: cfg.demoOrigenes, porVisitante: cfg.demoPorVisitante, porDia: cfg.demoPorDia, log });
