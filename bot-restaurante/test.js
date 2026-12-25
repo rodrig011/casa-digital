@@ -2472,3 +2472,68 @@ test("cupos.sinVenta: no ofrece días en ese rango, aunque el panel guarde la co
   assert.ok(f.every(x => x > "2027-01-17"), f.join(","));
   assert.equal(f[0], "2027-01-22");
 });
+
+// ---------- Clia, la asistente del panel ----------
+test("Clia: contesta con datos de solo lectura, sin teléfonos, con sesión, mismo sitio y tope diario", async () => {
+  const { tools: cliaTools } = require("./clia");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-clia-"));
+  const llamadas = [];
+  const cliaClient = { messages: { create: async req => {
+    llamadas.push(JSON.parse(JSON.stringify(req)));
+    if (llamadas.length % 2 === 1) return { stop_reason: "tool_use", usage: { input_tokens: 100, output_tokens: 10 }, content: [{ type: "tool_use", id: "t" + llamadas.length, name: "ventas", input: { desde: "2026-10-17", hasta: "2026-10-17" } }] };
+    return { stop_reason: "end_turn", usage: { input_tokens: 120, output_tokens: 20 }, content: [{ type: "text", text: "Hoy vendió **L 355** en 1 pedido." }] };
+  } } };
+  const ctx = await montar(dir, { cliaLimiteDia: 40, cliaLimitePersona: 2 }, { cliaClient });
+  try {
+    // a real order, so the tool has something to read
+    for (const Body of ["Hola", "2", "Zona Norte", "2 x2, 5", "Confirmar pedido", "Lo antes posible", "María López"]) await post(ctx, "/whatsapp", { From: "whatsapp:+50498765432", Body, NumMedia: "0" });
+    await ctx.app.locals.idle();
+
+    assert.equal((await fetch(ctx.base + "/api/clia")).status, 401);
+    assert.equal((await fetch(ctx.base + "/panel/clia.js")).status, 401);
+    assert.equal((await fetch(ctx.base + "/api/clia", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"pregunta":"hola"}' })).status, 401);
+    const cookie = await entrar(ctx);
+    const js = await fetch(ctx.base + "/panel/clia.js", { headers: { Cookie: cookie } });
+    assert.equal(js.status, 200); assert.match(js.headers.get("content-type"), /javascript/);
+    assert.match(await (await fetch(ctx.base + "/panel", { headers: { Cookie: cookie } })).text(), /<script src="\/panel\/clia\.js"/);
+    assert.deepEqual(await (await fetch(ctx.base + "/api/clia", { headers: { Cookie: cookie } })).json(), { activo: true, nombre: "Clia", quedan: 2, limite: 2 });
+
+    const pide = (pregunta, extra = {}) => fetch(ctx.base + "/api/clia", { method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json", ...extra }, body: JSON.stringify({ pregunta, historial: [{ rol: "clia", texto: "Hola" }, { rol: "yo", texto: "una antes" }, { rol: "clia", texto: "respuesta antes" }] }) });
+    assert.equal((await pide("¿cuánto vendí?", { Origin: "https://otro.sitio" })).status, 403);
+    const r = await pide("¿cuánto vendí hoy?");
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { respuesta: "Hoy vendió **L 355** en 1 pedido.", quedan: 1 });
+
+    // what Claude got: the panel guide, history starting at a user turn, and the sales without phone numbers
+    assert.match(llamadas[0].system[0].text, /Usted solo puede VER/);
+    assert.match(llamadas[0].system[0].text, /Editar menú/);
+    assert.equal(llamadas[0].messages[0].role, "user"); assert.equal(llamadas[0].messages.at(-1).content, "¿cuánto vendí hoy?");
+    const resultado = JSON.parse(llamadas[1].messages.at(-1).content[0].content);
+    assert.equal(resultado.total, 355); assert.equal(resultado.pedidos, 1);
+    assert.equal(resultado.masPedido[0].producto, "Combo 3 piezas");
+    assert.doesNotMatch(JSON.stringify(llamadas), /98765432/, "ningún teléfono de cliente llega a Claude");
+
+    // only reading tools
+    const nombres = cliaTools(preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8"))), []).map(t => t.name);
+    assert.deepEqual(nombres, ["ventas", "buscar_pedidos", "ver_menu", "ver_configuracion", "por_atender", "mensajes_bot"]);
+
+    // the cap per person, and it does not touch the WhatsApp bot's meter
+    assert.equal((await pide("otra")).status, 200);
+    const tope = await pide("una más");
+    assert.equal(tope.status, 429); assert.match((await tope.json()).error, /preguntas de hoy/);
+    assert.equal(llamadas.length, 4, "pasado el tope no se llama a Claude");
+    const uso = await (await fetch(ctx.base + "/api/uso", { headers: { Cookie: cookie } })).json();
+    assert.equal(uso.iaTurnos, 0, "Clia no suma al medidor del bot");
+    assert.ok(fs.existsSync(path.join(dir, "clia.json")));
+  } finally { ctx.srv.close(); }
+});
+
+test("Clia: sin llave de Claude queda apagada y lo dice", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-clia-"));
+  const ctx = await montar(dir);
+  try {
+    const cookie = await entrar(ctx);
+    assert.deepEqual(await (await fetch(ctx.base + "/api/clia", { headers: { Cookie: cookie } })).json(), { activo: false, nombre: "Clia" });
+    assert.equal((await fetch(ctx.base + "/api/clia", { method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: '{"pregunta":"hola"}' })).status, 503);
+  } finally { ctx.srv.close(); }
+});
