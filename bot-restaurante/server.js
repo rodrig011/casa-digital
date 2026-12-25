@@ -7,6 +7,7 @@
 //   POST /api/pedidos/:n/estado    { estado } por_pagar | nuevo | cocina | listo | entregado | no_vino | cancelado | atendido (sesión del panel)
 //   GET  /api/respaldo             respaldo de los datos, cifrados (Bearer <LEADS_TOKEN> o sesión del panel; ver respaldo.js)
 //   GET  /api/negocio              menú y sucursales para el panel (sesión del panel)
+//   GET|POST /api/clia             Clia, la asistente del panel: dudas y datos, solo lectura (clia.js, sesión del panel)
 //   POST /stripe                   aviso de Stripe de la mensualidad del cliente (suscripcion.js): sin pago, el bot se apaga tras la gracia
 //   POST /pagos/aviso/:n?t=        aviso de la pasarela de pago (Tilopay webhook_url); el pago se confirma consultando la API
 //   GET  /pagos/listo/:n?t=        a donde vuelve el cliente después de pagar con tarjeta
@@ -45,6 +46,7 @@ const { crearRespaldo } = require("./respaldo");
 const { createSuscripcion } = require("./suscripcion");
 const { createCorreos, cargarCorreos } = require("./correos");
 const { createFinanzas, montarFinanzas } = require("./finanzas");
+const { createClia, montarClia } = require("./clia");
 
 const on = v => /^(1|true|on|si|sí|yes)$/i.test(String(v || "").trim());
 const ESTADOS = ["por_pagar", "nuevo", "cocina", "listo", "en_camino", "por_envio", "entregado", "no_vino", "cancelado", "atendido", "por_confirmar", "confirmada", "sin_cupo", "en_espera"];
@@ -83,6 +85,10 @@ function loadConfig(env = process.env) {
     // modo IA (Claude): solo si hay clave y BOT_IA no es "off"
     anthropicKey: /^off$/i.test(String(env.BOT_IA || "").trim()) ? "" : env.ANTHROPIC_API_KEY || "",
     anthropicModel: env.ANTHROPIC_MODEL || MODELO,
+    // Clia, la asistente del panel (clia.js): aparte del bot, con su propio tope. CLIA=off la apaga
+    cliaKey: /^off$/i.test(String(env.CLIA || "").trim()) ? "" : env.ANTHROPIC_API_KEY || "",
+    cliaLimiteDia: +env.CLIA_LIMITE_DIA || 40,
+    cliaLimitePersona: +env.CLIA_LIMITE_PERSONA || 25,
     // pago con tarjeta (opcional): cuenta de comercio del restaurante en la pasarela
     pasarela: { proveedor: (env.PAGOS_PASARELA || "").trim().toLowerCase(), usuario: env.TILOPAY_API_USER || "", clave: env.TILOPAY_API_PASSWORD || "", key: env.TILOPAY_KEY || "", moneda: env.PAGOS_MONEDA || "HNL" },
     instalacionPagada: on(env.INSTALACION_PAGADA),   // the installation fee was paid: no notice, no cut (see negocio.instalacion)
@@ -825,6 +831,15 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const panel = montarPanel(app, { secret: cfg.panelSecret, usuarios, archivoPanel: path.join(__dirname, "panel", "panel.html"), archivoSesiones: cfg.dataDir ? path.join(cfg.dataDir, "sesiones-cerradas.json") : null, marca: negocio.nombre, color: negocio.color, logo: negocio.logo ? "/panel/logo" : "", log, enviarCodigo: deps.enviarCodigo || enviarCodigo, bitacora: bitacora.anotar,
     google: { ...(cfg.google || {}), base: cfg.publicUrl }, ...(deps.googleFetch ? { fetch: deps.googleFetch } : {}) });
   const sinSesion = (req, res) => { if (panel.usuarioDe(req)) return false; res.status(401).json({ error: "sin sesión" }); return true; };
+  // Clia: contesta dudas del panel y preguntas sobre los datos, solo lectura (clia.js)
+  // Finanzas y facturas del dueño (finanzas.js): gastos, cierre de caja, costos y facturas, guardados en DATA_DIR
+  const finanzas = createFinanzas({ archivo: cfg.dataDir ? path.join(cfg.dataDir, "finanzas.json") : null, cifra, now, log });
+  app.locals.finanzas = finanzas;
+  montarFinanzas(app, { finanzas, sinSesion, usuarioDe: panel.usuarioDe, bitacora, idsMenu: () => (negocio.menu || []).flatMap(c => c.items.map(i => i.id)), log });
+
+  const clia = "clia" in deps ? deps.clia : (cfg.cliaKey || deps.cliaClient) ? createClia({ negocio, pedidos: () => store.pedidos, uso, fuentes: { finanzas: () => finanzas.resumen() }, apiKey: cfg.cliaKey, client: deps.cliaClient, file: cfg.dataDir ? path.join(cfg.dataDir, "clia.json") : null, cifra,
+    limiteDia: cfg.cliaLimiteDia, limitePersona: cfg.cliaLimitePersona, now: () => now().getTime(), log }) : null;
+  montarClia(app, { clia, usuarioDe: panel.usuarioDe, express, log });
 
   app.get("/api/pedidos", (req, res) => {
     res.set("Cache-Control", "no-store");
@@ -1086,11 +1101,6 @@ function createApp(cfg = loadConfig(), deps = {}) {
 ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.color)};color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:12px">Volver a WhatsApp</a>` : ""}
 </main></body></html>`);
   });
-
-  // Finanzas y facturas del dueño (finanzas.js): gastos, cierre de caja, costos y facturas, guardados en DATA_DIR
-  const finanzas = createFinanzas({ archivo: cfg.dataDir ? path.join(cfg.dataDir, "finanzas.json") : null, cifra, now, log });
-  app.locals.finanzas = finanzas;
-  montarFinanzas(app, { finanzas, sinSesion, usuarioDe: panel.usuarioDe, bitacora, idsMenu: () => (negocio.menu || []).flatMap(c => c.items.map(i => i.id)), log });
 
   if (cfg.demoIA && (cfg.demoKey || deps.demoClient)) {
     montarDemo(app, { negocio: cargarNegocio("negocios/ejemplo.json"), apiKey: cfg.demoKey, model: cfg.anthropicModel, client: deps.demoClient, origenes: cfg.demoOrigenes, porVisitante: cfg.demoPorVisitante, porDia: cfg.demoPorDia, log });

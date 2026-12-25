@@ -193,7 +193,22 @@ function createFinanzas({ archivo, cifra, now = () => new Date(), log = () => {}
     guardar(); return fac;
   }
   const todo = () => ({ gastos: D.gastos, cierres: D.cierres, costos: D.costos, isv18: D.isv18, fiscal: D.fiscal, falta: faltaFiscal(D.fiscal), siguiente: faltaFiscal(D.fiscal).length ? null : numFiscal(D.fiscal, siguienteFiscal()), facturas: D.facturas.slice(-2000), categorias: CATEGORIAS });
-  return { todo, agregarGasto, borrarGasto, guardarCierre, guardarCostos, guardarFiscal, emitir, anular, datos: () => D };
+  // a short summary for Clia (the panel's helper): this month and the last one, never the whole invoice list
+  function resumen() {
+    const hoy = hoyHN(), mes = hoy.slice(0, 7), mesAnt = new Date(Date.parse(mes + "-01T12:00:00Z") - 864e5).toISOString().slice(0, 7);
+    const deMes = (m, xs, f) => xs.filter(x => f(x).slice(0, 7) === m);
+    const porCat = gs => gs.reduce((a, g) => (a[g.categoria] = r2((a[g.categoria] || 0) + g.monto), a), {});
+    const facs = m => deMes(m, D.facturas.filter(z => !z.anulada), z => new Date(z.fecha).toLocaleDateString("en-CA", { timeZone: "America/Tegucigalpa" }));
+    const falta = faltaFiscal(D.fiscal);
+    return {
+      hoy, gastos: { [mes]: porCat(deMes(mes, D.gastos, g => g.fecha)), [mesAnt]: porCat(deMes(mesAnt, D.gastos, g => g.fecha)) },
+      cierresUltimos7: Object.entries(D.cierres).sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 7).map(([fecha, c]) => ({ fecha, mostrador: r2(c.mostradorEfectivo + c.mostradorTarjeta), debiaHaber: c.esperado, contado: c.contado, diferencia: r2(c.contado - c.esperado) })),
+      platosConCosto: Object.keys(D.costos).length, productosIsv18: D.isv18,
+      facturacion: { puedeEmitirFacturas: !falta.length, falta, proximoNumero: falta.length ? null : numFiscal(D.fiscal, siguienteFiscal()), fechaLimite: D.fiscal.fechaLimite || null, rangoHasta: D.fiscal.hasta || null },
+      facturas: { [mes]: { cantidad: facs(mes).length, total: r2(facs(mes).reduce((a, z) => a + z.total, 0)) }, [mesAnt]: { cantidad: facs(mesAnt).length, total: r2(facs(mesAnt).reduce((a, z) => a + z.total, 0)) }, ultimas: D.facturas.slice(-5).map(z => ({ num: z.num, fecha: z.fecha, cliente: z.cliente, total: z.total, anulada: !!z.anulada })) },
+    };
+  }
+  return { resumen, todo, agregarGasto, borrarGasto, guardarCierre, guardarCostos, guardarFiscal, emitir, anular, datos: () => D };
 }
 
 // the routes, behind the panel session; every change goes to the security log
