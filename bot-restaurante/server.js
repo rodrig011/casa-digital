@@ -837,7 +837,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   app.locals.finanzas = finanzas;
   montarFinanzas(app, { finanzas, sinSesion, usuarioDe: panel.usuarioDe, bitacora, idsMenu: () => (negocio.menu || []).flatMap(c => c.items.map(i => i.id)), log });
 
-  const clia = "clia" in deps ? deps.clia : (cfg.cliaKey || deps.cliaClient) ? createClia({ negocio, pedidos: () => store.pedidos, uso, fuentes: { finanzas: () => finanzas.resumen() }, apiKey: cfg.cliaKey, client: deps.cliaClient, file: cfg.dataDir ? path.join(cfg.dataDir, "clia.json") : null, cifra,
+  const clia = "clia" in deps ? deps.clia : (cfg.cliaKey || deps.cliaClient) ? createClia({ negocio, pedidos: () => store.pedidos, uso, fuentes: negocio.finanzas !== false ? { finanzas: () => finanzas.resumen() } : {}, apiKey: cfg.cliaKey, client: deps.cliaClient, file: cfg.dataDir ? path.join(cfg.dataDir, "clia.json") : null, cifra,
     limiteDia: cfg.cliaLimiteDia, limitePersona: cfg.cliaLimitePersona, now: () => now().getTime(), log }) : null;
   montarClia(app, { clia, usuarioDe: panel.usuarioDe, express, log });
 
