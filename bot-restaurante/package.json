@@ -11,7 +11,8 @@
     "start": "node server.js",
     "test": "node --test test.js",
     "usuario": "node usuarios.js",
-    "revisar": "node revisar.js"
+    "revisar": "node revisar.js",
+    "demo-panel": "node panel/demo/build.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.131.0",

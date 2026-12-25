@@ -4,7 +4,7 @@ name: Página Clientia Tech
 on:
   push:
     branches: [main]
-    paths: ["clientia-tech/**", "steelworks/dist/steelworks-panel.html", "con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo.html", "con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo-panel.html", "loca-luna/demo/dist/loca-luna.html", "loca-luna/demo/dist/loca-luna-panel.html", "loca-luna/demo/dist/*.jpg", "pedir/dist/**", "con-sabor-a-pueblo/correo-fin-prueba/**", "con-sabor-a-pueblo/correo-1-dia/encabezado.png", "con-sabor-a-pueblo/correo-hoy/encabezado.png", ".github/workflows/pagina-clientia.yml"]
+    paths: ["clientia-tech/**", "steelworks/dist/steelworks-panel.html", "con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo.html", "con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo-panel.html", "loca-luna/demo/dist/loca-luna.html", "loca-luna/demo/dist/loca-luna-panel.html", "loca-luna/demo/dist/*.jpg", "pedir/dist/**", "bot-restaurante/panel/demo/dist/panel.html", "con-sabor-a-pueblo/correo-fin-prueba/**", "con-sabor-a-pueblo/correo-1-dia/encabezado.png", "con-sabor-a-pueblo/correo-hoy/encabezado.png", ".github/workflows/pagina-clientia.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +28,7 @@ jobs:
           cp clientia-tech/index.html clientia-tech/terminos.html clientia-tech/privacidad.html clientia-tech/cookies.html clientia-tech/reembolsos.html clientia-tech/legal.html clientia-tech/prueba.html clientia-tech/prueba-ibm.html clientia-tech/og.png clientia-tech/pedidos-por-whatsapp-restaurantes.html clientia-tech/robots.txt clientia-tech/sitemap.xml clientia-tech/conectar-whatsapp.html _sitio/
           mkdir -p _sitio/demos
           cp steelworks/dist/steelworks-panel.html _sitio/demos/steelworks-panel.html
+          cp bot-restaurante/panel/demo/dist/panel.html _sitio/demos/panel.html
           cp con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo.html _sitio/demos/con-sabor-a-pueblo.html
           cp con-sabor-a-pueblo/demo/dist/con-sabor-a-pueblo-panel.html _sitio/demos/con-sabor-a-pueblo-panel.html
           cp loca-luna/demo/dist/loca-luna.html _sitio/demos/loca-luna.html

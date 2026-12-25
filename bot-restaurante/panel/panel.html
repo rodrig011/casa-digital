@@ -371,7 +371,7 @@ tr.apagado td{color:var(--tx3)}tr.apagado b{font-weight:500}
 .graf .barras::before,.graf .barras::after{content:"";position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}.graf .barras::before{top:0}.graf .barras::after{top:50%}
 .graf .barras i{display:block;height:var(--v);min-height:2px;border-radius:3px 3px 0 0;background:var(--tx3);opacity:.55;position:relative;transition:opacity .15s}
 .graf .barras i.en{background:var(--brand);opacity:1}.graf .barras i.hoy{background:var(--brand2);opacity:1}
-.graf .barras i.most{box-shadow:inset 0 calc(var(--m) * -1) 0 color-mix(in srgb,var(--card) 45%,transparent)}
+.graf .barras i.most{background:linear-gradient(to bottom,color-mix(in srgb,var(--brand) 50%,var(--card)) 0 var(--m),var(--brand) var(--m))}.graf .barras i.most.hoy{background:linear-gradient(to bottom,color-mix(in srgb,var(--brand2) 50%,var(--card)) 0 var(--m),var(--brand2) var(--m))}
 @media (hover:hover) and (pointer:fine){.graf .barras i:hover{opacity:.85}}
 .graf .ejes{display:flex;justify-content:space-between;font-size:12px;color:var(--tx3);margin-top:6px;font-variant-numeric:tabular-nums}
 .graf .tope{position:absolute;top:-2px;right:0;font-size:11.5px;color:var(--tx3);transform:translateY(-100%);font-variant-numeric:tabular-nums}
@@ -414,14 +414,16 @@ tr.apagado td{color:var(--tx3)}tr.apagado b{font-weight:500}
 .papel.anulada .marca-agua span{color:rgba(201,39,27,.2)}
 .papel .aviso-fiscal{margin-top:10px;padding:8px 10px;border-radius:6px;background:#FFF2D6;color:#7A4E00;font-size:11px;font-weight:600}
 #imprimir{display:none}
+small.tel.solo-cel{display:none}
 @media print{
   @page{size:letter;margin:12mm}
   body{background:#fff!important;padding:0!important}
   body > *:not(#imprimir){display:none!important}
-  #imprimir{display:block}#imprimir .papel{box-shadow:none;border-radius:0;padding:0}
+  #imprimir{display:block}#imprimir .papel{box-shadow:none;border-radius:0;padding:0;font-size:12.5px}
+  #imprimir .papel .pc{flex-direction:row}#imprimir .papel .tipo{text-align:right}#imprimir .papel .sar,#imprimir .papel .cli{grid-template-columns:1.4fr 1fr 1fr}#imprimir .papel .pie-f{grid-template-columns:1fr 250px}
 }
 @media (max-width:1180px) and (min-width:901px){.fin-g{grid-template-columns:1fr}}
-@media (max-width:900px){
+@media screen and (max-width:900px){
   .fin-g{grid-template-columns:1fr}.graf .barras{height:130px;gap:2px}
   .form-g{grid-template-columns:1fr 1fr}.form-g .ancho2{grid-column:1/-1}.form-g input,.form-g select,.fac-ed input,.fac-ed select,.fiscal input,.fiscal select{height:46px;font-size:16px}
   .fiscal{grid-template-columns:1fr 1fr}.fiscal .dos{grid-column:1/-1}
@@ -429,6 +431,8 @@ tr.apagado td{color:var(--tx3)}tr.apagado b{font-weight:500}
   .papel{padding:18px 16px;font-size:12px}.papel .pc{flex-direction:column}.papel .tipo{text-align:left}.papel .sar,.papel .cli{grid-template-columns:1fr 1fr}.papel .pie-f{grid-template-columns:1fr}
   .lineas-f tr[data-l]{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}.lineas-f tr[data-l] td{border:0;padding:0}.lineas-f tr[data-l] td:first-child{grid-column:1/-1}.lineas-f tr.cab{display:none}
   .lineas-f input[data-k=cantidad],.lineas-f input[data-k=precio],.lineas-f select{width:100%}
+  .lineas-f td[data-t]::before{content:attr(data-t);display:block;font:500 12px var(--sans);color:var(--tx3);margin:0 0 4px 2px}
+  small.tel.solo-cel{display:block}
 }
 </style>
 </head>
@@ -1149,8 +1153,8 @@ async function otroRepartidor(n, b) {
 let F = null, finCargando = false, finPeriodo = "mes", finAviso = "", finError = "", costosEdit = null, fiscalAbierto = false, facBusca = "";
 let facEdit = null, facVer = null, facError = "", facEmitiendo = false, anulando = false;
 try { finPeriodo = localStorage.getItem("finPeriodo") || "mes"; } catch {}
-const L2 = n => "L " + (+n || 0).toLocaleString("es-HN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const L0 = n => L(Math.round(+n || 0));
+const L2 = n => (+n < 0 ? "−L " : "L ") + Math.abs(+n || 0).toLocaleString("es-HN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const L0 = n => { const x = Math.round(+n || 0); return x < 0 ? "−" + L(-x) : L(x); };
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const VENDIDO = p => p.tipo === "pedido" && !["cancelado", "por_pagar", "por_envio", "no_vino", "en_espera"].includes(p.estado);
 const sumaDias = (f, n) => new Date(Date.parse(f + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
@@ -1366,7 +1370,7 @@ function pintarFacturas(v) {
   v.innerHTML = `${N.demo ? `<div class="demo-cinta"><span>Panel de demostración: los datos del SAR son de ejemplo y cada documento sale marcado «sin valor fiscal».</span></div>` : ""}
     ${finAviso ? `<p class="ayuda ok" role="status">✓ ${esc(finAviso)}</p>` : ""}${finError ? `<p class="ayuda error" role="alert">${esc(finError)}</p>` : ""}
     ${listo ? (diasLim < 0 || !quedan ? `<p class="ayuda error">${diasLim < 0 ? `Su CAI venció el ${esc(fechaLarga(f.fechaLimite))}.` : "Se terminaron los números del rango."} Pida un CAI nuevo al SAR y cámbielo en <b>Datos del SAR</b>. Mientras tanto no se pueden emitir facturas.</p>` : diasLim <= 30 || quedan <= Math.max(20, total * .1) ? `<p class="ayuda alerta">${diasLim <= 30 ? `Su CAI vence en ${diasLim} ${diasLim === 1 ? "día" : "días"}.` : ""} ${quedan <= Math.max(20, total * .1) ? `Quedan ${quedan} números del rango.` : ""} Pida el próximo al SAR con tiempo.</p>` : "")
-      : `<p class="ayuda alerta"><b>Todavía no emite facturas con valor fiscal.</b> Para eso faltan sus datos del SAR: ${esc(F.falta.join(", "))}. Mientras tanto el panel hace <b>comprobantes de venta</b>, que dicen claramente «sin valor fiscal».</p>`}
+      : `<p class="ayuda alerta"><b>Todavía no emite facturas con valor fiscal.</b> Para eso faltan ${F.falta.length > 2 ? "sus datos del SAR (CAI, RTN, rango autorizado y fecha límite)" : esc(F.falta.join(" y "))}: llénelos en <b>Datos del SAR</b>. Mientras tanto el panel hace <b>comprobantes de venta</b>, que dicen claramente «sin valor fiscal».</p>`}
     <div class="kpis">
       <div class="card kpi"><b>${delMes.length}</b><span>${listo ? "Facturas" : "Comprobantes"} de ${MESES_L[+mes.slice(5) - 1]}</span></div>
       <div class="card kpi"><b>${L0(delMes.reduce((a, x) => a + x.total, 0))}</b><span>Total facturado</span></div>
@@ -1438,7 +1442,7 @@ function pintarDoc() {
         <div class="card">${H("Productos", "menu")}
           <div class="grupo-f" style="padding-bottom:4px"><label class="ancho">Llenar desde un pedido<select id="fe-pedido"><option value="">Escoger un pedido (opcional)</option>${recientes.map(p => `<option value="${esc(p.n)}" ${p.n === e.pedido ? "selected" : ""}>${esc(p.n)} · ${esc(p.nombre || "Sin nombre")} · ${esc(L(p.total))}</option>`).join("")}</select></label></div>
           <datalist id="fe-menu">${N.menu.map(i => `<option value="${esc(i.nombre)}">`).join("")}</datalist>
-          <table class="lineas-f"><tr class="cab"><th>Producto</th><th class="r">Cant.</th><th class="r">Precio c/u</th><th>ISV</th><th></th></tr>${e.lineas.map((l, i) => `<tr data-l="${i}"><td><input data-k="nombre" list="fe-menu" value="${esc(l.nombre)}" placeholder="Producto" aria-label="Producto"></td><td><input data-k="cantidad" inputmode="decimal" value="${esc(l.cantidad)}" aria-label="Cantidad"></td><td><input data-k="precio" inputmode="decimal" value="${esc(l.precio)}" placeholder="0.00" aria-label="Precio con ISV"></td><td><select data-k="isv" aria-label="ISV"><option value="15" ${+l.isv === 15 ? "selected" : ""}>15 %</option><option value="18" ${+l.isv === 18 ? "selected" : ""}>18 %</option><option value="0" ${+l.isv === 0 ? "selected" : ""}>Exento</option></select></td><td><button class="btn ic quitar" data-quitar="${i}" aria-label="Quitar" ${e.lineas.length < 2 ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>`).join("")}</table>
+          <table class="lineas-f"><tr class="cab"><th>Producto</th><th class="r">Cant.</th><th class="r">Precio c/u</th><th>ISV</th><th></th></tr>${e.lineas.map((l, i) => `<tr data-l="${i}"><td><input data-k="nombre" list="fe-menu" value="${esc(l.nombre)}" placeholder="Producto" aria-label="Producto"></td><td data-t="Cantidad"><input data-k="cantidad" inputmode="decimal" value="${esc(l.cantidad)}" aria-label="Cantidad"></td><td data-t="Precio con ISV"><input data-k="precio" inputmode="decimal" value="${esc(l.precio)}" placeholder="0.00" aria-label="Precio con ISV"></td><td data-t="ISV"><select data-k="isv" aria-label="ISV"><option value="15" ${+l.isv === 15 ? "selected" : ""}>15 %</option><option value="18" ${+l.isv === 18 ? "selected" : ""}>18 %</option><option value="0" ${+l.isv === 0 ? "selected" : ""}>Exento</option></select></td><td data-t=" "><button class="btn ic quitar" data-quitar="${i}" aria-label="Quitar" ${e.lineas.length < 2 ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>`).join("")}</table>
           <div class="agregar"><button class="btn sm" id="fe-mas">+ Agregar producto</button></div>
           <div class="totales-f" id="fe-tot"></div>
         </div>
@@ -1496,7 +1500,7 @@ function papelHTML(d) {
     ${marca ? `<div class="marca-agua" aria-hidden="true"><span>${marca}</span></div>` : ""}
     <div class="pc"><div class="em">${N.logo ? `<img src="${esc(N.logo)}" alt="">` : ""}<div><b>${esc(e.nombreComercial || N.nombre)}</b><small>${esc(e.razonSocial || "")}${e.rtn ? ` · RTN ${esc(rtnTxt(e.rtn))}` : ""}</small><small>${esc(e.direccion || "")}</small><small>${[e.telefono, e.correo].filter(Boolean).map(esc).join(" · ")}</small></div></div>
       <div class="tipo"><h3>${d.fiscal ? "FACTURA" : "COMPROBANTE DE VENTA"}</h3><div class="nf">N.º ${esc(d.num)}</div><small>Fecha: ${esc(new Date(d.fecha).toLocaleString("es-HN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Tegucigalpa" }))}</small></div></div>
-    ${d.fiscal ? `<div class="sar"><span><b>CAI</b><span class="mono">${esc(e.cai)}</span></span><span><b>Rango autorizado</b><span class="mono">${esc(e.rango)}</span></span><span><b>Fecha límite de emisión</b>${esc(e.fechaLimite.split("-").reverse().join("/"))}</span></div>` : ""}
+    ${d.fiscal ? `<div class="sar"><span><b>CAI</b><span class="mono">${esc(e.cai)}</span></span><span><b>Rango autorizado</b><span class="mono">${esc(e.rango).replace(" al ", "<br>al ")}</span></span><span><b>Fecha límite de emisión</b>${esc(e.fechaLimite.split("-").reverse().join("/"))}</span></div>` : ""}
     <div class="cli"><span><b>Cliente</b>${esc(d.cliente)}${d.direccion ? `<br>${esc(d.direccion)}` : ""}</span><span><b>RTN del cliente</b>${d.rtn ? esc(rtnTxt(d.rtn)) : "Consumidor final"}</span><span><b>Forma de pago</b>${esc(METODO_TXT[d.metodo] || "")}${d.pedido ? `<br><small style="color:#7A756D">Pedido ${esc(d.pedido)}</small>` : ""}</span></div>
     <table><tr><th class="r" style="width:48px">Cant.</th><th>Descripción</th><th class="r">Precio unit.</th><th class="r">ISV</th><th class="r">Total</th></tr>${d.lineas.map(l => `<tr><td class="r">${esc(l.cantidad)}</td><td>${esc(l.nombre)}</td><td class="r num">${L2(l.precio)}</td><td class="r">${l.isv ? l.isv + " %" : "Exento"}</td><td class="r num">${L2(l.total)}</td></tr>`).join("")}</table>
     <div class="pie-f"><div><div class="letras"><b>Total en letras</b>${esc(d.letras)}</div>
