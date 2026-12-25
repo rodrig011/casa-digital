@@ -321,7 +321,7 @@ El panel trae dos secciones nuevas para el dueño (archivo `finanzas.js`, datos 
 - **Finanzas:** ventas de hoy, 7 días, el mes o el mes pasado comparadas con el periodo anterior; ventas por día; estado de resultados (ventas, ISV incluido, costo de la comida, gastos y lo que le queda); cómo le pagaron; los platos que más le dejan; el ISV cobrado; **cierre de caja** (ventas de mostrador, efectivo contado y la diferencia); **gastos** por categoría; **costo de cada plato** y qué productos pagan ISV 18 %. Botón «Descargar para el contador» (CSV con ventas, gastos y facturas).
 - **Facturas:** nueva factura (desde cero o con «Facturar» en un pedido), consumidor final o con RTN, ISV 15 %, 18 % o exento, descuento, total en letras, imprimir o guardar PDF, anular con motivo.
 - **Regla del SAR:** solo sale «FACTURA» cuando el dueño llenó sus datos del SAR (razón social, RTN, dirección, CAI, 000-001-01, rango, fecha límite) **y** confirmó que el SAR autorizó ese CAI para emitir desde un sistema. Si no, el panel hace «COMPROBANTE DE VENTA» con su propia numeración (CV-000001) y la leyenda «sin valor fiscal». No emite fuera del rango ni después de la fecha límite. Antes de usarlo con un cliente, que lo revise su contador.
-- Para esconderlas en un negocio: `"finanzas": false` en `/api/negocio` (todavía no hay interruptor; se agrega si un cliente lo pide).
+- Para esconderlas en un negocio: `"finanzas": false` en su archivo `negocios/<cliente>.json`.
 
 ### Panel de demostración
 
