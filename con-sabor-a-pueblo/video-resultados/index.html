@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Con Sabor a Pueblo · resultados de la prueba gratuita</title>
+<style>
+@font-face{font-family:"Jakarta";src:url(src/jakarta.woff2) format("woff2-variations");font-weight:200 800;}
+:root{
+  --sol:#F0B229;            /* el amarillo de su logo */
+  --tinta:#14110C; --luz:#F7F3EA; --gris:#6E675B; --gris-n:#A39C8E;
+  --verde:#25D366;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--luz);}
+body{font-family:"Jakarta",sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;}
+
+.fondo{position:absolute;inset:0;overflow:hidden;}
+#luz{background:radial-gradient(ellipse 70% 55% at 50% 48%,#FFFDF8 0%,#F7F3EA 55%,#E9E2D2 100%);}
+.mancha{position:absolute;left:0;top:0;background:var(--sol);filter:blur(30px);opacity:.75;}
+#noche{background:#0F0D0A;opacity:0;}
+#noche .puntos{position:absolute;inset:-60px;background:radial-gradient(circle,rgba(240,178,41,.5) 0 2.5px,transparent 3px) 0 0/46px 46px;opacity:.14;-webkit-mask:radial-gradient(ellipse 70% 60% at 50% 50%,#000 20%,transparent 100%);}
+#noche .halo{position:absolute;width:1500px;height:1500px;left:-210px;top:900px;border-radius:50%;background:radial-gradient(circle,rgba(240,178,41,.6) 0%,rgba(240,178,41,.22) 36%,rgba(240,178,41,0) 68%);}
+#noche .halo.b{width:900px;height:900px;left:560px;top:-420px;opacity:.5;}
+
+.scene{position:absolute;inset:0;visibility:hidden;will-change:transform;}
+.cam{position:absolute;inset:0;transform-origin:0 0;}
+.D{color:#fff;}
+.t{position:absolute;left:84px;right:84px;text-align:center;font-weight:750;font-size:88px;line-height:1.08;letter-spacing:-.03em;text-wrap:balance;}
+.t.s{font-size:52px;font-weight:550;letter-spacing:-.015em;line-height:1.22;}
+.w{display:inline-block;white-space:pre;}
+.L em{font-style:normal;background:linear-gradient(var(--sol),var(--sol)) no-repeat 0 0/calc(var(--k,1)*100%) 100%;border-radius:.16em;padding:0 .14em;margin:0 -.04em;display:inline-block;}
+.D em{font-style:normal;color:var(--sol);display:inline-block;}
+.nota{position:absolute;left:84px;right:84px;top:1770px;text-align:center;font-size:30px;font-weight:500;line-height:1.3;color:var(--gris);}
+.D .nota{color:var(--gris-n);}
+.carta{position:absolute;background:#fff;border-radius:40px;box-shadow:0 50px 90px -40px rgba(30,20,5,.35);overflow:hidden;}
+.D .carta{box-shadow:0 60px 120px -30px rgba(0,0,0,.8);}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:800;letter-spacing:-.05em;line-height:1;}
+.D .big{color:var(--sol);}
+
+/* 1 · portada */
+#foto1{left:90px;top:250px;width:900px;height:833px;border-radius:48px;}
+#foto1 img{width:900px;height:833px;object-fit:cover;display:block;}
+#logo1{left:420px;top:960px;width:240px;height:240px;border-radius:50%;background:#fff;padding:10px;box-shadow:0 30px 60px -20px rgba(30,20,5,.5);}
+#logo1 img{width:220px;height:220px;display:block;}
+#s1 .t{top:1270px;font-size:80px;}
+#s1 .t.s{top:1530px;}
+/* 2 · 33 días */
+#s2 .big{top:520px;font-size:460px;}
+#s2 .t{top:1060px;}
+#s2 .t.s{top:1220px;color:#D9D2C3;}
+/* 3 · respuestas */
+#s3 .t{top:260px;}
+#s3 .big{top:700px;font-size:300px;}
+#s3 .t.s{top:1100px;}
+#burbujas{position:absolute;left:0;right:0;top:1300px;height:380px;}
+.bb{position:absolute;padding:20px 28px;border-radius:26px;border-top-left-radius:8px;background:#fff;font-size:34px;font-weight:550;box-shadow:0 20px 40px -20px rgba(30,20,5,.3);white-space:nowrap;}
+/* 4 · 349 en 48 horas */
+#s4 .t{top:200px;}
+#s4 .big{top:470px;font-size:300px;}
+#puntos4{position:absolute;left:198px;top:850px;width:684px;height:684px;}
+#puntos4 i{position:absolute;width:27px;height:27px;border-radius:50%;background:var(--sol);}
+#s4 .t.s{top:1580px;font-size:44px;color:#D9D2C3;}
+/* 5 · sin contestar */
+#s5 .t{top:200px;}
+#chats5{left:120px;top:470px;width:840px;border-radius:40px;padding:14px 40px;}
+.fila{display:flex;align-items:center;gap:26px;padding:24px 0;font-size:38px;font-weight:550;}
+.fila+.fila{box-shadow:0 -2px 0 #EFEAE0;}
+.fila .av{flex:none;width:72px;height:72px;border-radius:50%;background:#E9E2D2;}
+.fila .tx{flex:1;}
+.fila .tx small{display:block;font-size:30px;font-weight:500;color:var(--gris);margin-top:4px;}
+.fila .vv{flex:none;width:64px;height:40px;}
+#cero5{top:1170px;font-size:330px;}
+#s5 .lbl{top:1500px;}
+/* 6 · horas */
+#s6 .t{top:230px;}
+#reloj{position:absolute;left:240px;top:540px;width:600px;height:600px;}
+#s6 .big{top:700px;font-size:230px;}
+#s6 .big small{display:block;font-size:64px;letter-spacing:-.02em;font-weight:700;margin-top:10px;color:#fff;}
+#s6 .t.s{top:1260px;color:#D9D2C3;}
+/* 7 · avisos */
+#s7 .t{top:200px;}
+#aviso7{left:84px;top:680px;width:912px;border-radius:40px;padding:40px 44px;display:flex;gap:30px;align-items:flex-start;}
+#aviso7 .ic{flex:none;width:96px;height:96px;border-radius:26px;background:var(--verde);display:grid;place-items:center;}
+#aviso7 b{display:block;font-size:36px;font-weight:750;margin-bottom:10px;}
+#aviso7 span{font-size:40px;font-weight:500;line-height:1.3;display:block;}
+#aviso7 small{display:block;margin-top:18px;font-size:30px;font-weight:600;color:var(--gris);}
+#s7 .big{top:1170px;font-size:280px;color:var(--tinta);}
+#s7 .t.s{top:1470px;}
+/* 8 · tiktok */
+#s8 .t{top:190px;}
+#com8{left:120px;top:520px;width:840px;border-radius:34px;padding:30px 36px;display:flex;gap:24px;align-items:flex-start;background:#1C1A16;color:#fff;}
+#com8 .av{flex:none;width:72px;height:72px;border-radius:50%;background:#3A362E;}
+#com8 small{display:block;font-size:28px;color:#A39C8E;font-weight:550;margin-bottom:6px;}
+#com8 span{font-size:42px;font-weight:550;position:relative;}
+#raya8{position:absolute;left:-6px;right:-6px;top:52%;height:6px;border-radius:3px;background:var(--sol);transform-origin:0 50%;}
+#barras{position:absolute;left:120px;top:700px;width:840px;height:620px;}
+.barra{position:absolute;bottom:120px;width:300px;border-radius:26px 26px 8px 8px;background:#3A362E;}
+.barra.a{left:60px;} .barra.b{left:480px;background:var(--sol);}
+.bn{position:absolute;top:0;width:300px;text-align:center;font-size:150px;font-weight:800;letter-spacing:-.04em;}
+.bl{position:absolute;bottom:-10px;width:340px !important;margin-left:-20px;width:300px;text-align:center;font-size:36px;font-weight:600;color:#D9D2C3;line-height:1.25;}
+#s8 .t.s{top:1460px;color:#D9D2C3;}
+/* 9 · a toda hora */
+#s9 .t{top:300px;}
+#horas9{position:absolute;left:84px;right:84px;top:720px;display:flex;flex-direction:column;gap:30px;}
+.hr{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:34px;padding:34px 44px;font-size:50px;font-weight:700;letter-spacing:-.02em;box-shadow:0 30px 60px -30px rgba(30,20,5,.3);}
+.hr span{font-size:40px;font-weight:600;color:#0A8F4A;display:flex;align-items:center;gap:14px;}
+/* 10 · cierre */
+#s10 .top{position:absolute;left:0;right:0;top:420px;display:flex;justify-content:center;align-items:center;gap:40px;}
+#s10 .lg{width:220px;height:220px;border-radius:50%;background:#fff;padding:10px;}
+#s10 .lg img{width:200px;height:200px;display:block;}
+#s10 .x{font-size:80px;font-weight:300;color:#A39C8E;}
+#s10 .ct{width:190px;height:190px;display:grid;place-items:center;}
+#s10 .ct img{width:150px;}
+#s10 .t{top:820px;font-size:100px;}
+#s10 .t.s{top:1120px;font-size:54px;color:#D9D2C3;}
+#s10 .by{position:absolute;left:0;right:0;top:1560px;display:flex;justify-content:center;align-items:center;gap:24px;font-size:42px;font-weight:500;color:#D9D2C3;}
+#s10 .by img{width:64px;height:74px;}
+#s10 .by b{font-weight:750;color:#fff;}
+</style>
+</head>
+<body>
+<div class="fondo" id="luz"><div class="mancha" id="m1"></div><div class="mancha" id="m2"></div><div class="mancha" id="m3"></div><div class="mancha" id="m4"></div></div>
+<div class="fondo" id="noche"><div class="puntos" id="puntos"></div><div class="halo" id="h1"></div><div class="halo b" id="h2"></div></div>
+
+<section class="scene L" id="s1"><div class="cam">
+  <div class="carta" id="foto1"><img src="src/foto-chicharron.jpg" alt=""></div>
+  <div class="carta" id="logo1"><img src="src/logo-sabor.svg" alt=""></div>
+  <div class="t" data-w="0.6">Miremos cómo le fue a Con Sabor a Pueblo en esta <em>prueba gratuita.</em></div>
+</div></section>
+
+<section class="scene D" id="s2"><div class="cam">
+  <div class="big" id="n2">0</div>
+  <div class="t" data-w="0.9">días con el asistente</div>
+  <div class="t s" data-w="1.5">contestando el WhatsApp de Con Sabor a Pueblo, del 18 de noviembre al 20 de diciembre.</div>
+</div></section>
+
+<section class="scene L" id="s3"><div class="cam">
+  <div class="t" data-w="0.3">El asistente mandó</div>
+  <div class="big" id="n3">0</div>
+  <div class="t s" data-w="2.2">respuestas. Mensajes que usted <em>no tuvo que escribir.</em></div>
+  <div id="burbujas">
+    <div class="bb" style="left:110px;top:0">¿Qué precio tiene la pierna?</div>
+    <div class="bb" style="left:470px;top:110px">¿Dónde están en Tegus?</div>
+    <div class="bb" style="left:160px;top:220px">¿Abren el viernes?</div>
+    <div class="bb" style="left:560px;top:290px">¿Aceptan tarjeta?</div>
+  </div>
+</div><div class="nota">Cifra de Meta (WhatsApp), del 18 de noviembre al 20 de diciembre.</div></section>
+
+<section class="scene D" id="s4"><div class="cam">
+  <div class="t" data-w="0.3">En solo 48 horas atendió a</div>
+  <div class="big" id="n4">0</div>
+  <div id="puntos4"></div>
+  <div class="t s" data-w="1.6">clientes distintos, del jueves 3 al sábado 5 de diciembre.</div>
+</div><div class="nota">Registro de conversaciones del panel, bajado el 5 de diciembre.</div></section>
+
+<section class="scene L" id="s5"><div class="cam">
+  <div class="t" data-w="0.3">Clientes sin <em>respuesta:</em></div>
+  <div class="carta" id="chats5">
+    <div class="fila"><i class="av"></i><div class="tx">¿Hay chicharrón hoy?<small>Contestado</small></div><svg class="vv" viewBox="0 0 32 20"><path d="M2 11l5 5L18 4M13 15l1 1L26 4" fill="none" stroke="#34B7F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="fila"><i class="av"></i><div class="tx">¿A qué hora abren?<small>Contestado</small></div><svg class="vv" viewBox="0 0 32 20"><path d="M2 11l5 5L18 4M13 15l1 1L26 4" fill="none" stroke="#34B7F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="fila"><i class="av"></i><div class="tx">Quiero encargar una pierna<small>Contestado y pasado al dueño</small></div><svg class="vv" viewBox="0 0 32 20"><path d="M2 11l5 5L18 4M13 15l1 1L26 4" fill="none" stroke="#34B7F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="big" id="cero5">0</div>
+  <div class="t s lbl" data-w="2.6">Del 18 de noviembre al 20 de diciembre, <em>todos tuvieron respuesta.</em></div>
+</div><div class="nota">Si Meta no entregaba una respuesta, se la volvimos a mandar al cliente desde el panel. Mensajes de ejemplo arriba.</div></section>
+
+<section class="scene D" id="s6"><div class="cam">
+  <div class="t" data-w="0.3">Usted se ahorró unas</div>
+  <svg id="reloj" viewBox="0 0 600 600"><circle cx="300" cy="300" r="270" fill="none" stroke="#2A2720" stroke-width="26"/><circle id="arco" cx="300" cy="300" r="270" fill="none" stroke="#F0B229" stroke-width="26" stroke-linecap="round" stroke-dasharray="1696.5" stroke-dashoffset="1696.5" transform="rotate(-90 300 300)"/></svg>
+  <div class="big" id="n6">0<small>horas</small></div>
+  <div class="t s" data-w="1.9">contestando lo mismo una y otra vez. Ese tiempo fue para <em>cocinar y vender.</em></div>
+</div><div class="nota">Cálculo: 7,466 respuestas × 1 minuto cada una = 124 horas.</div></section>
+
+<section class="scene L" id="s7"><div class="cam">
+  <div class="t" data-w="0.3">Y cuando alguien quería encargar, se lo pasó <em>a usted</em> con el resumen.</div>
+  <div class="carta" id="aviso7"><div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1.1.1-1.7-.1-1.6-.5-3.5-1.5-5.3-4.2-1.3-1.9-1.3-3.3-.4-4.3.3-.4.7-.5 1-.5h.7c.2 0 .5 0 .7.6l.9 2.2c.1.2.1.4 0 .6l-.8 1c.7 1.3 1.8 2.3 3.2 2.9l.9-1.1c.2-.3.4-.3.7-.2l2.1 1c.3.1.4.3.4.4 0 .2 0 .4-.1.5z"/></svg></div>
+    <div><b>Cliente por atender · Tegucigalpa</b><span>Quiere pedir una pierna de cerdo para el 24 de diciembre (pierna horneada). Confirmar cantidad de libras, sucursal y nombre.</span><small>Aviso real del 7 de diciembre</small></div></div>
+  <div class="big" id="n7">0</div>
+  <div class="t s" data-w="2.2">avisos así, con lo que el cliente quería.</div>
+</div><div class="nota">Avisos del 18 de noviembre al 7 de diciembre. Sin datos del cliente.</div></section>
+
+<section class="scene L" id="s9"><div class="cam">
+  <div class="t" data-w="0.3">Contesta en segundos, <em>a cualquier hora.</em></div>
+  <div id="horas9">
+    <div class="hr">Sábado, 11:00 a. m.<span>✓ Contestado</span></div>
+    <div class="hr">Martes, 10:30 p. m.<span>✓ Contestado</span></div>
+    <div class="hr">Domingo, 7:00 a. m.<span>✓ Contestado</span></div>
+  </div>
+</div></section>
+
+<section class="scene D" id="s10"><div class="cam">
+  <div class="top" id="top10"><span class="lg"><img src="src/logo-sabor.svg" alt=""></span><span class="x">×</span><span class="ct"><img src="src/clientia.svg" alt=""></span></div>
+  <div class="t" data-w="0.5">De hondureños, <em>para hondureños.</em></div>
+  <div class="t s" data-w="1.6">Gracias por la confianza. Seguimos trabajando para que su WhatsApp trabaje por usted.</div>
+  <div class="by" id="by10"><img src="src/clientia.svg" alt=""><span><b>Casa Digital</b> by Clientia Tech</span></div>
+</div></section>
+
+<script>
+// "Better Times are Coming" (Mixkit), 120 BPM: un golpe cada 0.5 s, primer golpe en 0.14 s.
+// Motor de loca-luna/video-v4 (copiado de paparrandas/video): todo se calcula por cuadro a partir de t.
+const P0 = 0.14;
+const SC = [["s1",0,""],["s2",4.5,"foco"],["s3",9,"L"],["s4",15,"U"],["s5",20.5,"L"],["s6",26.5,"zoom"],["s7",32,"L"],["s9",38,"L"],["s10",42.5,"zoom"]]
+  .map(([id, a, tin]) => ({ id, a: P0 + a, tin }));
+const TOTAL = P0 + 48.5;
+SC.forEach((s, i) => s.b = i < SC.length - 1 ? SC[i + 1].a : TOTAL);
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, d) => cl((t - a) / d);
+const mix = (a, b, k) => a + (b - a) * k;
+const out = x => 1 - Math.pow(1 - x, 4);
+const out3 = x => 1 - Math.pow(1 - x, 3);
+const io = x => x < .5 ? 8 * x ** 4 : 1 - 8 * (1 - x) ** 4;
+const io3 = x => x < .5 ? 4 * x ** 3 : 1 - 4 * (1 - x) ** 3;
+const res = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(8.5 * x);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+function st(el, o, tf, bl) {
+  if (o <= 0.002) { el.style.visibility = "hidden"; return; }
+  el.style.visibility = "inherit"; el.style.opacity = o.toFixed(3); el.style.transform = tf || "none";
+  el.style.filter = bl > 0.4 ? `blur(${bl.toFixed(1)}px)` : "none";
+}
+const P3 = "perspective(1700px) ";
+function palabras(el) {
+  const o = [];
+  const walk = n => { for (const c of [...n.childNodes]) {
+    if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) f.append(" "); else { const s = document.createElement("span"); s.className = "w"; s.textContent = p; f.append(s); o.push(s); } }); c.replaceWith(f); }
+    else if (c.tagName === "EM") { o.push(c); } else if (c.tagName !== "BR") walk(c); } };
+  walk(el); return o;
+}
+function W(ws, lt, at, stg = 0.075) {
+  ws.forEach((w, i) => {
+    const k = out(pr(lt, at + i * stg, .5)), k2 = pr(lt, at + i * stg + .12, .3);
+    st(w, .38 * k + .62 * k2 * k, `translate(${((1 - k) * 34).toFixed(1)}px,${((1 - k) * 6).toFixed(1)}px)`, (1 - k) * 9);
+    if (w.tagName === "EM") w.style.setProperty("--k", out(pr(lt, at + i * stg + .22, .4)).toFixed(3));
+  });
+}
+// número que cuenta hacia arriba y frena al llegar
+function contar(el, lt, at, dur, hasta, extra = "") {
+  const k = out3(pr(lt, at, dur));
+  el.firstChild.nodeValue = fmt(hasta * k);
+  const kp = res(pr(lt, at, .7));
+  st(el, pr(lt, at, .15), `scale(${mix(.7, 1, kp).toFixed(3)}) ${extra}`, (1 - out(pr(lt, at, .35))) * 10);
+}
+function build() {
+  document.querySelectorAll(".t").forEach(el => el._w = palabras(el));
+  for (const s of SC) { s.el = $(s.id); s.auto = [...s.el.querySelectorAll("[data-w]")]; s.nota = s.el.querySelector(".nota"); s.d = s.el.classList.contains("D") ? 1 : 0; s.cam = s.el.querySelector(".cam"); }
+  // 349 puntos, uno por cliente, en una cuadrícula de 19 × 19 (sobran 12)
+  const p = $("puntos4"); let h = "";
+  for (let i = 0; i < 349; i++) { const x = i % 19, y = Math.floor(i / 19); h += `<i style="left:${x * 36}px;top:${y * 36}px"></i>`; }
+  p.innerHTML = h;
+}
+const cam = (el, fx, fy, s, extra = "") => el.style.transform = `translate(${(540 - fx * s).toFixed(2)}px,${(960 - fy * s).toFixed(2)}px) scale(${s.toFixed(4)}) ${extra}`;
+
+const DRAW = {
+  s1(lt) {
+    const k = res(pr(lt, .05, 1.1));
+    st($("foto1"), cl(lt / .3), P3 + `translateY(${((1 - k) * 200).toFixed(1)}px) rotateX(${(mix(24, 0, k) + mix(-2, 3, lt / 4.5)).toFixed(2)}deg) rotateY(${mix(-6, 5, lt / 4.5).toFixed(2)}deg) scale(${mix(1.08, 1, out(pr(lt, 0, 4.5))).toFixed(4)})`, (1 - out(pr(lt, 0, .5))) * 14);
+    const kl = res(pr(lt, .45, .8));
+    st($("logo1"), pr(lt, .45, .15), `scale(${mix(.4, 1, kl).toFixed(3)}) rotate(${mix(-40, 0, out(pr(lt, .45, .8))).toFixed(1)}deg)`, 0);
+    cam(this.cam, 540, 960, 1 + .035 * lt / 4.5);
+  },
+  s2(lt) {
+    contar($("n2"), lt, .3, 1.4, 33);
+    cam(this.cam, 540, 960, 1 + .04 * lt / 4.5);
+  },
+  s3(lt) {
+    contar($("n3"), lt, .9, 2.2, 7466);
+    [...$("burbujas").children].forEach((b, i) => {
+      const a = 1.6 + i * .45, k = res(pr(lt, a, .7));
+      st(b, pr(lt, a, .15), `translateY(${((1 - k) * 60 + 8 * Math.sin(lt * 1.3 + i)).toFixed(1)}px) scale(${mix(.6, 1, k).toFixed(3)})`, 0);
+    });
+    cam(this.cam, 540, 960, 1 + .04 * lt / 6);
+  },
+  s4(lt) {
+    contar($("n4"), lt, .6, 2.2, 349);
+    const k = out3(pr(lt, .6, 2.2)), n = Math.round(349 * k);
+    [...$("puntos4").children].forEach((d, i) => {
+      const on = i < n, kk = on ? res(pr(lt, .6 + 2.2 * (1 - Math.cbrt(1 - i / 349)), .45)) : 0;
+      d.style.transform = `scale(${(.35 + .65 * kk).toFixed(3)})`; d.style.opacity = on ? (.35 + .65 * kk).toFixed(3) : .12;
+    });
+    cam(this.cam, 540, 960, 1 + .035 * lt / 5.5);
+  },
+  s5(lt) {
+    const k = res(pr(lt, .4, 1.0));
+    st($("chats5"), pr(lt, .4, .2), P3 + `translateY(${((1 - k) * 280).toFixed(1)}px) rotateX(${mix(-24, 0, k).toFixed(2)}deg) rotateY(${mix(6, -4, lt / 6).toFixed(2)}deg)`, (1 - out(pr(lt, .4, .4))) * 10);
+    [...$("chats5").children].forEach((f, i) => {
+      const a = .9 + i * .35, kv = res(pr(lt, a + .2, .5));
+      st(f, out(pr(lt, a, .45)), `translateX(${((1 - out(pr(lt, a, .45))) * 60).toFixed(1)}px)`, 0);
+      f.lastElementChild.style.transform = `scale(${kv.toFixed(3)})`;
+    });
+    const kc = res(pr(lt, 2.1, .8));
+    st($("cero5"), pr(lt, 2.1, .15), `scale(${mix(1.6, 1, kc).toFixed(3)})`, (1 - out(pr(lt, 2.1, .35))) * 16);
+    cam(this.cam, 540, 960, 1 + .035 * lt / 6);
+  },
+  s6(lt) {
+    const k = out3(pr(lt, .5, 2.4));
+    $("arco").setAttribute("stroke-dashoffset", (1696.5 * (1 - k)).toFixed(1));
+    const el = $("n6"); el.firstChild.nodeValue = fmt(124 * k);
+    const kp = res(pr(lt, .5, .7));
+    st(el, pr(lt, .5, .15), `scale(${mix(.7, 1, kp).toFixed(3)})`, (1 - out(pr(lt, .5, .35))) * 10);
+    st($("reloj"), cl(lt / .4), `rotate(${mix(-30, 0, out(pr(lt, 0, 1.2))).toFixed(1)}deg)`, 0);
+    cam(this.cam, 540, 960, 1 + .04 * lt / 5.5);
+  },
+  s7(lt) {
+    const k = res(pr(lt, 1.0, 1.0));
+    st($("aviso7"), pr(lt, 1.0, .2), P3 + `translateY(${((1 - k) * -300).toFixed(1)}px) rotateX(${mix(30, 0, k).toFixed(2)}deg) rotateY(${mix(-8, 4, lt / 6).toFixed(2)}deg)`, (1 - out(pr(lt, 1.0, .35))) * 12);
+    contar($("n7"), lt, 1.9, 2.0, 300);
+    cam(this.cam, 540, 960, 1 + .035 * lt / 6);
+  },
+  s9(lt) {
+    [...$("horas9").children].forEach((h, i) => {
+      const a = .8 + i * .45, k = res(pr(lt, a, .8));
+      st(h, pr(lt, a, .2), P3 + `translateX(${((1 - k) * 500).toFixed(1)}px) rotateY(${mix(-40, 0, k).toFixed(2)}deg)`, (1 - out(pr(lt, a, .35))) * 10);
+    });
+    cam(this.cam, 540, 960, 1 + .04 * lt / 4.5);
+  },
+  s10(lt) {
+    const k = res(pr(lt, .2, 1.0));
+    st($("top10"), pr(lt, .2, .2), `scale(${mix(.7, 1, k).toFixed(3)})`, (1 - out(pr(lt, .2, .4))) * 10);
+    const kb = out(pr(lt, 2.6, .7));
+    st($("by10"), kb, `translateY(${((1 - kb) * 40).toFixed(1)}px)`, (1 - kb) * 8);
+    cam(this.cam, 540, 960, 1 + .035 * lt / 6);
+  },
+};
+
+const TD = .62, TA = .26;
+function fondo(t) {
+  let osc = SC[0].d, cx = -900 * (1 - out(pr(t, 0, 1.4))), cy = 0;
+  for (let i = 1; i < SC.length; i++) {
+    const s = SC[i], c = s.tin === "corte" ? (t >= s.a + .2 ? 1 : 0) : io(pr(t, s.a - TA, TD));
+    osc = mix(osc, s.d, c);
+    if (s.tin === "L") cx += c * 820; if (s.tin === "U") cy += c * 900; if (s.tin === "zoom" || s.tin === "foco") cy += c * 300;
+  }
+  $("noche").style.opacity = osc.toFixed(3);
+  const S = Math.sin, C = Math.cos, wrap = (v, lo, hi) => ((v - lo) % (hi - lo) + (hi - lo)) % (hi - lo) + lo;
+  [[1000, 700, -420, -380, 1, 0], [1050, 760, 520, 1500, 1.25, 2], [420, 640, 900, 300, .8, 4], [760, 560, 1700, 700, 1.1, 1]].forEach(([w, h, x, y, par, f], i) => {
+    const m = $("m" + (i + 1));
+    const px = wrap(x + 130 * S(t * .5 + f) - cx * par, -1150, 1750), py = wrap(y + 150 * C(t * .41 + f) - cy * par * .8, -900, 2300);
+    const r = n => (50 + 18 * S(t * .7 + f + n * 1.7)).toFixed(1);
+    m.style.cssText = `width:${w}px;height:${h}px;transform:translate(${px.toFixed(1)}px,${py.toFixed(1)}px) rotate(${(20 * S(t * .3 + f)).toFixed(1)}deg) scale(${(1 + .1 * S(t * .6 + f)).toFixed(3)});border-radius:${r(0)}% ${r(1)}% ${r(2)}% ${r(3)}%/${r(4)}% ${r(5)}% ${r(6)}% ${r(7)}%;`;
+  });
+  $("h1").style.transform = `translate(${(160 * S(t * .5) - 260 * S(cx / 820 * Math.PI)).toFixed(1)}px,${(-110 * C(t * .4) - 200 * S(cy / 900 * Math.PI)).toFixed(1)}px) scale(${(1 + .08 * S(t * Math.PI)).toFixed(3)})`;
+  $("h2").style.transform = `translate(${(-100 * C(t * .43) + 200 * S(cx / 820 * Math.PI)).toFixed(1)}px,${(90 * S(t * .36)).toFixed(1)}px)`;
+  $("puntos").style.transform = `translate(${(-(cx * .25) % 46).toFixed(1)}px,${(-(cy * .25 + t * 14) % 46).toFixed(1)}px)`;
+}
+function escena(i, t) {
+  const s = SC[i], n = SC[i + 1];
+  const vis = t >= (i ? s.a - TA : 0) && t < (n ? n.a - TA + TD : TOTAL + 1);
+  if (!vis) { s.el.style.visibility = "hidden"; return; }
+  let x = 0, y = 0, z = 1, o = 1, bl = 0;
+  if (i) { const c = io(pr(t, s.a - TA, TD));
+    if (c < 1) {
+      if (s.tin === "L") x += (1 - c) * 1320; if (s.tin === "U") y += (1 - c) * 2240;
+      if (s.tin === "zoom") { z *= mix(.3, 1, c); o *= cl((c - .3) / .35); bl += (1 - c) * 16; }
+      if (s.tin === "foco") { z *= mix(.88, 1, c); o *= cl((c - .25) / .5); bl += (1 - c) * 40; }
+    } }
+  if (n) { const c = io(pr(t, n.a - TA, TD));
+    if (c > 0) {
+      if (n.tin === "L") x -= c * 1320; if (n.tin === "U") y -= c * 2240;
+      if (n.tin === "zoom") { z *= mix(1, 5.5, c); o *= 1 - cl((c - .25) / .4); bl += c * 12; }
+      if (n.tin === "foco") { z *= mix(1, 1.14, c); o *= 1 - cl(c / .65); bl += c * 40; }
+    } }
+  s.el.style.visibility = o > 0.002 ? "visible" : "hidden";
+  if (o <= 0.002) return;
+  s.el.style.opacity = o.toFixed(3);
+  s.el.style.transform = (x || y || z !== 1) ? `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${z.toFixed(4)})` : "none";
+  s.el.style.filter = bl > .4 ? `blur(${bl.toFixed(1)}px)` : "none";
+  const lt = t - s.a;
+  for (const el of s.auto) W(el._w, lt, +el.dataset.w);
+  if (s.nota) s.nota.style.opacity = pr(lt, .9, .5).toFixed(3);
+  DRAW[s.id].call(s, lt);
+}
+window.TOTAL = TOTAL;
+window.seek = t => { fondo(t); for (let i = 0; i < SC.length; i++) escena(i, t); };
+const q = new URLSearchParams(location.search).get("t");
+Promise.all([document.fonts.load('750 90px "Jakarta"'), document.fonts.load('550 40px "Jakarta"'), document.fonts.load('800 300px "Jakarta"'), ...[...document.images].map(i => i.decode().catch(() => {}))])
+  .catch(e => console.error(e)).then(() => document.fonts.ready).then(() => { build(); window.READY = true; seek(q ? +q : 0); });
+</script>
+</body>
+</html>
