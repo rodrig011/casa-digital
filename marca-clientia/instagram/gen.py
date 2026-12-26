@@ -57,15 +57,15 @@ P[2]=page('lt',tel([('me','Buenas, ¿tienen carne asada hoy?','11:48'),('yo','¡
 steps=[('El cliente escribe por WhatsApp.','A cualquier hora, como siempre lo ha hecho.'),('El pedido llega completo a la cocina.','Qué pidió, a dónde va y cómo paga.'),('Vos ves las ventas en el celular.','Lo vendido hoy, lo más pedido y cada sucursal.')]
 rows=''.join(f'<div style="border-top:2px solid rgba(255,255,255,.16);padding:34px 0 36px"><b style="display:block;font:800 52px/1.1 Jakarta;letter-spacing:-.035em">{a}</b><span class="s" style="display:block;margin-top:10px;font-size:32px">{b}</span></div>' for a,b in steps)
 P[3]=page('nv',f'<div class="h" style="position:absolute;left:72px;top:96px;font-size:110px">Así <span>funciona.</span></div><div style="position:absolute;left:72px;right:72px;top:330px">{rows}</div>{br()}')
-# 4 Panel finanzas
-P[4]=page('lt',f'''<div class="h" style="position:absolute;left:72px;top:96px">Tus números,<br><span>en el celular.</span></div>
-<div class="s" style="position:absolute;left:72px;right:100px;top:350px">Ventas, gastos y lo que te queda, sin hacer cuentas a mano.</div>
-<div style="position:absolute;left:72px;top:540px;width:1240px;border-radius:22px;overflow:hidden;box-shadow:0 40px 80px -20px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06)"><img src="img/panel-finanzas.png" style="width:100%;display:block"></div>
-<div class="nt" style="position:absolute;left:72px;bottom:56px;color:#1D1D1F">Panel de demostración · datos de ejemplo</div>''')
+# 4 Quién está detrás
+P[4]=page('lt',f'''<div style="position:absolute;right:0;bottom:0;width:640px;height:800px;background:url(img/rodrigo.jpg) center top/cover"></div>
+<div class="h" style="position:absolute;left:72px;right:60px;top:96px;font-size:100px">Quién está<br><span>detrás.</span></div>
+<div class="s" style="position:absolute;left:72px;right:200px;top:340px"><b style="color:#1D1D1F">Soy Rodrigo Herrera.</b> Soy hondureño y estoy detrás de cada asistente que hacemos. Si me escribís, te contesto yo.</div>
+<div class="br" style="color:#1D1D1F"><i><img src="img/clientia.svg"></i>Clientia Tech</div>''')
 # 5 Resultado
 P[5]=page('nv',f'''<div style="position:absolute;left:66px;top:150px;font:800 250px/1 Jakarta;letter-spacing:-.06em;color:{LB}">+6,000</div>
-<div class="h" style="position:absolute;left:72px;right:80px;top:490px;font-size:84px">respuestas a clientes en menos de un mes.</div>
-<div class="s" style="position:absolute;left:72px;right:120px;top:800px">En un restaurante de Tegucigalpa que ya trabaja con nosotros. Ninguna la tuvo que escribir el dueño.</div>
+<div class="h" style="position:absolute;left:72px;right:80px;top:490px;font-size:84px">respuestas que el dueño no tuvo que escribir.</div>
+<div class="s" style="position:absolute;left:72px;right:120px;top:800px">En menos de un mes, en un restaurante de Tegucigalpa que ya usa nuestro asistente.</div>
 <div class="nt" style="position:absolute;left:72px;top:1010px">Datos de Meta, 18 de noviembre al 12 de diciembre de 2026.</div>{br()}''')
 # 6 Las 2 de la mañana
 P[6]=page('lt',tel([('me','Buenas noches, ¿a qué hora abren mañana?','2:17'),('yo','¡Buenas noches! Mañana abrimos de 10 de la mañana a 9 de la noche. ¿Le dejo anotado un pedido para cuando abramos?','2:17'),('me','Sí, por favor','2:18')],hora='2:17')+
@@ -82,6 +82,11 @@ P[8]=page('lt',f'''<div class="h" style="position:absolute;left:72px;top:96px">E
 # 9 CTA
 P[9]=page('nv',f'''<div class="h" style="position:absolute;left:72px;right:60px;top:220px;font-size:124px">¿Lo querés en<br><span>tu negocio?</span></div>
 <div class="s" style="position:absolute;left:72px;right:110px;top:560px">Te lo enseñamos funcionando en una videollamada de 15 minutos.</div>
-<div style="position:absolute;left:72px;top:780px"><div class="nt" style="margin-bottom:18px;opacity:.7">WhatsApp de Clientia Tech</div><div class="pill" style="background:#fff;color:{NAVY}"><span class="w">{WA}</span>+1 765 543 4251</div>
+<div style="position:absolute;left:72px;top:780px"><div class="pill" style="background:#fff;color:{NAVY}"><span class="w">{WA}</span>+1 765 543 4251</div><div class="nt" style="margin-top:18px;opacity:.8;font-size:26px">WhatsApp de Clientia Tech · te contesta Rodrigo</div>
 <div style="margin-top:34px;font:700 40px Jakarta;letter-spacing:-.02em">clientiatech.com</div></div>{br()}''')
+# 10 (extra, para después) Panel finanzas
+P[10]=page('lt',f'''<div class="h" style="position:absolute;left:72px;top:96px">Tus números,<br><span>en el celular.</span></div>
+<div class="s" style="position:absolute;left:72px;right:100px;top:350px">Ventas, gastos y lo que te queda, sin hacer cuentas a mano.</div>
+<div style="position:absolute;left:72px;top:540px;width:1240px;border-radius:22px;overflow:hidden;box-shadow:0 40px 80px -20px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06)"><img src="img/panel-finanzas.png" style="width:100%;display:block"></div>
+<div class="nt" style="position:absolute;left:72px;bottom:56px;color:#1D1D1F">Panel de demostración · datos de ejemplo</div>''')
 for k,v in P.items(): open(f'post-{k}.html','w').write(v)
