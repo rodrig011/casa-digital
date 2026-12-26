@@ -1,21 +1,22 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
-/* link preview for WhatsApp/Facebook, same look as the home page since 2026-12-26 */
-@font-face{font-family:S;font-weight:100 900;src:url(../fonts/league-spartan-latin.woff2) format("woff2")}
-@font-face{font-family:F;font-weight:300 900;src:url(../fonts/figtree-latin.woff2) format("woff2")}
+/* link preview for WhatsApp/Facebook, same look as the home page (v2, 2026-12-26) */
+@font-face{font-family:G;font-weight:300 800;src:url(../fonts/geist-latin.woff2) format("woff2")}
 html,body{margin:0}
-body{position:relative;overflow:hidden;width:1200px;height:630px;background:#0B0C0F;color:#F2F2F0;font-family:F;box-sizing:border-box;padding:60px 64px;-webkit-font-smoothing:antialiased}
-.campo{position:absolute;left:760px;top:70px;width:700px;height:700px;background:#FF5B1F;border-radius:48px 48px 48px 10px}
-.tel{position:absolute;left:840px;top:96px;width:270px;aspect-ratio:780/1688;background:#000;border-radius:38px;padding:9px;box-sizing:border-box}
-.tel img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:30px}
-.m{display:flex;align-items:center;gap:14px;font:700 32px/1 S;letter-spacing:-.02em}
-.m img{width:30px;margin-top:-4px}
-h1{margin:96px 0 0;font:700 92px/.95 S;letter-spacing:-.035em;max-width:680px}
-p{position:absolute;left:64px;bottom:56px;margin:0;font-size:28px;color:#B4B6BB}
-p b{color:#F2F2F0;font-weight:600}
+body{position:relative;overflow:hidden;width:1200px;height:630px;background:#fff;color:#111214;font-family:G;box-sizing:border-box;padding:56px 64px;-webkit-font-smoothing:antialiased}
+.m{display:flex;align-items:center;gap:12px;font-weight:650;font-size:30px;letter-spacing:-.02em}
+.m span{width:44px;height:44px;border-radius:11px;background:#111214;display:grid;place-items:center}
+.m img{width:23px}
+h1{margin:92px 0 0;font-weight:600;font-size:76px;line-height:1.02;letter-spacing:-.04em;max-width:600px}
+p{position:absolute;left:64px;bottom:52px;margin:0;font-size:26px;color:#6A6D74}
+p b{color:#111214;font-weight:600}
+.foto{position:absolute;right:56px;top:56px;width:420px;height:518px;border-radius:22px;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+.ped{position:absolute;right:300px;bottom:84px;width:250px;padding:16px;border-radius:14px;background:#15171C;color:#F4F1EC;border-top:3px solid #FF5B1F;font-size:15px}
+.ped small{color:#B9B6B0;font-size:13px}.ped b{display:block;margin:4px 0 8px;font-size:18px;font-weight:600}
 </style></head><body>
-<div class="campo"></div>
-<div class="tel"><img src="../img/panel-m-hoy.webp" alt=""></div>
-<div class="m"><img src="../img/simbolo.svg" alt="">Clientia Tech</div>
-<h1>Su WhatsApp, siempre atendido.</h1>
+<div class="m"><span><img src="../img/simbolo.svg" alt=""></span>Clientia Tech</div>
+<h1>Su WhatsApp, atendido a toda hora.</h1>
 <p>Para restaurantes de Honduras · <b>clientiatech.com</b></p>
+<div class="foto"><img src="../img/csp-salsa.webp" alt=""></div>
+<div class="ped"><small>PED-1042 · hace 1 min</small><b>Pedido nuevo</b>5 lb · Pierna de cerdo<br>1 × Guacamole</div>
 </body></html>

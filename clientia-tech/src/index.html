@@ -20,191 +20,188 @@
 <meta name="theme-color" content="#0B0C0F">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://clientiatech.com/#org","name":"Clientia Tech","url":"https://clientiatech.com/","image":"https://clientiatech.com/og.png","description":"Asistente de WhatsApp, pantalla de cocina y panel del dueño para restaurantes de Honduras.","founder":{"@type":"Person","name":"Rodrigo Herrera"},"areaServed":{"@type":"Country","name":"Honduras"},"contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+1-765-543-4251","availableLanguage":"es"}},{"@type":"WebSite","@id":"https://clientiatech.com/#web","url":"https://clientiatech.com/","name":"Clientia Tech","inLanguage":"es-HN","publisher":{"@id":"https://clientiatech.com/#org"}},{"@type":"Service","name":"Asistente de WhatsApp y panel para restaurantes","serviceType":"Asistente de WhatsApp para restaurantes, pantalla de cocina y panel del dueño","provider":{"@id":"https://clientiatech.com/#org"},"areaServed":[{"@type":"Country","name":"Honduras"},{"@type":"City","name":"Tegucigalpa"},{"@type":"City","name":"San Pedro Sula"}]}]}</script>
 <link rel="icon" href="{{LOGO_FAVICON}}">
+
 <style>
-/* Clientia Tech, rebuilt from zero on 2026-12-26.
-   Idea: the WhatsApp message every order starts with gives the one shape of the page: a block rounded on three
-   corners and square on the fourth (where a chat bubble has its tail). It is the hero field, the picture frames,
-   the cards and the buttons. Dark ground and ember accent come from the owner panel we sell. */
-@font-face{font-family:"League Spartan";src:url({{FONTF:league-spartan-latin}}) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Figtree";src:url({{FONTF:figtree-latin}}) format("woff2");font-weight:300 900;font-display:swap}
+/* Clientia Tech home, v2 (2026-12-26 night). rodrigo: "busca otras empresas e inspírate, diseñador senior".
+   References studied: Toast, Owner, Square for Restaurants, Linear, Stripe. Their common ground, used here:
+   white page, one neutral sans (Geist) at medium weight, real photography of restaurant work, real product UI in clean frames,
+   one accent only on actions, generous space, quiet borders, a plain multi-column footer. */
+@font-face{font-family:"Geist";src:url({{FONTF:geist-latin}}) format("woff2");font-weight:300 800;font-display:swap}
 :root{
-  --noche:#0B0C0F; --noche-2:#15171C; --noche-3:#1E2128;
-  --papel:#FFFFFF; --gris:#F1F1EF; --gris-2:#E4E4E1;
-  --tinta:#121316; --suave:#474A52; --claro:#F2F2F0; --claro-2:#B4B6BB;
-  --brasa:#FF5B1F; --brasa-tx:#C8400B; --brasa-osc:#E84A10;
-  --disp:"League Spartan",system-ui,sans-serif; --txt:"Figtree",system-ui,sans-serif;
-  --m:clamp(16px,4vw,56px); --max:1320px;
-  --burbuja:32px 32px 32px 6px; --burbuja-s:20px 20px 20px 4px; --boton:999px 999px 999px 6px;
+  --bg:#FFFFFF; --bg-2:#F7F6F4; --bg-3:#EFEDEA; --linea:#E6E3DF;
+  --tinta:#111214; --tinta-2:#3D4047; --suave:#6A6D74;
+  --noche:#0E0F12; --noche-2:#17191E; --claro:#F3F3F1; --claro-2:#A9ABB1;
+  --acento:#E8490F; --acento-osc:#C73C0A; --acento-suave:#FFF1EA;
+  --f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --m:clamp(20px,4vw,48px); --max:1240px; --r:16px; --r-s:10px;
   --ease:cubic-bezier(.2,.7,.2,1);
-  --s-peq:clamp(.875rem,.85rem + .1vw,.9375rem);
-  --s-txt:clamp(1.0625rem,1rem + .25vw,1.1875rem);
-  --s-lead:clamp(1.25rem,1.1rem + .6vw,1.5rem);
-  --s-tit:clamp(2.25rem,1.3rem + 3.4vw,4.25rem);
-  --s-hero:clamp(3rem,.6rem + 4.9vw,5.5rem);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--papel);color:var(--tinta);font:400 var(--s-txt)/1.55 var(--txt);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-h1,h2,h3,p,figure,ol,ul{margin:0}
+body{margin:0;background:var(--bg);color:var(--tinta);font:400 17px/1.6 var(--f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"ss01","cv11"}
+h1,h2,h3,p,figure,ol,ul,blockquote{margin:0}
 ol,ul{padding:0;list-style:none}
 img{display:block;max-width:100%;height:auto}
+[hidden]{display:none!important}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--brasa);outline-offset:3px;border-radius:6px}
-::selection{background:var(--brasa);color:#fff}
+:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:6px}
+::selection{background:var(--acento);color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.d{font-family:var(--disp);font-weight:700;letter-spacing:-.035em;line-height:.95}
 .ancho{max-width:var(--max);margin:0 auto;padding:0 var(--m)}
-.oscuro{background:var(--noche);color:var(--claro)}
+.t1{font-weight:600;font-size:clamp(2.5rem,1.4rem + 3.6vw,4.5rem);line-height:1.02;letter-spacing:-.04em}
+.t2{font-weight:600;font-size:clamp(2rem,1.3rem + 2.2vw,3.25rem);line-height:1.06;letter-spacing:-.035em}
+.t3{font-weight:600;font-size:clamp(1.25rem,1.1rem + .4vw,1.5rem);line-height:1.25;letter-spacing:-.02em}
+.lead{font-size:clamp(1.125rem,1.05rem + .3vw,1.3125rem);line-height:1.5;color:var(--tinta-2)}
+.chico{font-size:14px;color:var(--suave)}
+.sec{padding:clamp(88px,10vw,144px) 0}
+.cab-sec{max-width:760px}
+.cab-sec .lead{margin-top:18px}
 
-/* buttons: one shape, the bubble pill */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:var(--boton);border:0;background:var(--brasa);color:var(--tinta);font:600 17px/1 var(--txt);text-decoration:none;cursor:pointer;transition:background-color .2s,transform .16s var(--ease)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--acento);color:#fff;font:600 16px/1 var(--f);letter-spacing:-.005em;text-decoration:none;cursor:pointer;transition:background-color .18s,transform .16s var(--ease),color .18s}
 .btn:active{transform:scale(.97)}
-@media (hover:hover){.btn:hover{background:var(--brasa-osc)}}
-.btn svg{width:20px;height:20px;flex:none}
-.btn.sec{background:var(--noche-3);color:var(--claro)}
-@media (hover:hover){.btn.sec:hover{background:#2A2E37}}
-.btn.claro{background:var(--gris);color:var(--tinta)}
-@media (hover:hover){.btn.claro:hover{background:var(--gris-2)}}
+@media (hover:hover){.btn:hover{background:var(--acento-osc)}}
+.btn svg{width:19px;height:19px;flex:none}
+.btn.neg{background:var(--tinta);color:#fff}
+@media (hover:hover){.btn.neg:hover{background:#2A2C31}}
+.btn.lin{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--linea)}
+@media (hover:hover){.btn.lin:hover{background:var(--bg-2)}}
+.enlace{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none;color:var(--tinta)}
+.enlace::after{content:"→";transition:transform .2s var(--ease)}
+@media (hover:hover){.enlace:hover::after{transform:translateX(3px)}}
 
-/* ---------- bar ---------- */
-.bar{position:sticky;top:0;z-index:30;background:var(--noche);color:var(--claro)}
-.bar .ancho{display:flex;align-items:center;gap:20px;min-height:72px}
-.marca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 21px/1 var(--disp);letter-spacing:-.02em;padding-top:3px}
-.marca img{width:24px;height:auto;margin-top:-3px}
-.bar nav{display:flex;gap:4px;margin-left:auto}
-.bar nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--boton);text-decoration:none;font-weight:500;font-size:16px;color:var(--claro-2);transition:color .2s,background-color .2s}
-@media (hover:hover){.bar nav a:hover{color:var(--claro);background:var(--noche-3)}}
-.bar .btn{min-height:44px;padding:0 18px;font-size:16px}
-@media (max-width:900px){.bar nav{display:none}.bar .btn{margin-left:auto}}
+/* bar */
+.bar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);border-bottom:1px solid var(--linea)}
+.bar .ancho{display:flex;align-items:center;gap:28px;height:68px}
+.marca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:650;font-size:19px;letter-spacing:-.02em}
+.marca span{width:30px;height:30px;border-radius:8px;background:var(--tinta);display:grid;place-items:center}
+.marca img{width:16px;height:auto}
+.bar nav{display:flex;gap:2px}
+.bar nav a{padding:8px 12px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:500;color:var(--tinta-2);transition:background-color .15s,color .15s}
+@media (hover:hover){.bar nav a:hover{background:var(--bg-2);color:var(--tinta)}}
+.bar .der{margin-left:auto;display:flex;gap:8px;align-items:center}
+.bar .btn{height:40px;padding:0 16px;font-size:15px}
+@media (max-width:960px){.bar nav{display:none}.bar .der .lin{display:none}}
 
-/* ---------- hero ---------- */
-.hero{position:relative;overflow:hidden;background:var(--noche);color:var(--claro)}
-.hero .ancho{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:24px;min-height:calc(100svh - 72px);align-items:center;padding-top:48px;padding-bottom:72px}
-.hero .campo{position:absolute;z-index:0;left:52%;top:9%;width:max(900px,62vw);height:118%;background:var(--brasa);border-radius:48px 48px 48px 10px}
-.hero .txt{grid-column:1 / span 7;position:relative;z-index:2}
-.hero h1{font-size:var(--s-hero)}
-.hero .lead{margin-top:28px;font-size:var(--s-lead);line-height:1.4;color:var(--claro);max-width:34ch}
-.hero .acc{margin-top:36px;display:flex;gap:10px;flex-wrap:wrap}
-.hero .hecho{margin-top:28px;font-size:var(--s-peq);color:var(--claro-2);max-width:42ch}
-.hero .vis{grid-column:8 / -1;position:relative;z-index:1;height:min(78svh,760px);min-height:560px}
-.tel-marco{position:absolute;right:6%;top:50%;transform:translateY(-50%);width:min(330px,26vw);aspect-ratio:780/1688;border-radius:44px;background:#000;padding:10px}
-.tel-marco img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:34px}
-.chat-flota{position:absolute;left:0;bottom:12%;width:min(340px,27vw);background:#0B141A;border-radius:var(--burbuja-s);padding:14px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 30px 60px -24px rgba(0,0,0,.6)} /* taste-skill-ignore: chat floats over the phone */
-.chat-flota .top{display:flex;align-items:center;gap:10px;padding:2px 2px 12px}
-.chat-flota .av{width:34px;height:34px;border-radius:50%;background:#C2410C;color:#fff;display:grid;place-items:center;font:700 13px/1 system-ui}
-.chat-flota b{display:block;font-size:15px;color:#E9EDEF}
-.chat-flota small{font-size:13px;color:#8696A0}
-.chat-flota .m{max-width:88%;padding:8px 11px;border-radius:10px;font-size:15px;line-height:1.35;margin-top:6px;color:#E9EDEF;background:#202C33}
-.chat-flota .m.out{margin-left:auto;background:#005C4B}
-.chat-flota .h{display:block;text-align:right;font-size:11px;color:#8696A0;margin-top:2px}
-.chat-flota .m.out .h{color:#9FD6C9}
-@media (max-width:900px){
-  .hero .ancho{display:block;min-height:0;padding-top:40px;padding-bottom:0}
-  .hero h1{font-size:11.2vw}
-  .hero .vis{height:540px;min-height:0;margin-top:48px}
-  .hero .campo{left:5vw;right:-10vw;width:auto;top:auto;bottom:0;height:440px;border-radius:40px 40px 0 10px}
-  .tel-marco{right:4%;width:220px;top:auto;bottom:0;transform:none;border-radius:40px 40px 0 0;padding-bottom:0}
-  .tel-marco img{border-radius:30px 30px 0 0}
-  .chat-flota{left:0;bottom:auto;top:24px;width:min(268px,70vw);padding:12px}
-  .chat-flota .m{font-size:14px}
-  .hero .acc .btn{flex:1 1 100%}
+/* hero */
+.hero{padding:clamp(48px,7vw,96px) 0 clamp(72px,8vw,112px)}
+.hero .ancho{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+.sello{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--tinta-2);margin-bottom:26px;text-decoration:none;padding:5px 14px 5px 5px;border-radius:999px;background:var(--bg-2);transition:background-color .15s}
+@media (hover:hover){.sello:hover{background:var(--bg-3)}}
+.sello img{width:28px;height:28px;border-radius:50%}
+.sello b{font-weight:600;color:var(--tinta)}
+.hero .lead{margin-top:22px;max-width:40ch}
+.hero .acc{margin-top:32px;display:flex;gap:10px;flex-wrap:wrap}
+.hero .nota{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--suave)}
+.hero .nota span{display:inline-flex;align-items:center;gap:7px}
+.hero .nota svg{width:17px;height:17px;color:var(--acento)}
+.escena{position:relative;aspect-ratio:4/4.6;max-height:640px;justify-self:end;width:100%;max-width:560px}
+.escena .foto{position:absolute;inset:0 0 0 10%;border-radius:22px;overflow:hidden;background:#2B2320}
+.escena .foto img{width:100%;height:100%;object-fit:cover}
+.escena .credito{position:absolute;right:12px;bottom:10px;font-size:12px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tarjeta{position:absolute;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(17,18,20,.06),0 18px 40px -16px rgba(17,18,20,.28);font-family:var(--f)}
+.t-chat{left:0;top:9%;width:min(300px,62%);padding:12px;background:#0B141A;color:#E9EDEF}
+.t-chat .top{display:flex;align-items:center;gap:9px;padding:0 2px 10px;font-size:14px}
+.t-chat .top i{width:28px;height:28px;border-radius:50%;background:#E8B825;color:#111;font:700 11px/28px var(--f);text-align:center;font-style:normal}
+.t-chat .top small{display:block;color:#8696A0;font-size:12px}
+.t-chat .m{max-width:90%;padding:7px 10px;border-radius:9px;font-size:14px;line-height:1.35;margin-top:5px;background:#202C33}
+.t-chat .m.out{margin-left:auto;background:#005C4B}
+.t-pedido{left:4%;bottom:7%;width:min(280px,58%);padding:16px;background:#15171C;color:#F4F1EC;border-top:3px solid #FF5B1F}
+.t-pedido .l1{display:flex;justify-content:space-between;font-size:13px;color:#B9B6B0}
+.t-pedido b{display:block;margin-top:4px;font-size:17px;font-weight:600}
+.t-pedido ul{margin-top:10px;font-size:14px;display:grid;gap:3px}
+.t-pedido .pie{margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.t-pedido .pie span{background:#3A2A12;color:#FFC452;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:600}
+@media (max-width:960px){
+  .hero .ancho{grid-template-columns:1fr}
+  .escena{justify-self:stretch;max-width:none;aspect-ratio:4/4.4;margin-top:16px}
+  .escena .foto{inset:0 0 0 8%}
 }
+@media (max-width:560px){.sello{font-size:14px;white-space:nowrap;gap:8px}.sello img{width:24px;height:24px}.hero .acc .btn{flex:1 1 100%}.t-chat{width:68%}.t-pedido{width:64%}}
 
-/* ---------- trust ---------- */
-.confia{padding:clamp(96px,11vw,168px) 0}
-.confia .cab{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end}
-.confia h2{grid-column:1 / span 7;font-size:var(--s-tit)}
-.confia .cab p{grid-column:9 / -1;color:var(--suave)}
-.tablero{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
-.cliente{grid-column:1 / span 5;grid-row:span 2;background:var(--noche);color:var(--claro);border-radius:var(--burbuja);padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:28px;min-height:520px}
-.cliente .quien{display:flex;align-items:center;gap:18px}
-.cliente .quien img{width:84px;height:84px;border-radius:50%;flex:none}
-.cliente .quien b{display:block;font:700 clamp(1.5rem,1.2rem + .8vw,2rem)/1.05 var(--disp);letter-spacing:-.02em}
-.cliente .quien span{display:block;margin-top:6px;color:var(--claro-2);font-size:var(--s-peq)}
-.cliente .tt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.cliente .tt div{background:var(--noche-2);border-radius:var(--burbuja-s);padding:16px 14px;min-width:0}
-@media (max-width:420px){.cliente .tt{gap:6px}.cliente .tt div{padding:14px 10px}}
-.cliente .tt strong{display:block;font:700 clamp(1.25rem,1rem + .9vw,2rem)/1 var(--disp);letter-spacing:-.02em;white-space:nowrap}
-.cliente .tt small{display:block;margin-top:6px;font-size:14px;color:var(--claro-2)}
-.cliente .bio{font-size:var(--s-txt);color:var(--claro)}
-.cliente .pie{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.cliente .pie small{font-size:14px;color:var(--claro-2)}
-.dato{grid-column:span 7;background:var(--gris);border-radius:var(--burbuja);padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:250px}
-.dato.b{background:var(--brasa);color:var(--tinta)}
-.dato strong{font:700 clamp(3.5rem,2rem + 5vw,7rem)/.9 var(--disp);letter-spacing:-.045em}
-.dato p{max-width:40ch}
-.dato.dos{grid-column:span 7;display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.dato.dos div{display:flex;flex-direction:column;justify-content:space-between;gap:20px}
-.dato.dos strong{font-size:clamp(2.75rem,1.6rem + 3.4vw,5rem)}
-.fuente{margin-top:16px;font-size:14px;color:var(--suave)}
+/* trust strip */
+.franja{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);background:var(--bg-2)}
+.franja .ancho{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:22px;padding-bottom:22px}
+.franja p{font-size:15px;color:var(--suave)}
+.franja ul{display:flex;gap:clamp(20px,4vw,48px);flex-wrap:wrap}
+.franja li{display:flex;flex-direction:column}
+.franja li b{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.franja li span{font-size:14px;color:var(--suave)}
+
+/* features */
+.funciones{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,3vw,48px) clamp(24px,3vw,40px);margin-top:clamp(48px,6vw,72px)}
+.funciones li{padding-top:22px;border-top:1px solid var(--linea)}
+.funciones svg{width:24px;height:24px;color:var(--acento)}
+.funciones h3{margin-top:16px}
+.funciones p{margin-top:8px;color:var(--tinta-2);font-size:16px}
+@media (max-width:900px){.funciones{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.funciones{grid-template-columns:1fr}}
+
+/* product tour */
+.recorrido{background:var(--bg-2)}
+.pestanas{margin-top:40px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--linea)}
+.pestanas button{all:unset;cursor:pointer;padding:12px 16px 14px;font-weight:500;font-size:16px;color:var(--suave);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s}
+.pestanas button[aria-selected="true"]{color:var(--tinta);border-bottom-color:var(--acento);font-weight:600}
+@media (hover:hover){.pestanas button:hover{color:var(--tinta)}}
+.pestanas button:focus-visible{outline:2px solid var(--acento);outline-offset:-2px;border-radius:6px}
+.tour{margin-top:32px;display:grid;grid-template-columns:320px 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+.tour .txt h3{font-size:clamp(1.5rem,1.2rem + .8vw,2rem);font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.tour .txt p{margin-top:12px;color:var(--tinta-2)}
+.tour .txt .enlace{margin-top:22px}
+.navegador{border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--linea),0 30px 60px -30px rgba(17,18,20,.25);overflow:hidden}
+.navegador .barra{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:#F2F1EF;border-bottom:1px solid var(--linea)}
+.navegador .barra i{width:10px;height:10px;border-radius:50%;background:#D9D6D1}
+.navegador .barra span{margin-left:12px;font-size:12px;color:var(--suave);background:#fff;border-radius:6px;padding:3px 10px}
+.vista{display:none}
+.vista.on{display:contents}
+.vista img{width:100%;background:#0B0C0F}
 @media (max-width:900px){
-  .confia .cab{display:block}.confia .cab p{margin-top:18px}
-  .cliente,.dato,.dato.dos{grid-column:1 / -1;grid-row:auto;min-height:0}
-  .dato.dos{grid-template-columns:1fr}
+  .tour{grid-template-columns:1fr}
+  .pestanas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .pestanas::-webkit-scrollbar{display:none}
+  .pestanas button{white-space:nowrap}
 }
+.vista-movil{display:none}
+@media (max-width:640px){.vista-escritorio{display:none}.vista-movil{display:block;max-width:330px;margin:0 auto;border-radius:30px;overflow:hidden;box-shadow:0 0 0 8px #111214,0 30px 60px -30px rgba(17,18,20,.4)}.navegador.cel{box-shadow:none;background:transparent}.navegador.cel .barra{display:none}}
 
-/* ---------- product showcase ---------- */
-.producto{padding:clamp(96px,11vw,168px) 0;background:var(--gris)}
-.producto .cab{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end}
-.producto h2{grid-column:1 / span 7;font-size:var(--s-tit)}
-.producto .cab p{grid-column:9 / -1;color:var(--suave)}
-.dos-piezas{margin-top:clamp(40px,5vw,72px);display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
-.pieza{background:var(--papel);border-radius:var(--burbuja);padding:clamp(24px,3vw,40px)}
-.pieza.a{grid-column:span 5}.pieza.p{grid-column:span 7}
-.pieza h3{font:700 clamp(1.75rem,1.3rem + 1.4vw,2.75rem)/1 var(--disp);letter-spacing:-.03em}
-.pieza p{margin-top:14px;max-width:46ch}
-.pieza ul{margin-top:20px;display:grid;gap:10px}
-.pieza li{display:flex;gap:12px;align-items:baseline}
-.pieza li::before{content:"";flex:none;width:12px;height:12px;background:var(--brasa);border-radius:6px 6px 6px 1px;transform:translateY(1px)}
-.vitrina{margin-top:12px;display:grid;grid-template-columns:repeat(12,1fr);gap:12px;background:var(--noche);color:var(--claro);border-radius:var(--burbuja);padding:clamp(20px,3vw,40px);overflow:hidden}
-.vistas{grid-column:1 / span 4;display:flex;flex-direction:column;gap:4px}
-.vistas h3{font:700 var(--s-lead)/1.2 var(--disp);letter-spacing:-.01em;color:var(--claro-2);margin-bottom:12px}
-.vistas button{all:unset;cursor:pointer;display:block;padding:14px 18px;border-radius:var(--burbuja-s);transition:background-color .2s}
-.vistas button b{display:block;font:700 clamp(1.5rem,1.2rem + 1vw,2.25rem)/1.05 var(--disp);letter-spacing:-.025em;color:var(--claro-2);transition:color .2s}
-.vistas button span{display:none;margin-top:8px;font-size:16px;line-height:1.45;color:var(--claro)}
-.vistas button[aria-selected="true"]{background:var(--noche-3)}
-.vistas button[aria-selected="true"] b{color:var(--claro)}
-.vistas button[aria-selected="true"] span{display:block}
-@media (hover:hover){.vistas button:hover b{color:var(--claro)}}
-.vistas button:focus-visible{outline:3px solid var(--brasa)}
-.vistas .demo-link{margin-top:20px;align-self:flex-start}
-.pantalla{grid-column:5 / -1;position:relative;display:grid;align-items:center}
-.pantalla figure{grid-area:1/1;transition:opacity .3s var(--ease),transform .4s var(--ease)}
-.pantalla figure[hidden]{display:block;opacity:0;transform:translateY(10px);pointer-events:none;visibility:hidden}
-.pantalla img{width:100%;border-radius:var(--burbuja-s);background:#000}
-.pantalla figcaption{margin-top:12px;font-size:14px;color:var(--claro-2)}
-@media (max-width:900px){
-  .producto .cab{display:block}.producto .cab p{margin-top:18px}
-  .pieza.a,.pieza.p{grid-column:1 / -1}
-  .vitrina{display:block;padding:16px}
-  .vistas{flex-direction:row;flex-wrap:wrap;gap:6px}
-  .vistas::-webkit-scrollbar{display:none}
-  .vistas h3,.vistas .demo-link{display:none}
-  .vistas button{flex:none;padding:10px 16px}
-  .vistas button b{font-size:20px}
-  .vistas button[aria-selected="true"] span{display:none}
-  .pantalla{margin-top:12px}
-  .pantalla img{max-height:72svh;width:auto;margin:0 auto}
-  .demo-movil{display:flex!important;margin-top:16px}
-}
-.demo-movil{display:none}
-.hecho-movil{display:none;margin-top:12px;font-size:16px;color:var(--claro)}
-@media (max-width:900px){.hecho-movil{display:block}}
+/* customer story */
+.caso .ancho{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px);align-items:center}
+.caso .quien{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.caso .quien img{width:56px;height:56px;border-radius:50%}
+.caso .quien b{display:block;font-weight:600;font-size:18px}
+.caso .quien span{font-size:15px;color:var(--suave)}
+.caso .lead{margin-top:18px}
+.cifras{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.cifras b{display:block;font-weight:600;font-size:clamp(2rem,1.5rem + 1.6vw,2.75rem);letter-spacing:-.04em;line-height:1}
+.cifras span{display:block;margin-top:8px;font-size:15px;color:var(--tinta-2);line-height:1.4}
+.caso .acc{margin-top:36px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.tt-chip{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--bg-2);text-decoration:none;font-size:15px;transition:background-color .15s}
+@media (hover:hover){.tt-chip:hover{background:var(--bg-3)}}
+.tt-chip i{width:30px;height:30px;border-radius:50%;background:#111;display:grid;place-items:center}
+.tt-chip svg{width:15px;height:15px;color:#fff}
+.tt-chip b{font-weight:600}
+.galeria{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;aspect-ratio:1/1.08}
+.galeria figure{border-radius:var(--r);overflow:hidden;background:#2B2320}
+.galeria img{width:100%;height:100%;object-fit:cover}
+.galeria .g1{grid-row:span 2}
+.galeria figure{min-height:0}
+.caso .credito{margin-top:10px}
+@media (max-width:900px){.caso .ancho{grid-template-columns:1fr}.galeria{order:-1}}
+@media (max-width:560px){.cifras{grid-template-columns:1fr;gap:18px}.cifras div{display:flex;align-items:baseline;gap:14px}.cifras span{margin-top:0}}
 
-/* ---------- live demo ---------- */
-.prueba{padding:clamp(96px,11vw,168px) 0}
+/* live demo */
+.prueba{background:var(--noche);color:var(--claro)}
 .prueba .ancho{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:start}
-.prueba .cab{grid-column:1 / span 4;position:sticky;top:112px}
-.prueba h2{font-size:var(--s-tit)}
-.prueba .cab p{margin-top:20px;color:var(--claro)}
-.prueba .cab .nota{font-size:var(--s-peq);color:var(--claro-2)}
+.prueba .cab{grid-column:1 / span 4;position:sticky;top:110px}
+.prueba .cab p{margin-top:18px;color:var(--claro-2)}
+.prueba .cab .lead{color:var(--claro)}
 .prueba .tel{grid-column:5 / span 4}
 .prueba .coc{grid-column:9 / span 4}
 @media (max-width:1100px){.prueba .cab{grid-column:1 / -1;position:static}.prueba .tel{grid-column:1 / span 7}.prueba .coc{grid-column:8 / -1}}
-@media (max-width:760px){.prueba .ancho{display:block}.prueba .tel{margin-top:40px}.prueba .coc{margin-top:16px}.wa{height:540px}.kit{min-height:360px}}
-.marco{background:var(--noche-2);border-radius:var(--burbuja);padding:10px}
-.wa{display:flex;flex-direction:column;height:600px;background:#0B141A;border-radius:24px 24px 24px 4px;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#E9EDEF}
+@media (max-width:760px){.prueba .ancho{display:block}.prueba .tel{margin-top:36px}.prueba .coc{margin-top:16px}}
+.marco{background:var(--noche-2);border-radius:20px;padding:8px}
+.wa{display:flex;flex-direction:column;height:580px;background:#0B141A;border-radius:14px;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#E9EDEF}
 .wa-top{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#202C33}
 .wa-top .av{width:38px;height:38px;border-radius:50%;background:#C8102E;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
 .wa-top b{display:block;font-size:16px}
@@ -227,128 +224,111 @@ a{color:inherit}
 .wa-in button{width:46px;height:46px;border-radius:50%;border:0;background:#00A884;color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .12s}
 .wa-in button:active{transform:scale(.92)}
 .wa-in svg{width:20px;height:20px}
-.kit{background:#0F1115;border-radius:24px 24px 24px 4px;padding:18px;min-height:600px;display:flex;flex-direction:column;gap:12px;font-family:var(--txt);color:#F4F1EC}
+.kit{background:#0F1115;border-radius:14px;padding:18px;min-height:580px;display:flex;flex-direction:column;gap:12px;color:#F4F1EC}
 .kit-h{display:flex;justify-content:space-between;align-items:center}
-.kit-h b{font-size:20px;font-weight:650}
+.kit-h b{font-size:19px;font-weight:600}
 .kit-h span{font-size:13px;color:#B9B6B0;display:flex;align-items:center;gap:6px}
 .kit-h span i{width:8px;height:8px;border-radius:50%;background:#5BE38F;display:inline-block}
-.kit-vacio{flex:1;display:grid;place-items:center;text-align:center;color:#B9B6B0;font-size:15px;padding:24px;background:#15171C;border-radius:14px}
+.kit-vacio{flex:1;display:grid;place-items:center;text-align:center;color:#B9B6B0;font-size:15px;padding:24px;background:#15171C;border-radius:12px}
 #kit{display:flex;flex-direction:column;gap:10px;flex:1}
-.ped{background:#15171C;border-radius:14px;padding:14px;display:grid;gap:10px;border-top:4px solid #FF5B1F;animation:pop .3s var(--ease)}
+.ped{background:#15171C;border-radius:12px;padding:14px;display:grid;gap:10px;border-top:3px solid #FF5B1F;animation:pop .3s var(--ease)}
 .ped.listo{border-top-color:#5BE38F}
-.ped .l1{display:flex;justify-content:space-between;gap:8px;font-weight:650;font-size:16px}
+.ped .l1{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:16px}
 .ped .l1 span{color:#B9B6B0;font-weight:500;font-size:13px;white-space:nowrap}
-.ped ul{font-size:16px;font-weight:550}
+.ped ul{font-size:16px;font-weight:500}
 .ped .l3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:#B9B6B0}
-.ped button{height:44px;border:0;border-radius:10px;background:#FF5B1F;color:#121316;font:600 16px var(--txt);cursor:pointer;transition:transform .12s}
+.ped button{height:44px;border:0;border-radius:10px;background:#FF5B1F;color:#111214;font:600 16px var(--f);cursor:pointer;transition:transform .12s}
 .ped button:active{transform:scale(.98)}
 .ped .ok{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:#123821;color:#5BE38F;font-size:13px;font-weight:600;justify-self:start}
 .kit-pie{font-size:14px;color:#B9B6B0}
+@media (max-width:760px){.wa{height:520px}.kit{min-height:340px}}
 
-/* ---------- how it works ---------- */
-.pasos{padding:clamp(96px,11vw,168px) 0}
-.pasos h2{font-size:var(--s-tit);max-width:14ch}
-.pasos .sub{margin-top:20px;font-size:var(--s-lead);color:var(--suave);max-width:40ch}
-.pasos ol{margin-top:clamp(40px,5vw,72px);display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:p}
-.pasos li{border-radius:var(--burbuja);padding:clamp(24px,2.4vw,32px);min-height:360px;display:flex;flex-direction:column;gap:16px;background:var(--gris)}
-.pasos li:nth-child(2){background:var(--gris-2)}
-.pasos li:nth-child(3){background:var(--noche);color:var(--claro)}
-.pasos li:nth-child(4){background:var(--brasa);color:var(--tinta)}
-.pasos li h3{font:700 clamp(1.6rem,1.2rem + 1.1vw,2.25rem)/1.02 var(--disp);letter-spacing:-.025em;margin-top:auto}
-.pasos li .cuando{font-weight:600;font-size:16px}
-.pasos li p{font-size:16px;line-height:1.5}
-@media (max-width:1000px){.pasos ol{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.pasos ol{grid-template-columns:1fr}.pasos li{min-height:0}.pasos li h3{margin-top:24px}}
+/* steps */
+.pasos ol{margin-top:clamp(48px,6vw,72px);display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,2.4vw,32px);counter-reset:p}
+.pasos li{counter-increment:p}
+.pasos li::before{content:counter(p);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--acento-suave);color:var(--acento-osc);font-weight:600;font-size:16px}
+.pasos h3{margin-top:18px}
+.pasos p{margin-top:8px;color:var(--tinta-2);font-size:16px}
+@media (max-width:900px){.pasos ol{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.pasos ol{grid-template-columns:1fr}}
 
-/* ---------- about ---------- */
-.nosotros{padding:0 clamp(10px,1.4vw,20px) clamp(10px,1.4vw,20px)}
-.nosotros .panel{background:var(--noche);color:var(--claro);border-radius:var(--burbuja);overflow:hidden;display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:clamp(28px,4vw,64px)}
-.nosotros h2{grid-column:1 / span 6;font-size:var(--s-tit)}
-.nosotros .foto{grid-column:1 / span 5;grid-row:2;align-self:end;margin-top:40px;border-radius:200px 200px 200px 16px;overflow:hidden;background:#5A5D63;max-width:440px}
-.nosotros .txt{grid-column:7 / -1;grid-row:1 / span 2;display:flex;flex-direction:column;gap:32px;padding-top:8px}
-.nosotros .txt .lead{font-size:var(--s-lead);line-height:1.4}
-.nosotros .datos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.nosotros .datos div{background:var(--noche-2);border-radius:var(--burbuja-s);padding:18px 20px;font-size:16px}
-.nosotros .datos b{display:block;font-weight:700;margin-bottom:4px}
-.nosotros .datos a{font-weight:600;white-space:nowrap}
-@media (max-width:900px){
-  .nosotros .panel{display:flex;flex-direction:column}
-  .nosotros .foto{order:3;margin:8px auto 0;max-width:320px}
-  .nosotros .datos{grid-template-columns:1fr}
-}
+/* about */
+.nosotros{background:var(--bg-2)}
+.nosotros .ancho{display:grid;grid-template-columns:380px 1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.nosotros figure{border-radius:var(--r);overflow:hidden;background:#5A5D63;aspect-ratio:4/5}
+.nosotros figure img{width:100%;height:100%;object-fit:cover}
+.nosotros .lead{margin-top:20px}
+.nosotros .datos{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:20px 32px}
+.nosotros .datos div{padding-top:16px;border-top:1px solid var(--linea);font-size:16px;color:var(--tinta-2)}
+.nosotros .datos b{display:block;color:var(--tinta);font-weight:600;margin-bottom:2px}
+@media (max-width:900px){.nosotros .ancho{grid-template-columns:1fr}.nosotros figure{max-width:320px}}
+@media (max-width:560px){.nosotros .datos{grid-template-columns:1fr}}
 
-/* ---------- faq ---------- */
-.faq{padding:clamp(96px,11vw,168px) 0}
-.faq .ancho{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
-.faq h2{grid-column:1 / span 4;font-size:var(--s-tit);align-self:start;position:sticky;top:112px}
-.faq .lista{grid-column:6 / -1;display:grid;gap:8px}
-.faq details{background:var(--gris);border-radius:var(--burbuja-s);transition:background-color .2s}
-.faq details[open]{background:var(--gris-2)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 24px;font:600 clamp(1.0625rem,1rem + .3vw,1.25rem)/1.3 var(--txt)}
+/* faq */
+.faq .ancho{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(32px,6vw,96px)}
+.faq .lista{border-top:1px solid var(--linea)}
+.faq details{border-bottom:1px solid var(--linea)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;font-weight:600;font-size:18px;letter-spacing:-.01em}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--papel);position:relative;transition:transform .25s var(--ease)}
-.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:var(--tinta);transform:translate(-50%,-50%)}
+.faq summary i{flex:none;width:20px;height:20px;position:relative;transition:transform .25s var(--ease)}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1.75px;background:var(--tinta);transform:translate(-50%,-50%)}
 .faq summary i::after{transform:translate(-50%,-50%) rotate(90deg)}
 .faq details[open] summary i{transform:rotate(45deg)}
-.faq details p{padding:0 24px 24px;max-width:60ch}
-@media (max-width:900px){.faq .ancho{display:block}.faq h2{position:static}.faq .lista{margin-top:32px}}
+.faq details p{padding:0 0 24px;max-width:62ch;color:var(--tinta-2)}
+@media (max-width:900px){.faq .ancho{grid-template-columns:1fr}}
 
-/* ---------- contact ---------- */
-.contacto{padding:clamp(96px,11vw,160px) 0;background:var(--brasa);color:var(--tinta)}
-.contacto .ancho{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:start}
-.contacto .izq{grid-column:1 / span 5}
-.contacto h2{font-size:var(--s-tit);max-width:11ch}
-.contacto .izq p{margin-top:24px;font-size:var(--s-lead);line-height:1.4;max-width:30ch}
-.contacto .izq .btn{margin-top:32px;background:var(--noche);color:var(--claro)}
-@media (hover:hover){.contacto .izq .btn:hover{background:#000}}
-.contacto .izq small{display:block;margin-top:16px;font-size:16px}
-.forma{grid-column:7 / -1;background:var(--papel);color:var(--tinta);border-radius:var(--burbuja);padding:clamp(24px,3vw,40px);display:grid;gap:14px}
+/* contact */
+.contacto .caja{background:var(--noche);color:var(--claro);border-radius:24px;padding:clamp(28px,5vw,72px);display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,5vw,72px)}
+.contacto .lead{margin-top:18px;color:var(--claro-2)}
+.contacto .directo{margin-top:36px;display:grid;gap:14px}
+.contacto .directo a{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:500}
+.contacto .directo i{width:44px;height:44px;border-radius:12px;background:var(--noche-2);display:grid;place-items:center}
+.contacto .directo svg{width:20px;height:20px;color:#25D366}
+.contacto .directo small{display:block;font-size:14px;color:var(--claro-2);font-weight:400}
+.forma{display:grid;gap:14px}
 .forma .fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.forma label{display:grid;gap:6px;font-weight:600;font-size:15px}
-.forma label span small{font-weight:400;color:var(--suave)}
-.forma input,.forma textarea,.forma select{width:100%;border:2px solid transparent;background:var(--gris);border-radius:12px;padding:0 14px;height:52px;font:400 16px var(--txt);color:var(--tinta);transition:border-color .2s,background-color .2s}
-.forma textarea{height:120px;padding:12px 14px;resize:vertical}
-.forma input:focus,.forma textarea:focus,.forma select:focus{outline:none;border-color:var(--brasa);background:var(--papel)}
-.forma .btn{width:100%;margin-top:6px;background:var(--noche);color:var(--claro)}
-@media (hover:hover){.forma .btn:hover{background:#000}}
+.forma label{display:grid;gap:7px;font-weight:500;font-size:15px;color:var(--claro)}
+.forma label small{font-weight:400;color:var(--claro-2)}
+.forma input,.forma textarea{width:100%;border:1px solid #2A2D34;background:var(--noche-2);border-radius:10px;padding:0 14px;height:50px;font:400 16px var(--f);color:var(--claro);transition:border-color .2s}
+.forma input::placeholder,.forma textarea::placeholder{color:#6F727A}
+.forma textarea{height:116px;padding:12px 14px;resize:vertical}
+.forma input:focus,.forma textarea:focus{outline:none;border-color:var(--acento)}
+.forma .btn{width:100%;margin-top:4px;height:52px}
 .forma .btn[disabled]{opacity:.6;cursor:progress}
 .forma .estado{font-size:15px;min-height:1.4em}
-.forma .estado.ok{color:#17803F;font-weight:600}
-.forma .estado.mal{color:#C9271B;font-weight:600}
-.forma .priv{font-size:14px;color:var(--suave)}
+.forma .estado.ok{color:#5BE38F;font-weight:600}
+.forma .estado.mal{color:#FF8A7A;font-weight:600}
+.forma .priv{font-size:14px;color:var(--claro-2)}
 .forma .miel{position:absolute;left:-9999px}
-@media (max-width:900px){.contacto .ancho{display:block}.forma{margin-top:40px}.forma .fila{grid-template-columns:1fr}}
+@media (max-width:900px){.contacto .caja{grid-template-columns:1fr}.forma .fila{grid-template-columns:1fr}}
 
-/* ---------- footer ---------- */
-footer{background:var(--noche);color:var(--claro);padding:clamp(64px,8vw,112px) 0 32px;overflow:hidden}
-footer .arriba{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
-footer .lema{grid-column:1 / span 6;font:700 clamp(1.75rem,1.2rem + 1.8vw,3rem)/1.02 var(--disp);letter-spacing:-.03em;max-width:16ch}
-footer nav{grid-column:8 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;align-content:start}
-footer nav a{text-decoration:none;color:var(--claro-2);font-size:16px;padding:6px 0;transition:color .2s}
-@media (hover:hover){footer nav a:hover{color:var(--claro)}}
-footer .nombre{margin-top:clamp(48px,6vw,96px);display:flex;align-items:flex-end;gap:2.4vw;font:700 min(14.2vw,15.5rem)/.78 var(--disp);letter-spacing:-.05em;white-space:nowrap}
-footer .nombre img{width:min(9.2vw,10rem);height:auto;margin-bottom:.4vw}
-footer .leg{margin-top:40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--claro-2)}
-@media (max-width:900px){footer .arriba{display:block}footer nav{margin-top:32px}}
+/* footer */
+footer{padding:64px 0 40px;border-top:1px solid var(--linea);margin-top:clamp(88px,10vw,144px)}
+footer .arriba{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+footer .arriba p{margin-top:14px;max-width:30ch;font-size:15px;color:var(--suave)}
+footer h4{margin:0 0 12px;font-size:14px;font-weight:600}
+footer nav a{display:block;padding:5px 0;text-decoration:none;font-size:15px;color:var(--suave);transition:color .15s}
+@media (hover:hover){footer nav a:hover{color:var(--tinta)}}
+footer .abajo{margin-top:48px;padding-top:24px;border-top:1px solid var(--linea);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--suave)}
+@media (max-width:900px){footer .arriba{grid-template-columns:1fr 1fr}footer .arriba>div:first-child{grid-column:1 / -1}}
 
-/* ---------- motion ---------- */
-.rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i,0) * 80ms)}
+/* motion */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
 .rv.in{opacity:1;transform:none}
 .nojs .rv{opacity:1;transform:none}
-.hero .campo{transform-origin:20% 60%;animation:campo 1.1s var(--ease) both}
-@keyframes campo{from{clip-path:inset(0 0 0 100% round 48px);transform:scale(1.04)}to{clip-path:inset(0 0 0 0 round 48px);transform:none}}
-.tel-marco{animation:sube 1s .25s var(--ease) both}
-.chat-flota{animation:sube 1s .45s var(--ease) both}
-@keyframes sube{from{opacity:0;translate:0 40px}to{opacity:1;translate:0 0}}
-@media (prefers-reduced-motion:reduce){.rv{transform:none;transition:opacity .3s}.hero .campo,.tel-marco,.chat-flota{animation:none}}
+.escena .foto img{animation:acerca 1.4s var(--ease) both}
+@keyframes acerca{from{transform:scale(1.08)}to{transform:none}}
+.t-chat{animation:sube .8s .3s var(--ease) both}
+.t-pedido{animation:sube .8s .5s var(--ease) both}
+@keyframes sube{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.rv{transform:none;transition:opacity .3s}.escena .foto img,.t-chat,.t-pedido{animation:none}}
 
-/* ---------- phone: WhatsApp always one tap away ---------- */
+/* phone: WhatsApp one tap away */
 .flota{display:none}
 @media (max-width:760px){
-  .flota{display:inline-flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .25s,transform .25s var(--ease);box-shadow:0 12px 30px -10px rgba(0,0,0,.45)} /* taste-skill-ignore: fixed overlay button */
+  .flota{display:inline-flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;height:52px;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .25s,transform .25s var(--ease);box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
   .flota.ver{opacity:1;transform:none;pointer-events:auto}
 }
-@media (prefers-reduced-motion:reduce){.flota{transition:opacity .2s}}
 </style>
 </head>
 <body class="nojs">
@@ -356,127 +336,151 @@ footer .leg{margin-top:40px;display:flex;justify-content:space-between;gap:16px;
 
 <header class="bar">
   <div class="ancho">
-    <a class="marca" href="#inicio" aria-label="Clientia Tech, inicio"><img src="{{LOGO}}" alt="" width="24" height="27">Clientia Tech</a>
+    <a class="marca" href="#inicio" aria-label="Clientia Tech, inicio"><span><img src="{{LOGO}}" alt="" width="16" height="18"></span>Clientia Tech</a>
     <nav aria-label="Secciones">
-      <a href="#clientes">Clientes</a>
       <a href="#producto">Producto</a>
+      <a href="#clientes">Clientes</a>
       <a href="#pruebelo">Pruébelo</a>
-      <a href="#como">Cómo empezamos</a>
-      <a href="#contacto">Contacto</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#preguntas">Preguntas</a>
     </nav>
-    <a class="btn" href="{{WA}}" target="_blank" rel="noopener">{{WA_ICON}}WhatsApp</a>
+    <div class="der">
+      <a class="btn lin" href="#contacto">Contacto</a>
+      <a class="btn" href="{{WA}}" target="_blank" rel="noopener">{{WA_ICON}}WhatsApp</a>
+    </div>
   </div>
 </header>
 
 <main id="inicio">
 <section class="hero">
-  <div class="campo" aria-hidden="true"></div>
   <div class="ancho">
     <div class="txt">
-      <h1 class="d">Su WhatsApp, siempre atendido.</h1>
-      <p class="lead">Un asistente que contesta a sus clientes, toma el pedido y lo manda a la cocina. Y un panel donde usted ve pedidos, ventas y finanzas desde su celular.</p>
+      <a class="sello" href="#clientes"><img src="{{IMG:cliente-sabor-pueblo}}" width="56" height="56" alt="">Con la confianza de <b>Con Sabor a Pueblo HN</b></a>
+      <h1 class="t1">Su WhatsApp, atendido a toda hora.</h1>
+      <p class="lead">Un asistente que contesta a sus clientes a cualquier hora, toma el pedido y lo manda a su cocina. Y un panel donde usted ve pedidos, ventas y finanzas desde su celular.</p>
       <div class="acc">
-        <a class="btn" href="{{WA}}" target="_blank" rel="noopener">{{WA_ICON}}Escríbanos por WhatsApp</a>
-        <a class="btn sec" href="demos/panel.html" target="_blank" rel="noopener">Ver el panel de demostración</a>
+        <a class="btn" href="#contacto">Hablar con nosotros</a>
+        <a class="btn lin" href="demos/panel.html" target="_blank" rel="noopener">Ver el panel en vivo</a>
       </div>
-      <p class="hecho">Hecho por hondureños para restaurantes de Honduras. Su número de WhatsApp no cambia.</p>
+      <p class="nota">
+        <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>Su mismo número</span>
+        <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>Se instala a distancia</span>
+        <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>Soporte en español</span>
+      </p>
     </div>
-    <div class="vis" aria-hidden="true">
-      <div class="tel-marco"><img src="{{IMG:panel-m-hoy}}" width="780" height="1688" alt=""></div>
-      <div class="chat-flota" data-ui>
-        <div class="top"><span class="av">FV</span><div><b>Fogón del Valle</b><small>en línea</small></div></div>
-        <div class="m out">Buenas, ¿todavía hay carne asada?<span class="h">9:41 p. m.</span></div>
-        <div class="m">¡Buenas noches! Sí, la carne asada está en L 240. ¿Se la llevamos o pasa a recogerla?<span class="h">9:41 p. m.</span></div>
-        <div class="m out">Para recoger, 2 por favor<span class="h">9:42 p. m.</span></div>
+    <div class="escena">
+      <div class="foto"><img src="{{IMG:csp-salsa}}" width="540" height="960" alt="Pierna de cerdo horneada de Con Sabor a Pueblo, bañada en su salsa"><span class="credito">Foto: Con Sabor a Pueblo HN</span></div>
+      <div class="tarjeta t-chat" data-ui aria-hidden="true">
+        <div class="top"><i>MJ</i><div>María José<small>hoy, 9:41 p. m.</small></div></div>
+        <div class="m out">Buenas, ¿todavía hay pierna para el 31?</div>
+        <div class="m">¡Buenas noches! Sí, todavía hay. ¿Cuántas libras le aparto?</div>
+      </div>
+      <div class="tarjeta t-pedido" data-ui aria-hidden="true">
+        <div class="l1"><span>PED-1042</span><span>hace 1 min</span></div>
+        <b>Pedido nuevo</b>
+        <ul><li>5 lb · Pierna de cerdo</li><li>1 × Guacamole</li></ul>
+        <div class="pie"><strong>Recoger el 31</strong><span>Esperando pago</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="confia" id="clientes" aria-labelledby="t-confia">
+<section class="franja" aria-label="Resultados de nuestro primer cliente">
   <div class="ancho">
-    <div class="cab">
-      <h2 id="t-confia" class="d rv">Quién confía en nosotros.</h2>
-      <p class="rv" style="--i:1">Nuestro primer cliente vende comida tradicional hondureña en Tegucigalpa y atiende todo por WhatsApp. Estos son sus números reales.</p>
+    <p>Con Sabor a Pueblo, Tegucigalpa · 18 nov a 12 dic de 2026</p>
+    <ul>
+      <li><b>6,068</b><span>respuestas a clientes</span></li>
+      <li><b>349</b><span>clientes en 48 horas</span></li>
+      <li><b>47.3 mil</b><span>seguidores en TikTok</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="producto" aria-labelledby="t-func">
+  <div class="ancho">
+    <div class="cab-sec">
+      <h2 id="t-func" class="t2 rv">Todo lo que entra por WhatsApp, en orden.</h2>
+      <p class="lead rv" style="--i:1">Su cliente escribe como siempre. El asistente responde con su menú y sus precios, arma el pedido y avisa a su cocina. Usted lo ve todo en un solo lugar.</p>
     </div>
-    <div class="tablero">
-      <article class="cliente rv" aria-label="Con Sabor a Pueblo HN">
-        <div class="quien"><img src="{{IMG:cliente-sabor-pueblo}}" width="160" height="160" alt="Logo de Con Sabor a Pueblo HN"><div><b>Con Sabor a Pueblo HN</b><span>Comida tradicional hondureña · Tegucigalpa</span></div></div>
-        <div class="tt" aria-label="Su cuenta de TikTok">
-          <div><strong>47.3 mil</strong><small>seguidores</small></div>
-          <div><strong>521.9 mil</strong><small>me gusta</small></div>
-          <div><strong>874</strong><small>videos</small></div>
+    <ul class="funciones">
+      <li class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/></svg><h3 class="t3">Contesta a toda hora</h3><p>Menú, precios, horario y sucursales, a medianoche o en plena hora de almuerzo, sin que nadie suelte la plancha.</p></li>
+      <li class="rv" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg><h3 class="t3">Toma el pedido completo</h3><p>Para recoger o a domicilio, con dirección y ubicación. Le da al cliente el total en lempiras y recibe su comprobante.</p></li>
+      <li class="rv" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3 class="t3">Pantalla de cocina</h3><p>Los pedidos entran solos a una tablet. Un toque en Listo y al cliente le llega su aviso por WhatsApp.</p></li>
+      <li class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3 class="t3">Finanzas del negocio</h3><p>Ventas por día, costo de la comida, gastos, cierre de caja y lo que le queda. Listo para su contador.</p></li>
+      <li class="rv" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><h3 class="t3">Facturas y comprobantes</h3><p>Desde cualquier pedido, en PDF, con su CAI y RTN cuando los tenga autorizados.</p></li>
+      <li class="rv" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg><h3 class="t3">Una persona cuando hace falta</h3><p>Si el cliente pide hablar con alguien, la conversación pasa a su personal. Cuando usted contesta, el asistente se calla.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec recorrido" aria-labelledby="t-tour">
+  <div class="ancho">
+    <div class="cab-sec">
+      <h2 id="t-tour" class="t2 rv">Su negocio entero, en un panel.</h2>
+      <p class="lead rv" style="--i:1">Usted y las personas que autorice entran con correo y contraseña. Cada restaurante tiene su propio servidor y sus datos no se mezclan con los de nadie.</p>
+    </div>
+    <div class="pestanas rv" role="tablist" aria-label="Vistas del panel">
+      <button type="button" role="tab" aria-selected="true" aria-controls="v-hoy" id="b-hoy">Hoy</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="v-pedidos" id="b-pedidos" tabindex="-1">Pedidos</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="v-cocina" id="b-cocina" tabindex="-1">Cocina</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="v-finanzas" id="b-finanzas" tabindex="-1">Finanzas</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="v-facturas" id="b-facturas" tabindex="-1">Facturas</button>
+    </div>
+    <div class="tour rv">
+      <div class="txt">
+        <div class="vista on" id="v-hoy" role="tabpanel" aria-labelledby="b-hoy"><div><h3>Cómo va el día, de un vistazo.</h3><p>Lo vendido por WhatsApp, lo que falta preparar, lo más pedido y quién quiere hablar con una persona.</p></div></div>
+        <div class="vista" id="v-pedidos" role="tabpanel" aria-labelledby="b-pedidos"><div><h3>Cada pedido, en su lugar.</h3><p>Esperando pago, en cocina, listo, en camino y entregado. Con el comprobante del cliente a la vista.</p></div></div>
+        <div class="vista" id="v-cocina" role="tabpanel" aria-labelledby="b-cocina"><div><h3>La cocina sabe qué sigue.</h3><p>Una tablet o un celular viejo con el navegador abierto. Los pedidos llegan con sonido.</p></div></div>
+        <div class="vista" id="v-finanzas" role="tabpanel" aria-labelledby="b-finanzas"><div><h3>Sepa cuánto le queda.</h3><p>Ventas, costo de cada plato, gastos y ganancia estimada, por día, semana o mes. Descargable para su contador.</p></div></div>
+        <div class="vista" id="v-facturas" role="tabpanel" aria-labelledby="b-facturas"><div><h3>Facturas sin papeleo.</h3><p>Factura con CAI o comprobante de venta, desde un pedido o desde cero, en PDF.</p></div></div>
+        <a class="enlace" href="demos/panel.html" target="_blank" rel="noopener">Abrir el panel de demostración</a>
+      </div>
+      <div class="pantallas">
+        <div class="navegador" data-ui>
+          <div class="barra"><i></i><i></i><i></i><span>panel · Fogón del Valle (demostración)</span></div>
+          <img class="captura" data-vista="v-hoy" src="{{IMG:panel-d-hoy}}" width="1600" height="1000" alt="Panel, vista Hoy">
+          <img class="captura" data-vista="v-pedidos" src="{{IMG:panel-d-pedidos}}" width="1600" height="1000" alt="Panel, tablero de pedidos" loading="lazy" hidden>
+          <img class="captura" data-vista="v-cocina" src="{{IMG:panel-d-cocina}}" width="1600" height="1000" alt="Panel, pantalla de cocina" loading="lazy" hidden>
+          <img class="captura" data-vista="v-finanzas" src="{{IMG:panel-d-finanzas}}" width="1600" height="1000" alt="Panel, finanzas del mes" loading="lazy" hidden>
+          <img class="captura" data-vista="v-facturas" src="{{IMG:panel-d-facturas}}" width="1600" height="1000" alt="Panel, facturas" loading="lazy" hidden>
         </div>
-        <p class="bio">Con miles de seguidores escribiendo para preguntar y pedir, nuestro asistente contesta en su mismo número mientras ellos cocinan y despachan.</p>
-        <div class="pie"><a class="btn" href="https://www.tiktok.com/@consaborapueblohn" target="_blank" rel="noopener">Ver su TikTok</a><small>@consaborapueblohn · datos del 26 de diciembre de 2026</small></div>
-      </article>
-      <div class="dato b rv" style="--i:1"><strong>6,068</strong><p>respuestas del asistente a sus clientes entre el 18 de noviembre y el 12 de diciembre.</p></div>
-      <div class="dato dos rv" style="--i:2">
-        <div><strong>349</strong><p>clientes distintos atendidos en 48 horas.</p></div>
-        <div><strong>300</strong><p>veces que pasó la conversación a una persona cuando hacía falta.</p></div>
+        <p class="chico" style="margin-top:12px">Pantallazos reales del panel con un restaurante de demostración y números inventados.</p>
       </div>
     </div>
-    <p class="fuente">Fuentes: estadísticas de WhatsApp en Meta y el panel del negocio, de noviembre y diciembre de 2026. Seguidores tomados de su perfil público de TikTok.</p>
   </div>
 </section>
 
-<section class="producto" id="producto" aria-labelledby="t-prod">
+<section class="sec caso" id="clientes" aria-labelledby="t-caso">
   <div class="ancho">
-    <div class="cab">
-      <h2 id="t-prod" class="d rv">Dos piezas, un solo sistema.</h2>
-      <p class="rv" style="--i:1">El asistente atiende a sus clientes. El panel le muestra a usted todo lo que pasa. Cada restaurante tiene su propio servidor.</p>
+    <div class="txt">
+      <div class="quien rv"><img src="{{IMG:cliente-sabor-pueblo}}" width="112" height="112" alt="Logo de Con Sabor a Pueblo HN"><div><b>Con Sabor a Pueblo HN</b><span>Comida tradicional hondureña · Tegucigalpa</span></div></div>
+      <h2 id="t-caso" class="t2 rv" style="--i:1">Quién confía en nosotros.</h2>
+      <p class="lead rv" style="--i:2">Venden chanchito chuko, chicharrón y pierna horneada, y casi todo les llega por WhatsApp. Con miles de seguidores escribiendo para preguntar y pedir, nuestro asistente contesta en su mismo número mientras ellos cocinan y despachan.</p>
+      <div class="cifras rv" style="--i:3">
+        <div><b>6,068</b><span>respuestas del asistente en menos de un mes</span></div>
+        <div><b>349</b><span>clientes distintos atendidos en 48 horas</span></div>
+        <div><b>300</b><span>conversaciones pasadas a una persona</span></div>
+      </div>
+      <div class="acc rv" style="--i:4">
+        <a class="tt-chip" href="https://www.tiktok.com/@consaborapueblohn" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.3 6.2V8.6a8 8 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7Z"/></svg></i><span><b>@consaborapueblohn</b> · 47.3 mil seguidores · 521.9 mil me gusta</span></a>
+      </div>
+      <p class="chico credito">Fuentes: estadísticas de WhatsApp en Meta y el panel del negocio (18 nov a 12 dic de 2026); TikTok público, 26 dic de 2026.</p>
     </div>
-    <div class="dos-piezas">
-      <div class="pieza a rv">
-        <h3>El asistente de WhatsApp</h3>
-        <p>Contesta en el mismo número que sus clientes ya conocen, con su menú y sus precios tal como usted los publica.</p>
-        <ul>
-          <li>Responde menú, precios, horario y sucursales.</li>
-          <li>Toma pedidos para recoger o a domicilio y da el total en lempiras.</li>
-          <li>Avisa al cliente cuando su pedido está listo.</li>
-          <li>Pasa la conversación a una persona cuando hace falta.</li>
-        </ul>
-      </div>
-      <div class="pieza p rv" style="--i:1">
-        <h3>El panel del dueño</h3>
-        <p>Usted y las personas que autorice entran con correo y contraseña, desde el celular o la computadora.</p>
-        <ul>
-          <li>Pedidos del día, cocina y repartidores en tiempo real.</li>
-          <li>Finanzas: ventas por día, gastos, cierre de caja y lo que le queda.</li>
-          <li>Facturas y comprobantes de venta, listos para su contador.</li>
-          <li>Clia, nuestra asistente dentro del panel, le contesta preguntas sobre sus ventas.</li>
-        </ul>
-      </div>
+    <div class="galeria rv" style="--i:1">
+      <figure class="g1"><img src="{{IMG:csp-corte}}" width="540" height="960" alt="Pierna de cerdo recién horneada, cortada en el puesto" loading="lazy"></figure>
+      <figure class="g2"><img src="{{IMG:csp-puesto}}" width="540" height="960" alt="Clientes en el puesto de Con Sabor a Pueblo" loading="lazy"></figure>
+      <figure class="g3"><img src="{{IMG:csp-tajadas}}" width="540" height="960" alt="Tajadas y carne en el mostrador" loading="lazy"></figure>
     </div>
-    <div class="vitrina rv">
-      <div class="vistas" role="tablist" aria-label="Vistas del panel">
-        <h3>Recorra el panel</h3>
-        <button type="button" role="tab" aria-selected="true" aria-controls="v-hoy" id="b-hoy"><b>Hoy</b><span>Lo vendido por WhatsApp, lo que falta preparar y quién quiere hablar con una persona.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="v-pedidos" id="b-pedidos" tabindex="-1"><b>Pedidos</b><span>Cada pedido con su estado: esperando pago, en cocina, listo, en camino y entregado.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="v-cocina" id="b-cocina" tabindex="-1"><b>Cocina</b><span>Una tablet o un celular viejo en la cocina. Un toque en Listo y el cliente recibe su aviso.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="v-finanzas" id="b-finanzas" tabindex="-1"><b>Finanzas</b><span>Ventas, costo de la comida, gastos y lo que le queda, por día, semana o mes.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="v-facturas" id="b-facturas" tabindex="-1"><b>Facturas</b><span>Facturas con su CAI o comprobantes de venta, en PDF, desde cualquier pedido.</span></button>
-        <a class="btn demo-link" href="demos/panel.html" target="_blank" rel="noopener">Abrir el panel de demostración</a>
-      </div>
-      <div class="pantalla">
-        <figure id="v-hoy" role="tabpanel" aria-labelledby="b-hoy"><picture><source media="(max-width:900px)" srcset="{{IMG:panel-m-hoy}}" width="780" height="1688"><img src="{{IMG:panel-d-hoy}}" width="1600" height="1000" alt="Panel del dueño, vista Hoy: vendido por WhatsApp, pedidos ahora mismo y lo más pedido" loading="lazy"></picture><figcaption class="hecho-movil">Lo vendido por WhatsApp, lo que falta preparar y quién quiere hablar con una persona.</figcaption></figure>
-        <figure id="v-pedidos" role="tabpanel" aria-labelledby="b-pedidos" hidden><picture><source media="(max-width:900px)" srcset="{{IMG:panel-m-pedidos}}" width="780" height="1688"><img src="{{IMG:panel-d-pedidos}}" width="1600" height="1000" alt="Tablero de pedidos por estado" loading="lazy"></picture><figcaption class="hecho-movil">Cada pedido con su estado: esperando pago, en cocina, listo, en camino y entregado.</figcaption></figure>
-        <figure id="v-cocina" role="tabpanel" aria-labelledby="b-cocina" hidden><picture><source media="(max-width:900px)" srcset="{{IMG:panel-m-cocina}}" width="780" height="1688"><img src="{{IMG:panel-d-cocina}}" width="1600" height="1000" alt="Pantalla de cocina con un pedido y el botón Listo" loading="lazy"></picture><figcaption class="hecho-movil">Un toque en Listo y el cliente recibe su aviso.</figcaption></figure>
-        <figure id="v-finanzas" role="tabpanel" aria-labelledby="b-finanzas" hidden><picture><source media="(max-width:900px)" srcset="{{IMG:panel-m-finanzas}}" width="780" height="1688"><img src="{{IMG:panel-d-finanzas}}" width="1600" height="1000" alt="Finanzas: ventas del mes, costo de la comida, gastos y ventas por día" loading="lazy"></picture><figcaption class="hecho-movil">Ventas, costo de la comida, gastos y lo que le queda.</figcaption></figure>
-        <figure id="v-facturas" role="tabpanel" aria-labelledby="b-facturas" hidden><img src="{{IMG:panel-d-facturas}}" width="1600" height="1000" alt="Facturas y comprobantes de venta del negocio" loading="lazy"><figcaption class="hecho-movil">Facturas con su CAI o comprobantes de venta, en PDF.</figcaption></figure>
-      </div>
-      <a class="btn demo-movil" href="demos/panel.html" target="_blank" rel="noopener">Abrir el panel de demostración</a>
-    </div>
-    <p class="fuente">Pantallazos reales del panel con un restaurante de demostración, “Fogón del Valle”, y números inventados.</p>
   </div>
 </section>
 
-<section class="prueba oscuro" id="pruebelo" aria-labelledby="t-demo">
+<section class="sec prueba" id="pruebelo" aria-labelledby="t-demo">
   <div class="ancho">
     <div class="cab">
-      <h2 id="t-demo" class="d rv">Pruébelo usted mismo.</h2>
-      <p class="rv" style="--i:1">Este es el asistente de verdad, con el menú de un restaurante de ejemplo. Haga un pedido para recoger: al confirmarlo aparece en la pantalla de cocina. Toque <b>Listo</b> y vea qué le llega al cliente.</p>
-      <p class="nota rv" style="--i:2">Demostración con datos de ejemplo. Lo que escriba no sale de esta página, salvo el texto que va al asistente para que conteste.</p>
+      <h2 id="t-demo" class="t2 rv">Pruébelo usted mismo.</h2>
+      <p class="lead rv" style="--i:1">Este es el asistente de verdad, con el menú de un restaurante de ejemplo.</p>
+      <p class="rv" style="--i:2">Haga un pedido para recoger: al confirmarlo aparece en la pantalla de cocina. Toque <b>Listo</b> y vea qué le llega al cliente.</p>
+      <p class="chico rv" style="--i:3;color:var(--claro-2)">Datos de ejemplo. Lo que escriba solo va al asistente para que conteste.</p>
     </div>
     <div class="tel rv" style="--i:1">
       <div class="marco">
@@ -501,74 +505,81 @@ footer .leg{margin-top:40px;display:flex;justify-content:space-between;gap:16px;
   </div>
 </section>
 
-<section class="pasos" id="como" aria-labelledby="t-como">
+<section class="sec pasos" id="como" aria-labelledby="t-como">
   <div class="ancho">
-    <h2 id="t-como" class="d rv">Así empezamos con su restaurante.</h2>
-    <p class="sub rv" style="--i:1">Todo se hace a distancia. No se instala nada en sus computadoras y su número sigue siendo el mismo.</p>
+    <div class="cab-sec">
+      <h2 id="t-como" class="t2 rv">En marcha en pocos días, sin visitas.</h2>
+      <p class="lead rv" style="--i:1">Todo se hace a distancia. No se instala nada en sus computadoras y su número sigue siendo el mismo.</p>
+    </div>
     <ol>
-      <li class="rv"><h3>Armamos su menú.</h3><p>Lo tomamos de sus redes, con los nombres y precios tal como usted los publica, y usted lo revisa. Lo que usted no confirme, el asistente no lo inventa.</p></li>
-      <li class="rv" style="--i:1"><h3>Conectamos su número.</h3><p>Usted confirma la conexión desde su app de WhatsApp Business. Sigue viendo todas las conversaciones en su teléfono y puede contestar cuando quiera.</p></li>
-      <li class="rv" style="--i:2"><h3>Su cocina recibe.</h3><p>Los pedidos entran solos a la pantalla de cocina, con sonido, y a usted le llega un aviso por WhatsApp.</p></li>
-      <li class="rv" style="--i:3"><h3>Le acompañamos.</h3><p>Le enseñamos el panel por videollamada. Un precio o un horario nuevo lo cambiamos nosotros. Soporte de lunes a sábado, de 8 a. m. a 8 p. m.</p></li>
+      <li class="rv"><h3 class="t3">Armamos su menú</h3><p>Lo tomamos de sus redes, con los nombres y precios tal como usted los publica, y usted lo revisa. Lo que no confirme, el asistente no lo inventa.</p></li>
+      <li class="rv" style="--i:1"><h3 class="t3">Conectamos su número</h3><p>Usted confirma la conexión desde su app de WhatsApp Business y sigue viendo todas las conversaciones en su teléfono.</p></li>
+      <li class="rv" style="--i:2"><h3 class="t3">Lo ve funcionando</h3><p>Antes de empezar, prueba el asistente con su propio menú y ve llegar los pedidos al panel y a la cocina.</p></li>
+      <li class="rv" style="--i:3"><h3 class="t3">Le acompañamos</h3><p>Le enseñamos el panel por videollamada y cambiamos precios u horarios por usted. Soporte de lunes a sábado, de 8 a. m. a 8 p. m.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="nosotros" id="quienes" aria-labelledby="t-nos">
-  <div class="panel">
-    <h2 id="t-nos" class="d rv">De hondureños, para hondureños.</h2>
-    <figure class="foto rv" style="--i:1"><img src="{{IMG:rodrigo}}" width="800" height="1000" alt="Rodrigo Herrera, fundador de Clientia Tech" loading="lazy"></figure>
-    <div class="txt">
-      <p class="lead rv">Soy Rodrigo Herrera, hondureño y fundador de Clientia Tech. Estudio en Ivy Tech y armo cada sistema yo mismo: el asistente, la pantalla de cocina y el panel. Si algo falla, me escribe directo a mí.</p>
-      <p class="rv" style="--i:1">Casa Digital es nuestra línea para restaurantes. Empezamos por la comida porque es donde más se pierde cuando un WhatsApp se queda sin contestar.</p>
+<section class="sec nosotros" id="quienes" aria-labelledby="t-nos">
+  <div class="ancho">
+    <figure class="rv"><img src="{{IMG:rodrigo}}" width="800" height="1000" alt="Rodrigo Herrera, fundador de Clientia Tech" loading="lazy"></figure>
+    <div>
+      <h2 id="t-nos" class="t2 rv">De hondureños, para hondureños.</h2>
+      <p class="lead rv" style="--i:1">Soy Rodrigo Herrera, hondureño y fundador de Clientia Tech. Estudio en Ivy Tech y armo cada sistema yo mismo: el asistente, la pantalla de cocina y el panel. Si algo falla, me escribe directo a mí.</p>
       <div class="datos rv" style="--i:2">
-        <div><b>Le atendemos en español</b>Por WhatsApp o videollamada.</div>
-        <div><b>Antes de empezar</b>Lo ve funcionando con su propio menú.</div>
+        <div><b>Casa Digital</b>Nuestra línea para restaurantes.</div>
+        <div><b>En español</b>Por WhatsApp o videollamada.</div>
         <div><b>Soporte</b>Lunes a sábado, de 8 a. m. a 8 p. m., hora de Honduras.</div>
-        <div><b>WhatsApp</b><a href="{{WA}}" target="_blank" rel="noopener">+1 (765) 543-4251</a></div>
+        <div><b>Sin cobros sorpresa</b>Antes de empezar, todo queda por escrito.</div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="faq" id="preguntas" aria-labelledby="t-faq">
+<section class="sec faq" id="preguntas" aria-labelledby="t-faq">
   <div class="ancho">
-    <h2 id="t-faq" class="d rv">Preguntas de dueños.</h2>
-    <div class="lista">
-      <details class="rv" open><summary>¿Tengo que cambiar mi número de WhatsApp?<i aria-hidden="true"></i></summary><p>No. El asistente contesta en el mismo número que sus clientes ya conocen, y usted lo sigue usando en la app de WhatsApp Business de su teléfono: ve todas las conversaciones y puede contestar cuando quiera. Solo hay que abrir la app al menos una vez cada 14 días.</p></details>
-      <details class="rv"><summary>¿Tengo que comprar o instalar algo?<i aria-hidden="true"></i></summary><p>No. Todo vive en internet. Para la cocina basta una tablet o un celular viejo con el navegador abierto, y el panel lo ve en su propio celular.</p></details>
-      <details class="rv"><summary>Vendo por PedidosYa. ¿Sirve igual?<i aria-hidden="true"></i></summary><p>Sí. Si no tiene repartidores propios, el asistente le dice al cliente cómo pedir por esas apps y, además, le toma pedidos para recoger sin hacer fila.</p></details>
-      <details class="rv"><summary>¿Quién puede ver mis ventas?<i aria-hidden="true"></i></summary><p>Solo las personas que usted autorice, con correo y contraseña. Cada negocio tiene su propio servidor y sus datos no se mezclan con los de otro.</p></details>
-      <details class="rv"><summary>¿Qué pasa si un cliente quiere hablar con una persona?<i aria-hidden="true"></i></summary><p>El asistente pasa la conversación a su personal y la deja en “Por atender” en el panel hasta que alguien le conteste. Cuando usted contesta un chat, el asistente se calla en esa conversación.</p></details>
-      <details class="rv"><summary>¿Cuánto cuesta?<i aria-hidden="true"></i></summary><p>Depende de cuántas sucursales tenga y de lo que necesite. Se lo decimos por WhatsApp después de ver su menú, y antes de empezar le queda por escrito todo lo que incluye. No hay cobros sorpresa.</p></details>
-      <details class="rv"><summary>¿Por qué su número es de Estados Unidos?<i aria-hidden="true"></i></summary><p>Porque Rodrigo vive allá. Por WhatsApp le contestamos igual que un número de aquí, y las llamadas por WhatsApp no le cuestan nada extra.</p></details>
+    <div>
+      <h2 id="t-faq" class="t2 rv">Preguntas frecuentes</h2>
+      <p class="lead rv" style="--i:1" >¿No ve la suya? <a href="#contacto">Escríbanos</a>.</p>
+    </div>
+    <div class="lista rv">
+      <details open><summary>¿Tengo que cambiar mi número de WhatsApp?<i aria-hidden="true"></i></summary><p>No. El asistente contesta en el mismo número que sus clientes ya conocen, y usted lo sigue usando en la app de WhatsApp Business de su teléfono: ve todas las conversaciones y puede contestar cuando quiera. Solo hay que abrir la app al menos una vez cada 14 días.</p></details>
+      <details><summary>¿Tengo que comprar o instalar algo?<i aria-hidden="true"></i></summary><p>No. Todo vive en internet. Para la cocina basta una tablet o un celular viejo con el navegador abierto, y el panel lo ve en su propio celular.</p></details>
+      <details><summary>Vendo por PedidosYa. ¿Sirve igual?<i aria-hidden="true"></i></summary><p>Sí. Si no tiene repartidores propios, el asistente le dice al cliente cómo pedir por esas apps y, además, le toma pedidos para recoger sin hacer fila.</p></details>
+      <details><summary>¿Quién puede ver mis ventas?<i aria-hidden="true"></i></summary><p>Solo las personas que usted autorice, con correo y contraseña. Cada negocio tiene su propio servidor y sus datos no se mezclan con los de otro.</p></details>
+      <details><summary>¿Qué pasa si un cliente quiere hablar con una persona?<i aria-hidden="true"></i></summary><p>El asistente pasa la conversación a su personal y la deja en “Por atender” en el panel hasta que alguien le conteste. Cuando usted contesta un chat, el asistente se calla en esa conversación.</p></details>
+      <details><summary>¿Cuánto cuesta?<i aria-hidden="true"></i></summary><p>Depende de cuántas sucursales tenga y de lo que necesite. Se lo decimos por WhatsApp después de ver su menú, y antes de empezar le queda por escrito todo lo que incluye.</p></details>
+      <details><summary>¿Por qué su número es de Estados Unidos?<i aria-hidden="true"></i></summary><p>Porque Rodrigo vive allá. Por WhatsApp le contestamos igual que un número de aquí, y las llamadas por WhatsApp no le cuestan nada extra.</p></details>
     </div>
   </div>
 </section>
 
 <section class="contacto" id="contacto" aria-labelledby="t-cont">
   <div class="ancho">
-    <div class="izq">
-      <h2 id="t-cont" class="d rv">Hablemos de su restaurante.</h2>
-      <p class="rv" style="--i:1">Déjenos sus datos y le escribimos por WhatsApp. O escríbanos usted directo, contestamos de lunes a sábado.</p>
-      <a class="btn rv" style="--i:2" href="{{WA}}" target="_blank" rel="noopener">{{WA_ICON}}Escribir por WhatsApp</a>
-      <small class="rv" style="--i:3">+1 (765) 543-4251</small>
+    <div class="caja">
+      <div>
+        <h2 id="t-cont" class="t2 rv">Hablemos de su restaurante.</h2>
+        <p class="lead rv" style="--i:1">Déjenos sus datos y le escribimos por WhatsApp para mostrarle cómo quedaría con su menú.</p>
+        <div class="directo rv" style="--i:2">
+          <a href="{{WA}}" target="_blank" rel="noopener"><i>{{WA_ICON}}</i><span>+1 (765) 543-4251<small>WhatsApp, lunes a sábado de 8 a. m. a 8 p. m.</small></span></a>
+        </div>
+      </div>
+      <form class="forma rv" id="forma" style="--i:1" novalidate>
+        <div class="fila">
+          <label>Su nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
+          <label>Nombre del negocio<input name="negocio" autocomplete="organization" required maxlength="120"></label>
+        </div>
+        <div class="fila">
+          <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="9999-9999" required maxlength="25"></label>
+          <label>Ciudad<input name="ciudad" autocomplete="address-level2" placeholder="Tegucigalpa" maxlength="60"></label>
+        </div>
+        <label><span>¿Qué necesita? <small>(opcional)</small></span><textarea name="mensaje" maxlength="1500" placeholder="Por ejemplo: recibimos muchos pedidos por WhatsApp los fines de semana."></textarea></label>
+        <label class="miel" aria-hidden="true">No llenar<input name="_honey" tabindex="-1" autocomplete="off"></label>
+        <button class="btn" type="submit">Enviar</button>
+        <p class="estado" id="estado" role="status" aria-live="polite"></p>
+        <p class="priv">Usamos sus datos solo para contestarle. Vea nuestra <a href="privacidad.html">política de privacidad</a>.</p>
+      </form>
     </div>
-    <form class="forma rv" id="forma" style="--i:1" novalidate>
-      <div class="fila">
-        <label><span>Su nombre</span><input name="nombre" autocomplete="name" required maxlength="80"></label>
-        <label><span>Nombre del negocio</span><input name="negocio" autocomplete="organization" required maxlength="120"></label>
-      </div>
-      <div class="fila">
-        <label><span>WhatsApp</span><input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="9999-9999" required maxlength="25"></label>
-        <label><span>Ciudad</span><input name="ciudad" autocomplete="address-level2" placeholder="Tegucigalpa" maxlength="60"></label>
-      </div>
-      <label><span>¿Qué necesita? <small>(opcional)</small></span><textarea name="mensaje" maxlength="1500" placeholder="Por ejemplo: recibimos muchos pedidos por WhatsApp los fines de semana."></textarea></label>
-      <label class="miel" aria-hidden="true">No llenar<input name="_honey" tabindex="-1" autocomplete="off"></label>
-      <button class="btn" type="submit">Enviar</button>
-      <p class="estado" id="estado" role="status" aria-live="polite"></p>
-      <p class="priv">Usamos sus datos solo para contestarle. Vea nuestra <a href="privacidad.html">política de privacidad</a>.</p>
-    </form>
   </div>
 </section>
 </main>
@@ -577,18 +588,15 @@ footer .leg{margin-top:40px;display:flex;justify-content:space-between;gap:16px;
 <footer>
   <div class="ancho">
     <div class="arriba">
-      <p class="lema">Ningún cliente sin respuesta.</p>
-      <nav aria-label="Pie de página">
-        <a href="#clientes">Clientes</a><a href="demos/panel.html">Panel de demostración</a>
-        <a href="#producto">Producto</a><a href="pedidos-por-whatsapp-restaurantes.html">Pedidos por WhatsApp</a>
-        <a href="#pruebelo">Pruébelo</a><a href="terminos.html">Términos</a>
-        <a href="#preguntas">Preguntas</a><a href="privacidad.html">Privacidad</a>
-        <a href="#contacto">Contacto</a><a href="cookies.html">Cookies</a>
-        <a href="reembolsos.html">Reembolsos</a><a href="legal.html">Aviso legal</a>
-      </nav>
+      <div>
+        <a class="marca" href="#inicio"><span><img src="{{LOGO}}" alt="" width="16" height="18"></span>Clientia Tech</a>
+        <p>Asistente de WhatsApp y panel para restaurantes de Honduras. De hondureños, para hondureños.</p>
+      </div>
+      <nav aria-label="Producto"><h4>Producto</h4><a href="#producto">Funciones</a><a href="demos/panel.html">Panel de demostración</a><a href="#pruebelo">Pruébelo</a><a href="pedidos-por-whatsapp-restaurantes.html">Pedidos por WhatsApp</a></nav>
+      <nav aria-label="Empresa"><h4>Empresa</h4><a href="#clientes">Clientes</a><a href="#quienes">Quiénes somos</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a></nav>
+      <nav aria-label="Legal"><h4>Legal</h4><a href="terminos.html">Términos</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="reembolsos.html">Reembolsos</a><a href="legal.html">Aviso legal</a></nav>
     </div>
-    <div class="nombre" aria-hidden="true"><img src="{{LOGO}}" alt="">Clientia Tech</div>
-    <div class="leg"><span>© 2026 Clientia Tech. Casa Digital es nuestra línea para restaurantes.</span><span>De hondureños, para hondureños.</span></div>
+    <div class="abajo"><span>© 2026 Clientia Tech. Casa Digital es nuestra línea para restaurantes.</span><span>Fotos de comida: TikTok de Con Sabor a Pueblo HN.</span></div>
   </div>
 </footer>
 
@@ -614,16 +622,18 @@ const CONTACTO = "{{CONTACTO}}";
   });
   document.querySelectorAll(".hero,.wa-in,.contacto,footer").forEach(el => vista.observe(el));
 
-  // ---- panel showcase tabs ----
-  const tabs = [...document.querySelectorAll(".vistas [role=tab]")];
+  // ---- panel tour tabs ----
+  const tabs = [...document.querySelectorAll(".pestanas [role=tab]")];
+  const capturas = [...document.querySelectorAll(".captura")];
   const elegir = (t, foco) => {
-    tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+    tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).classList.toggle("on", on); });
+    capturas.forEach(img => img.hidden = img.dataset.vista !== t.getAttribute("aria-controls"));
     if (foco) t.focus();
   };
   tabs.forEach((t, k) => {
     t.addEventListener("click", () => elegir(t));
     t.addEventListener("keydown", e => {
-      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (d) { e.preventDefault(); elegir(tabs[(k + d + tabs.length) % tabs.length], true); }
     });
   });
