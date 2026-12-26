@@ -25,7 +25,10 @@ return{preparar:ng.preparar,cuenta:ng.cuenta,L:ng.L,createEngine:en.createEngine
 
 // demo with AI: the page sends what the visitor types to the demo server (bot-restaurante/demo.js), which holds the
 // Anthropic key. Empty in config.json = the demo answers with the menu engine only, as before.
-const DEMO_IA = process.env.DEMO_IA_URL ?? JSON.parse(leer(aqui, "config.json")).demoIA ?? "";
+const CONFIG = JSON.parse(leer(aqui, "config.json"));
+const DEMO_IA = process.env.DEMO_IA_URL ?? CONFIG.demoIA ?? "";
+// contact form on the home page: posts to this form service (FormSubmit AJAX), which emails the message. Empty = the form opens WhatsApp.
+const CONTACTO = CONFIG.contacto ?? "";
 const IA = `const IA=(()=>{const url=${JSON.stringify(DEMO_IA)};let apagada=!url,id="";
 try{id=sessionStorage.getItem("ct-demo")||""}catch(e){}
 if(!id){id=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^\\w-]/g,"").slice(0,36);try{sessionStorage.setItem("ct-demo",id)}catch(e){}}
@@ -50,6 +53,7 @@ const armar = archivo => leer(aqui, "src", archivo).toString()
   .replaceAll("{{WA}}", WA.replaceAll("&", "&amp;"))
   .replaceAll("{{WA_ICON}}", WA_ICON)
   .replace("/*{{BOT}}*/", () => BOT + "\n" + IA)
+  .replace("{{CONTACTO}}", () => CONTACTO)
   .replace(/\{\{IMG:([\w-]+)\}\}/g, (_, n) => dataUri(leer(aqui, "src", "img", n + ".webp"), "image/webp"));
 
 // each page goes to clientia-tech/ and to the repo root: GitHub Pages ("Deploy from a branch", main / root) serves the root copy at clientiatech.com

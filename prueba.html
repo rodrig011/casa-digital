@@ -407,8 +407,11 @@ function prepararCupos(c) {
   const topes = {};
   for (const [k, v] of Object.entries(c.topes && typeof c.topes === "object" ? c.topes : {})) if (+v >= 1) topes[String(k)] = Math.round(+v);
   const cerrados = [...new Set((Array.isArray(c.cerrados) ? c.cerrados : []).map(String).filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f)))].sort().slice(0, 60);
+  // sinVenta: { "desde": "2026-12-23", "hasta": "2027-01-17" } -> no se ofrece ningún día en ese rango (vacaciones del negocio).
+  // Va en el archivo y no lo toca el panel, así que se queda aunque el dueño guarde la configuración.
+  const f = /^\d{4}-\d{2}-\d{2}$/, sv = c.sinVenta && f.test(String(c.sinVenta.hasta || "")) ? { desde: f.test(String(c.sinVenta.desde || "")) ? String(c.sinVenta.desde) : "0000-00-00", hasta: String(c.sinVenta.hasta) } : null;
   return { dias, tandas, porTanda, anticipacion: num(c.anticipacion, 1), cierre, verDias: num(c.verDias, 7) || 7, salsas, nota: String(c.nota || "").trim(),
-    porPedido: !!c.porPedido, porSucursal: !!c.porSucursal, topes, cerrados };
+    porPedido: !!c.porPedido, porSucursal: !!c.porSucursal, topes, cerrados, ...(sv ? { sinVenta: sv } : {}) };
 }
 // the days a customer can still order for, from now (Honduras time, UTC-6 all year): [{ fecha: "2026-10-30", etiqueta: "viernes 30 de octubre" }]
 // todos: also days already closed (for the panel)
@@ -421,7 +424,8 @@ function fechasCupos(negocio, now, todos = false) {
   const out = [];
   for (let k = 0; k <= C.verDias; k++) {
     const d = new Date(hoy + k * 864e5);
-    if (!C.dias.includes(d.getUTCDay()) || (C.cerrados || []).includes(d.toISOString().slice(0, 10))) continue;
+    const iso = d.toISOString().slice(0, 10);
+    if (!C.dias.includes(d.getUTCDay()) || (C.cerrados || []).includes(iso) || (C.sinVenta && iso >= C.sinVenta.desde && iso <= C.sinVenta.hasta)) continue;
     const cierra = hoy + (k - C.anticipacion) * 864e5 + (hh * 60 + mm) * 6e4;
     if (!todos && (k < C.anticipacion || local.getTime() >= cierra)) continue;
     out.push({ fecha: d.toISOString().slice(0, 10), etiqueta: `${DIAS_TXT[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}` });
