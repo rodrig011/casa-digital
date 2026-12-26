@@ -19,5 +19,15 @@
     "enlaces": {
       "pagar": "https://buy.stripe.com/fZufZj6Oacl9eICa440gw07?locale=es-419"
     }
+  },
+  {
+    "id": "fevsv7bgpw",
+    "asunto": "Falta solo la instalación",
+    "para": "Ricardo (Con Sabor a Pueblo)",
+    "enviado": "26 dic 2026",
+    "imagen": "https://clientiatech.com/correos/sabor-pueblo-instalacion/encabezado.png",
+    "enlaces": {
+      "pagar": "https://buy.stripe.com/3cI8wR8Wi3OD0RMb880gw05?locale=es-419"
+    }
   }
 ]
