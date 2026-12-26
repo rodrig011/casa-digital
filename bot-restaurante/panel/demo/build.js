@@ -1,10 +1,12 @@
 // Arma el panel de demostración: una sola página que se publica en clientiatech.com/demos/panel.html.
-//   cd bot-restaurante && npm run demo-panel      ->  panel/demo/dist/panel.html
+//   cd bot-restaurante && DEMO_CLAVE=<clave> npm run demo-panel   ->  panel/demo/dist/panel.html (cifrada)
+//   sin DEMO_CLAVE solo sale dist/panel-abierto.html, para probar en esta compu (no se sube a GitHub).
+// El demo es solo para enseñarlo en llamadas (rodrigo 12-26): la página publicada no se abre sin la clave.
 //
 // Es el panel real (panel/panel.html) con un restaurante inventado: el servidor real arma /api/negocio con
 // panel/demo/negocio-demo.json, y en la página simulador.js contesta las rutas con pedidos de ejemplo. Finanzas y
 // facturas corren con la lógica de finanzas.js. Así la demo siempre es igual al panel que se vende.
-const fs = require("fs"), os = require("os"), path = require("path");
+const fs = require("fs"), os = require("os"), path = require("path"), crypto = require("crypto");
 const RAIZ = path.join(__dirname, "..", "..");
 process.chdir(RAIZ);
 const { createApp, loadConfig } = require(path.join(RAIZ, "server"));
@@ -46,7 +48,17 @@ window.__FIN__=module.exports;})();`;
   if (i < 0) throw new Error("panel.html sin <script>");
   html = html.slice(0, i) + inyectar + html.slice(i + "<script>".length);
   fs.mkdirSync(path.join(__dirname, "dist"), { recursive: true });
-  fs.writeFileSync(path.join(__dirname, "dist", "panel.html"), html);
-  console.log(`Listo: panel/demo/dist/panel.html (${Math.round(html.length / 1024)} KB)`);
+  // 3) the open page stays on this computer only (dist/panel-abierto.html is in .gitignore); what gets published is
+  //    the same page encrypted with DEMO_CLAVE (AES-256-GCM, key from PBKDF2-SHA256 with 600,000 rounds).
+  fs.writeFileSync(path.join(__dirname, "dist", "panel-abierto.html"), html);
+  const clave = String(process.env.DEMO_CLAVE || "");
+  if (clave.length < 12) { console.log("Listo: panel/demo/dist/panel-abierto.html (solo para probar aquí). Para publicar: DEMO_CLAVE=<clave> npm run demo-panel"); process.exit(0); }
+  const sal = crypto.randomBytes(16), iv = crypto.randomBytes(12), vueltas = 600000;
+  const llave = crypto.pbkdf2Sync(clave, sal, vueltas, 32, "sha256");
+  const c = crypto.createCipheriv("aes-256-gcm", llave, iv), cifrado = Buffer.concat([c.update(html, "utf8"), c.final(), c.getAuthTag()]);
+  const pagina = fs.readFileSync(path.join(__dirname, "candado.html"), "utf8")
+    .split("{{ICONO}}").join(logo).replace("{{DATOS}}", JSON.stringify({ s: sal.toString("base64"), i: iv.toString("base64"), v: vueltas, d: cifrado.toString("base64") }));
+  fs.writeFileSync(path.join(__dirname, "dist", "panel.html"), pagina);
+  console.log(`Listo: panel/demo/dist/panel.html cifrado con la clave (${Math.round(pagina.length / 1024)} KB)`);
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

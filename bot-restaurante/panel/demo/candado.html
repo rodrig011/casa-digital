@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de demostración · Casa Digital</title>
+<link rel="icon" href="{{ICONO}}">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0B0C0F;color:#F4F1EC;font:450 16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:24px;-webkit-font-smoothing:antialiased}
+form{width:min(380px,100%);background:#15171C;border-radius:20px;padding:28px 24px 24px;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 20px 60px -20px rgba(0,0,0,.7)}
+img{width:48px;height:48px;border-radius:13px;display:block;margin-bottom:18px}
+h1{margin:0;font-size:22px;font-weight:750;letter-spacing:-.02em}
+p{margin:6px 0 20px;color:#BDB8B0;font-size:14.5px}
+label{display:block;font-size:13px;color:#827D76;margin-bottom:6px}
+input[type=password]{width:100%;height:50px;border:0;border-radius:12px;background:#0F1115;color:#F4F1EC;padding:0 14px;font:inherit;font-size:17px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);letter-spacing:.04em}
+input[type=password]:focus{outline:0;box-shadow:inset 0 0 0 1.5px #FF5B1F,0 0 0 4px rgba(255,91,31,.15)}
+.rec{display:flex;align-items:center;gap:10px;margin:14px 0 18px;font-size:14px;color:#BDB8B0}.rec input{width:20px;height:20px;accent-color:#FF5B1F}
+button{width:100%;height:50px;border:0;border-radius:12px;background:#FF5B1F;color:#fff;font:inherit;font-weight:650;cursor:pointer;transition:transform .12s,filter .15s}
+button:active{transform:scale(.98)}button:disabled{opacity:.6}
+.err{color:#FF7468;font-size:14px;min-height:21px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<form id="f" autocomplete="on">
+  <img src="{{ICONO}}" alt="">
+  <h1>Panel de demostración</h1>
+  <p>Solo para enseñarlo en llamada. Escriba la clave.</p>
+  <input type="text" name="username" value="demo" autocomplete="username" hidden>
+  <label for="c">Clave</label>
+  <input id="c" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+  <label class="rec"><input type="checkbox" id="r" checked> Recordar en este celular</label>
+  <button id="b">Entrar</button>
+  <div class="err" id="e" role="alert"></div>
+</form>
+<script>
+(() => {
+// La página trae el panel cifrado (AES-256-GCM). Sin la clave no se puede leer: el navegador lo descifra aquí mismo.
+const D = {{DATOS}};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const K = "demo-panel-llave:" + D.s;
+async function abrir(llave) {
+  const t = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(D.i) }, llave, b64(D.d));
+  const html = new TextDecoder().decode(t);
+  document.open(); document.write(html); document.close();
+}
+async function llaveDe(clave) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(D.s), iterations: D.v, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+(async () => {
+  try { const g = localStorage.getItem(K); if (g) { const k = await crypto.subtle.importKey("raw", b64(g), "AES-GCM", true, ["decrypt"]); await abrir(k); return; } } catch { try { localStorage.removeItem(K); } catch {} }
+  document.getElementById("c").focus();
+})();
+document.getElementById("f").onsubmit = async ev => {
+  ev.preventDefault();
+  const b = document.getElementById("b"), e = document.getElementById("e");
+  b.disabled = true; b.textContent = "Abriendo…"; e.textContent = "";
+  try {
+    const k = await llaveDe(document.getElementById("c").value.trim());
+    if (document.getElementById("r").checked) { try { const raw = new Uint8Array(await crypto.subtle.exportKey("raw", k)); localStorage.setItem(K, btoa(String.fromCharCode(...raw))); } catch {} }
+    await abrir(k);
+  } catch { e.textContent = "Esa clave no es. Revise y vuelva a intentar."; b.disabled = false; b.textContent = "Entrar"; }
+};
+})();
+</script>
+</body>
+</html>
