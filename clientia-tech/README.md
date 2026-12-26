@@ -33,11 +33,21 @@ Pasando la portada aparece abajo un botón fijo "Escríbame por WhatsApp". Se es
 
 Lo que el visitante escribe va al servidor de demostración (Render gratis, se duerme). La primera respuesta espera hasta 75 s y avisa a los 7 s que tarda un poco; las siguientes esperan 30 s. Si falla, contesta el bot de menú.
 
+## Estilo (v2, desde la noche del 2026-12-26)
+
+La primera versión de ese día (oscura, letra gruesa) a Rodrigo le pareció "AI y fea"; pidió inspirarse en empresas reales.
+Se estudiaron Toast, Owner, Square for Restaurants, Linear y Stripe, y la v2 toma lo que tienen en común:
+- Fondo blanco, una sola letra (Geist, licencia OFL en `src/fonts/`), títulos en peso medio, mucho espacio, bordes suaves.
+- Fotos reales: comida de Con Sabor a Pueblo tomada de las portadas de su TikTok (`src/img/csp-*.webp`), con crédito en la página.
+- Producto real: pantallazos del panel de demostración (`src/img/panel-d-*.webp`) en un marco de navegador, con pestañas.
+- Naranja solo en botones y detalles. Pie de página normal de varias columnas.
+- Las tarjetas sobre la foto de la portada (chat y pedido) son ilustración del producto, no conversaciones reales.
+
 ## Estilo (desde el 2026-12-26)
 
 Portada rehecha desde cero el 2026-12-26 (Rodrigo: "detesto la website, hazla desde 0"). Se armó con la skill `taste-skill`:
 - Idea: la burbuja de WhatsApp (redonda en tres esquinas y recta en la del "piquito") es la única forma de la página: el campo naranja de la portada, las tarjetas, los botones y los marcos de fotos.
-- Colores del panel que vendemos: fondo `#0B0C0F`, brasa `#FF5B1F` (siempre con texto oscuro encima, por contraste), blanco y grises neutros. Letras League Spartan (títulos) y Figtree (texto), licencia OFL en `src/fonts/`.
+- Colores del panel que vendemos: fondo `#0B0C0F`, brasa `#FF5B1F` (siempre con texto oscuro encima, por contraste), blanco y grises neutros. (reemplazado esa misma noche por la v2, ver abajo), licencia OFL en `src/fonts/`.
 - Secciones: portada, "Quién confía en nosotros" (Con Sabor a Pueblo con datos de su TikTok público y números del panel y de Meta; Rodrigo aprobó nombrarlos el 2026-12-26), producto con recorrido del panel (pantallazos reales del panel de demostración `bot-restaurante/panel/demo`, en `src/img/panel-*.webp`), el bot de verdad, cómo empezamos, quiénes somos, preguntas, formulario de contacto y pie. Sin precios.
 - Formulario: manda un correo por FormSubmit (`contacto` en `config.json`, AJAX). La primera vez FormSubmit pide activar el formulario con un enlace que llega a ese correo. Si el envío falla, la página abre WhatsApp con el mensaje ya escrito.
 - Las portadas anteriores (Slush del 2026-11-18, crema "Superr", azul marino) están en git.
