@@ -1,0 +1,12 @@
+@font-face{font-family:IS;src:url(../../con-sabor-a-pueblo/estado-clientia/fuentes/InstrumentSerif-Regular.ttf)}
+@font-face{font-family:IS;font-style:italic;src:url(../../con-sabor-a-pueblo/estado-clientia/fuentes/InstrumentSerif-Italic.ttf)}
+@font-face{font-family:J;src:url(../../con-sabor-a-pueblo/estado-clientia/fuentes/jakarta.woff2);font-weight:200 800}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;background:#110c09;color:#f5ede1;font-family:J;position:relative}
+.foto{position:absolute;left:0;bottom:0;width:1080px;display:block}
+.fade{position:absolute;inset:0;pointer-events:none}
+.marca{position:absolute;top:56px;left:64px;display:flex;align-items:center;gap:14px;font-weight:600;font-size:26px;letter-spacing:-.01em}
+.marca img{height:34px}
+.num{position:absolute;left:0;right:0;text-align:center;font-family:IS;line-height:.9;letter-spacing:-.03em;color:#f5ede1}
+.linea{position:absolute;left:64px;bottom:120px;font-size:42px;font-weight:600;line-height:1.15;letter-spacing:-.02em;max-width:960px}
+.pie{position:absolute;left:64px;right:64px;bottom:56px;display:flex;justify-content:space-between;font-size:22px;font-weight:500;opacity:.78}
