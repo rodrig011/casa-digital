@@ -199,7 +199,7 @@ form{display:grid;gap:16px}
 label{display:grid;gap:7px;font-size:13.5px;font-weight:600;color:var(--tx2)}
 input{width:100%;min-width:0;height:52px;border-radius:12px;border:1px solid var(--line2);background:var(--in);color:var(--tx);padding:0 16px;font:inherit;font-size:16px;letter-spacing:0;text-transform:none;transition:border-color .15s,box-shadow .15s}
 input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,91,31,.18)}
-button{height:52px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1),filter .15s}
+button{height:52px;border:0;border-radius:12px;background:var(--brand);color:#170A04;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1),filter .15s}
 button:hover{filter:brightness(1.06)}button:active{transform:scale(.98)}
 .err{background:var(--red-bg);color:var(--red);border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,92,76,.25)}
 .ok{background:rgba(91,227,143,.08);color:var(--ok);border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:inset 0 0 0 1px rgba(91,227,143,.2)}

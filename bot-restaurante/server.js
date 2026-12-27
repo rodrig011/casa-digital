@@ -98,6 +98,10 @@ function loadConfig(env = process.env) {
     // freno por número de WhatsApp: mensajes cada 10 minutos, y respuestas con IA por día (después contesta el menú)
     limiteMensajes: +env.LIMITE_MENSAJES || 40,
     limiteIA: +env.LIMITE_IA_DIA || 80,
+    // tope de TODO el bot por día (no solo por número): si alguien lo inunda desde muchos números o algo se queda en
+    // bucle, la IA se detiene sola y contesta el menú hasta mañana. Una alerta de presupuesto avisa; esto sí frena.
+    limiteIAUSD: env.LIMITE_IA_USD_DIA != null && env.LIMITE_IA_USD_DIA !== "" ? Math.max(0, +env.LIMITE_IA_USD_DIA || 0) : 5,
+    limiteIATotal: env.LIMITE_IA_TOTAL_DIA != null && env.LIMITE_IA_TOTAL_DIA !== "" ? Math.max(0, +env.LIMITE_IA_TOTAL_DIA || 0) : 1500,
     // audios de WhatsApp -> texto con Groq Whisper (transcribir.js). Sin clave el bot no escucha audios
     groqKey: env.GROQ_API_KEY || "",
     limiteAudioUSD: env.LIMITE_AUDIO_USD_DIA != null && env.LIMITE_AUDIO_USD_DIA !== "" ? Math.max(0, +env.LIMITE_AUDIO_USD_DIA || 0) : 0.5,   // tope de gasto en audios por día
@@ -253,6 +257,16 @@ function createApp(cfg = loadConfig(), deps = {}) {
       : `<div class="c">Todavía no hay correos medidos.</div>`));
   }
   const limiteIA = createLimite({ max: cfg.limiteIA, minutos: 24 * 60 });
+  // global daily brake on the AI (cfg.limiteIAUSD / cfg.limiteIATotal); logged once a day when it trips
+  let topeAvisado = "";
+  function iaConPresupuesto() {
+    const h = uso.iaHoy ? uso.iaHoy() : { usd: 0, turnos: 0 };
+    const usd = cfg.limiteIAUSD != null ? cfg.limiteIAUSD : 5, total = cfg.limiteIATotal != null ? cfg.limiteIATotal : 1500;
+    if (h.usd < usd && h.turnos < total) return true;
+    const d = now().toISOString().slice(0, 10);
+    if (topeAvisado !== d) { topeAvisado = d; log(`[ia] tope diario del bot alcanzado (${h.turnos} respuestas, $${h.usd.toFixed(2)}): contesta el menú hasta mañana`); }
+    return false;
+  }
 
   // only Twilio may post to the webhook (SKIP_TWILIO_SIGNATURE=true for local tests)
   function firma(req, res, next) {
@@ -656,7 +670,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (esNegocio(from) && (reply = aprobar(from, text) || comandoDueno(from, text) || repartos.envioNegocio(text, "whatsapp:+" + digits(from)))) return [{ text: reply }];
     if (foto && (reply = comprobante(from, media, fotoId))) return [{ text: reply }];
     // the AI looks at the photo (receipt -> owner gets the data; dish or TikTok -> which menu item and its price)
-    if (foto && imagen && ia && negocio.modoBot !== "menu" && !esNegocio(from) && limiteIA.pasa(digits(from) || from)) {
+    if (foto && imagen && ia && negocio.modoBot !== "menu" && !esNegocio(from) && iaConPresupuesto() && limiteIA.pasa(digits(from) || from)) {
       const img = await imagen().catch(e => { log(`[meta] foto para la IA: ${e.message}`); return null; });
       if (img && (reply = await conversarIA(from, text === "📷 foto" ? "📷 (el cliente mandó esta foto sin texto)" : text, base, null, img, media, fotoId))) return [{ text: String(reply).slice(0, 1590) }];
     }
@@ -674,7 +688,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const cerrado = !esNegocio(from) && textoCerrado(negocio, now());
     if (cerrado) return [{ text: cerrado }];
     if (ubic) text = textoUbic(ubic);
-    if (ia && negocio.modoBot !== "menu" && limiteIA.pasa(digits(from) || from) && (reply = await conversarIA(from, text, base, ubic))) return [...(reply.fotos ? [reply.fotos] : []), { text: String(reply).slice(0, 1590) }];
+    if (ia && negocio.modoBot !== "menu" && iaConPresupuesto() && limiteIA.pasa(digits(from) || from) && (reply = await conversarIA(from, text, base, ubic))) return [...(reply.fotos ? [reply.fotos] : []), { text: String(reply).slice(0, 1590) }];
     if (pausa) return [{ text: pausa }];
     const out = conversar(from, text, ubic);
     return Promise.all(out.mensajes.map(async m => ({ ...m, text: (out.pedido ? await conLink(m.text, out.pedido, base) : m.text).split(LINK).join("") })));

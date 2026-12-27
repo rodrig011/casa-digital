@@ -2288,6 +2288,21 @@ test("medidor: cuenta lo que manda el bot, lo que Meta cobra (solo lo nuestro, u
     assert.ok(!crudo.includes("cobrados") && !crudo.includes("5049555"), "uso.json va cifrado");
   } finally { ctx.srv.close(); }
 });
+test("tope diario de todo el bot: pasado el tope, la IA no se llama más y contesta el menú (aunque escriban números distintos)", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+  const M = metaFalsa();
+  const claude = claudeFalso([decir("Hola, ¿qué se le antoja?"), decir("no debería llegar aquí")]);
+  const logs = [];
+  const ctx = await montar(dir, { limiteIATotal: 1, meta: { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" } }, { metaFetch: M.fetch, ia: createIA({ negocio: N, client: claude, model: "claude-haiku-5-5" }), negocio: N, log: m => logs.push(m) });
+  try {
+    await postMeta(ctx, [texto("hola, qué tienen?", "50495550001")]);
+    assert.equal(claude.llamadas.length, 1, "la primera respuesta usa la IA");
+    await postMeta(ctx, [texto("hola, qué tienen?", "50495550002")]);
+    assert.equal(claude.llamadas.length, 1, "pasado el tope no se llama a Claude");
+    assert.ok(M.calls.some(c => /\/messages$/.test(c.url) && c.body.to === "50495550002"), "el segundo cliente igual recibe respuesta (el menú)");
+    assert.ok(logs.some(m => /tope diario del bot/.test(m)), "queda en el registro");
+  } finally { ctx.srv.close(); }
+});
 test("medidor: los mensajes ya vistos sobreviven un reinicio (no contesta dos veces el reintento de Meta)", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
   const M = metaFalsa();

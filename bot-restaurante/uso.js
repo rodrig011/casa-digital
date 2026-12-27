@@ -66,6 +66,7 @@ function createUso({ file = null, cifra = null, now = () => new Date(), precioMe
 
   function audio(segundos, usd) { const a = hoy().audio; a.n++; a.segundos += Math.round(segundos || 0); a.usd = +(a.usd + (usd || 0)).toFixed(6); guardar(); }
   const audioHoyUSD = () => hoy().audio.usd;
+  const iaHoy = () => ({ usd: hoy().ia.usd, turnos: hoy().ia.turnos });
   const total = o => Object.values(o || {}).reduce((s, n) => s + (typeof n === "number" ? n : total(n)), 0);
   function resumenDia(d, x) {
     return { dia: d, enviados: x.enviados, enviadosTotal: total(x.enviados), cobrados: x.meta.cobrados, cobradosTotal: total(x.meta.cobrados),
@@ -84,7 +85,7 @@ function createUso({ file = null, cifra = null, now = () => new Date(), precioMe
     return { mes, desde, precioMetaUSD, ...acum, iaUSD: +acum.iaUSD.toFixed(4), audioUSD: +acum.audioUSD.toFixed(4), metaUSDEstimado: +(acum.cobrados * precioMetaUSD).toFixed(2),
       dias: lista.slice(0, dias).map(d => resumenDia(d, datos[d])) };
   }
-  return { enviado, cobro, ia, audio, audioHoyUSD, resumen, guardarYa };
+  return { enviado, cobro, ia, audio, audioHoyUSD, iaHoy, resumen, guardarYa };
 }
 
 module.exports = { createUso, costoIA, PRECIOS_IA };
