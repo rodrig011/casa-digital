@@ -78,9 +78,13 @@ body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
 .num span{display:block;font-size:46px;margin-top:20px;color:#4A433A}
 .num.cero b{font-size:400px;line-height:.92;color:var(--vino)}
 .num.cero span{font-size:58px;font-weight:500;color:var(--vino);margin-top:26px}
+.num span{color:#CFC5B8}.num.cero b,.num.cero span{color:var(--car)}
+#lista div::before{background:var(--car)}
+.golpe{position:absolute;inset:0;background:#0D0C0B}
+.golpe img{position:absolute;left:180px;top:510px;width:720px;height:900px;border-radius:26px;filter:contrast(1.08) brightness(.94)}
 </style></head><body>
 
-<section class="sc d" id="s1"><div class="pared" id="pared1"></div><div class="velo" id="velo1"></div><img id="logo1" src="src/kremo-logo.png" alt=""></section>
+<section class="sc d" id="s1"><div class="pared" id="pared1"></div><div class="velo" id="velo1"></div><div class="golpe" id="golpe1"><img src="src/london-cake.jpg" alt=""><img src="src/tarta-vasca.jpg" alt=""><img src="src/red-velvet.jpg" alt=""><img src="src/monkey-bread.jpg" alt=""></div><img id="logo1" src="src/kremo-logo.png" alt=""></section>
 
 <section class="sc d" id="s2"><div class="cam">
   <div class="t" id="t2a" style="top:250px">Este diciembre pasaron los <i>100 pedidos.</i></div>
@@ -89,15 +93,10 @@ body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
   <div class="post som" id="post2"><img src="src/post-rocket.jpg" alt=""></div>
 </div><div class="nota">Sus publicaciones del 20 y el 22 de diciembre en @kremo.hn</div></section>
 
-<section class="sc p" id="s4"><div class="cam">
+<section class="sc d" id="s4"><div class="cam">
   <div class="t" id="t4" style="top:200px">Detrás de cada uno <i>hay que:</i></div>
   <div id="lista"><div>leer el mensaje</div><div>revisar el pago</div><div>apuntar el día</div><div>apartar la ventana</div></div>
   <div id="cal" class="som"></div>
-</div></section>
-
-<section class="sc d" id="s5"><div class="cam">
-  <div class="t" id="t5a" style="top:690px;font-size:112px">Contestar es el comienzo.</div>
-  <div class="t" id="t5b" style="top:930px;font-size:112px">Lo pesado viene <i>después.</i></div>
 </div></section>
 
 <section class="sc" id="s6" style="background:var(--vino);color:var(--crema)"><div class="cam">
@@ -155,19 +154,17 @@ body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
   <div class="t" id="t12b" style="top:930px;font-size:116px"><i>Nosotros, el orden.</i></div>
 </div></section>
 
-<section class="sc p" id="sa"><div class="cam">
+<section class="sc d" id="sa"><div class="cam">
   <div class="t" id="taa" style="top:530px;font-size:124px">Somos estudiantes <i>hondureños.</i></div>
   <div class="t" id="tab" style="top:1060px;font-size:84px;line-height:1.2">Con un propósito: <i>ayudar a negocios de nuestro país.</i></div>
 </div></section>
 
 <section class="sc d" id="sb"><div class="cam">
-  <div class="foto som" id="fb1" style="left:70px;top:1010px;width:500px;height:536px"><img src="src/sabor-chanchito.jpg" alt=""></div>
-  <div class="foto som" id="fb2" style="left:510px;top:1130px;width:500px;height:536px"><img src="src/sabor-chicharrones.jpg" alt=""></div>
-  <div class="foto" id="lb" style="left:425px;top:200px;width:230px;height:230px;border-radius:50%"><img src="src/sabor-logo.jpg" alt=""></div>
-  <div class="t" id="tb" style="top:500px;font-size:104px">Con Sabor a Pueblo <i>ya confía en nosotros.</i></div>
-</div><div class="nota">Logo y fotos de su TikTok, @consaborapueblohn.</div></section>
+  <div class="foto" id="lb" style="left:411px;top:500px;width:258px;height:258px;border-radius:50%"><img src="src/sabor-logo.jpg" alt=""></div>
+  <div class="t" id="tb" style="top:850px;font-size:104px">Con Sabor a Pueblo <i>ya confía en nosotros.</i></div>
+</div><div class="nota">Logo de su TikTok, @consaborapueblohn.</div></section>
 
-<section class="sc p" id="sc"><div class="cam">
+<section class="sc d" id="sc"><div class="cam">
   <div class="t" id="tc" style="top:170px;font-size:88px">Con Sabor a Pueblo, <i>en números.</i></div>
   <div class="num" id="n0" style="top:470px"><b>47,300</b><span>seguidores en TikTok</span></div>
   <div class="num" id="n1" style="top:800px"><b>+7,400</b><span>mensajes que contestó nuestro asistente</span></div>
@@ -188,13 +185,13 @@ body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
 </div></section>
 
 <script>
-// "Close Up" (Michael Ramir C., Mixkit, 105 BPM): un compás = 2.2857 s. Todas las escenas entran en un golpe.
+// "City Of Sins" (Michael Ramir C., Mixkit, 90 BPM llevada a 92.8): un compás = 2.5862 s; la batería entra en el compás 4. Todas las escenas entran en un golpe.
 // Nada usa animaciones CSS: todo sale de t, para poder sacar sub-cuadros y mezclarlos (desenfoque de movimiento real).
-const C = 60 / 105 * 4, G = C / 4;
+const C = 60 / 92.8 * 4, G = C / 4;
 // [escena, compás, entrada]
-const SC = [["s1",0,""],["s2",1.5,"zoom"],["s4",3.75,"sube"],["s5",5.75,"baja"],["s6",7,"circ"],["sn",8,"zoom"],["s7",11,"lado"],["s8",13.25,"sube"],["s9",15.5,"lado"],["s10",17.25,"lado"],["s11",18.75,"sube"],["s12",21.25,"zoom"],["sa",22.5,"sube"],["sb",24.25,"lado"],["sc",25.75,"sube"],["s13",28.25,"circ"],["s14",29.25,"zoom"]]
+const SC = [["s1",0,""],["s2",1.5,"corte"],["s4",2.75,"sube"],["s6",4,"corte"],["sn",5,"zoom"],["s7",7.5,"lado"],["s8",9.5,"sube"],["s9",11.5,"lado"],["s10",12.75,"lado"],["s11",14,"sube"],["s12",16,"corte"],["sa",17.25,"sube"],["sb",18.75,"lado"],["sc",20,"corte"],["s13",22.25,"circ"],["s14",23.25,"zoom"]]
   .map(([id, c, tin]) => ({ id, a: c * C, tin }));
-const TOTAL = 31.75 * C;
+const TOTAL = 25.5 * C;
 SC.forEach((s, i) => s.b = i < SC.length - 1 ? SC[i + 1].a : TOTAL);
 const $ = id => document.getElementById(id);
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), pr = (t, a, d) => cl((t - a) / d), mix = (a, b, k) => a + (b - a) * k;
@@ -256,19 +253,21 @@ function medidas() {
   const h = (id, src) => { const i = $(id).querySelector(src || "img"); $(id).style.height = Math.round($(id).offsetWidth * i.naturalHeight / i.naturalWidth) + "px"; };
   h("cup"); h("hor"); h("ped");
 }
-const camara = (s, z, x = 0, y = 0) => s.cam.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${z.toFixed(4)})`;
+let AHORA = 0;
+const patada = () => AHORA < 4 * C ? 0 : .013 * Math.exp(-6 * (AHORA % (2 * G)));
+const camara = (s, z, x = 0, y = 0) => s.cam.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${(z * (1 + patada() + (s.tin === "corte" ? .13 * Math.exp(-9 * Math.max(0, AHORA - s.a)) : 0))).toFixed(4)})`;
 
 const D = {
   s1(lt) {
-    // de un solo postre a toda la vitrina
-    const k = io(pr(lt, .12, 1.75));
-    moverPared($("pared1"), mix(1.0, .43, k) + .012 * lt, mix(0, 24, k), mix(0, -13, k), 26 + 130 * lt * k + 30 * lt, 0, mix(-30, -40, k));
-    st($("velo1"), out(pr(lt, 1.25, .8)), null, 0);
-    const kl = out5(pr(lt, G * 3, .95));
-    st($("logo1"), pr(lt, G * 3, .3), `translateY(${((1 - kl) * 60).toFixed(1)}px) scale(${(mix(.92, 1, kl) + .02 * pr(lt, 1.6, 2)).toFixed(4)})`, (1 - kl) * 14);
+    const cor = [0, 1, 2, 2.5, 3].map(g => g * G), n = cor.filter(x => lt >= x).length - 1, w = lt - cor[3 + 1];
+    $("golpe1").style.visibility = n < 4 ? "inherit" : "hidden";
+    [...$("golpe1").children].forEach((im, i) => { im.style.visibility = i === n ? "inherit" : "hidden"; const u = lt - cor[i]; im.style.transform = `scale(${(.93 + .05 * u / G + .05 * Math.exp(-10 * Math.max(0, u))).toFixed(4)})`; });
+    moverPared($("pared1"), .47 - .012 * Math.max(0, w), 24, -13, 130 + 150 * Math.max(0, w), 0, -40);
+    st($("velo1"), w > 0 ? 1 : 0, null, 0);
+    st($("logo1"), w >= 0 ? 1 : 0, `scale(${(1 + .02 * w + .22 * Math.exp(-9 * Math.max(0, w))).toFixed(4)})`, 0);
   },
   s2(lt) {
-    const c = 1.25 * C;
+    const c = 2.5 * G;
     W("t2a", lt, .12, c - .24); W("t2b", lt, c + .02);
     const k = res(pr(lt, .15, 1.15)), k2 = out(pr(lt, c - .05, .75)), atras = io3(pr(lt, c - .1, .7));
     st($("post1"), pr(lt, .15, .2), P3 + `translate(${(mix(0, -40, atras)).toFixed(1)}px,${((1 - k) * 900 - 60 * atras).toFixed(1)}px) rotateX(${mix(38, 0, k).toFixed(2)}deg) rotateY(${(mix(-9, 6, lt / 3.4)).toFixed(2)}deg) rotateZ(${mix(-3, -7 * atras, k).toFixed(2)}deg) scale(${(1 - .1 * atras).toFixed(4)})`, 4 * atras);
@@ -278,35 +277,34 @@ const D = {
   },
   s4(lt) {
     W("t4", lt, .1);
-    [...$("lista").children].forEach((d, i) => { const at = G * (2 + i * 1.5), k = out5(pr(lt, at, .6)); st(d, pr(lt, at, .12), `translateX(${((1 - k) * -120).toFixed(1)}px)`, (1 - k) * 12); });
+    [...$("lista").children].forEach((d, i) => { const at = G * (1 + i * .75), k = out5(pr(lt, at, .6)); st(d, pr(lt, at, .12), `translateX(${((1 - k) * -120).toFixed(1)}px)`, (1 - k) * 12); });
     const kc = out(pr(lt, .25, 1)); st($("cal"), pr(lt, .25, .2), P3 + `translateY(${((1 - kc) * 500).toFixed(1)}px) rotateX(${mix(30, 5, kc).toFixed(2)}deg) rotateY(${mix(-5, 4, lt / 5.4).toFixed(2)}deg)`, 0);
     const n = QS.length;
-    QS.forEach(([e], i) => { const at = G * 2 + Math.pow(i / n, .62) * G * 6.6, k = res(pr(lt, at, .4)); st(e, pr(lt, at, .08), `scale(${mix(1.5, 1, k).toFixed(3)})`, 0); });
+    QS.forEach(([e], i) => { const at = G * .8 + Math.pow(i / n, .62) * G * 3, k = res(pr(lt, at, .4)); st(e, pr(lt, at, .08), `scale(${mix(1.5, 1, k).toFixed(3)})`, 0); });
     camara(this, 1 + .03 * lt / 5.4);
   },
-  s5(lt) { W("t5a", lt, .12); W("t5b", lt, G * 2.5, 99, .09); const s = io3(pr(lt, G * 2.3, .5)); st($("t5a"), 1 - .62 * s, `translateY(${(-24 * s).toFixed(1)}px)`, 0); camara(this, 1 + .05 * lt / 3.3); },
-  s6(lt) { W("t6", lt, .16, 99, .08); camara(this, 1 + .06 * lt / 2.2); },
+  s6(lt) { W("t6", lt + .5, .05, 99, .05); camara(this, 1 + .06 * lt / 2.2); },
   s7(lt) {
-    const c = G * 5; W("t7a", lt, .15, c - .24); W("t7b", lt, c);
+    const c = G * 4; W("t7a", lt, .15, c - .24); W("t7b", lt, c);
     const k = out(pr(lt, .05, 1.1)); st($("chat"), pr(lt, .05, .2), P3 + `translateY(${((1 - k) * 700).toFixed(1)}px) rotateX(${mix(26, 0, k).toFixed(2)}deg) rotateY(${mix(6, -4, lt / 5.4).toFixed(2)}deg)`, 0);
-    [G * 1, G * 3.5, G * 6].forEach((at, i) => { const m = $("hilo").children[i], q = res(pr(lt, at, .55)); st(m, pr(lt, at, .1), `translateY(${((1 - q) * 60).toFixed(1)}px) scale(${mix(.7, 1, q).toFixed(3)})`, 0); });
+    [G * .5, G * 2.5, G * 5].forEach((at, i) => { const m = $("hilo").children[i], q = res(pr(lt, at, .55)); st(m, pr(lt, at, .1), `translateY(${((1 - q) * 60).toFixed(1)}px) scale(${mix(.7, 1, q).toFixed(3)})`, 0); });
     camara(this, 1 + .03 * lt / 5.4);
   },
   sn(lt) {
-    const c = G * 6; W("tna", lt, .12, c - .24); W("tnb", lt, c);
+    const c = G * 5; W("tna", lt, .12, c - .24); W("tnb", lt, c);
     const k = out(pr(lt, .05, 1.1)); st($("chatn"), pr(lt, .05, .2), P3 + `translateY(${((1 - k) * 700).toFixed(1)}px) rotateX(${mix(26, 0, k).toFixed(2)}deg) rotateY(${mix(-6, 4, lt / 6.9).toFixed(2)}deg)`, 0);
-    [G * 1, G * 2.5, G * 5, G * 7].forEach((at, i) => { const m = $("hilon").children[i], q = res(pr(lt, at, .55)); st(m, pr(lt, at, .1), `translateY(${((1 - q) * 60).toFixed(1)}px) scale(${mix(.7, 1, q).toFixed(3)})`, 0); });
+    [G * .75, G * 2, G * 4, G * 6].forEach((at, i) => { const m = $("hilon").children[i], q = res(pr(lt, at, .55)); st(m, pr(lt, at, .1), `translateY(${((1 - q) * 60).toFixed(1)}px) scale(${mix(.7, 1, q).toFixed(3)})`, 0); });
     camara(this, 1 + .03 * lt / 6.9);
   },
   sc(lt) {
-    W("tc", lt, .1);
+    W("tc", lt + .4, .05);
     const sube = (id, at, d, a, b, f) => { const x = pr(lt, at, d), k = out5(x), q = out5(pr(lt, at, .6)); st($(id), pr(lt, at, .15), `translateY(${((1 - q) * 80).toFixed(1)}px)`, (1 - q) * 10); $(id).firstElementChild.textContent = f(Math.round(mix(a, b, k) / 100) * 100); };
     sube("n0", G * 1, 1.3, 0, 47300, n => n.toLocaleString("en-US")); sube("n1", G * 2.5, 1.3, 0, 7400, n => "+" + n.toLocaleString("en-US"));
     const z = res(pr(lt, G * 4, .8)); st($("n2"), pr(lt, G * 4, .1), `scale(${mix(1.7, 1, z).toFixed(4)})`, (1 - out(pr(lt, G * 4, .35))) * 14);
     camara(this, 1 + .03 * lt / 5.7);
   },
   s8(lt) {
-    const tap = G * 4, c = tap + G; W("t8a", lt, .12, c - .24); W("t8b", lt, c);
+    const tap = G * 3, c = tap + G; W("t8a", lt, .12, c - .24); W("t8b", lt, c);
     const k = out(pr(lt, .1, 1.05)), p = Math.sin(pr(lt, tap - .1, .34) * Math.PI);
     st($("ped"), pr(lt, .1, .15), P3 + `translateY(${((1 - k) * 700).toFixed(1)}px) rotateX(${mix(24, 0, k).toFixed(2)}deg) scale(${(1 - .022 * p).toFixed(4)})`, 0);
     const kb = pr(lt, tap + .16, .2); $("pedb").style.opacity = kb; $("peda").style.opacity = 1 - kb;
@@ -315,16 +313,16 @@ const D = {
     const x = 76 + 928 * BOT[0], y = 530 + ALT[0] * BOT[1], kd = io3(pr(lt, tap - 1.15, 1.0));
     st($("dedo"), pr(lt, tap - 1.15, .2) * (1 - pr(lt, tap + .3, .25)), `translate(${(mix(900, x, kd)).toFixed(1)}px,${(mix(1720, y, kd) - 60 * Math.sin(kd * Math.PI)).toFixed(1)}px) scale(${(1 - .22 * p).toFixed(3)})`, 0);
     const ko = pr(lt, tap + .05, .65); st($("onda"), ko <= 0 || ko >= 1 ? 0 : (1 - ko) * .7, `translate(${x}px,${y}px) scale(${mix(.3, 1.9, out(ko)).toFixed(3)})`, 0);
-    const ka = res(pr(lt, G * 6, .8)); st($("aviso"), pr(lt, G * 6, .12), P3 + `translateY(${((1 - ka) * 460).toFixed(1)}px) rotateX(${mix(-20, 0, ka).toFixed(2)}deg)`, 0);
+    const ka = res(pr(lt, G * 5, .8)); st($("aviso"), pr(lt, G * 5, .12), P3 + `translateY(${((1 - ka) * 460).toFixed(1)}px) rotateX(${mix(-20, 0, ka).toFixed(2)}deg)`, 0);
     camara(this, 1 + .03 * lt / 5.4);
   },
   s9(lt) {
     W("t9", lt, .12);
-    const k = out(pr(lt, .02, .95)), n = cl(Math.floor((lt - G * 1.5) / (G / 2)) + 1, 0, NCUP - 1);
+    const k = out(pr(lt, .02, .95)), n = cl(Math.floor((lt - G) / (G * .4)) + 1, 0, NCUP - 1);
     [...$("cup").children].forEach((im, i) => im.style.visibility = i === n ? "inherit" : "hidden");
-    const u = lt - G * 1.5, gol = n > 0 && n < NCUP - 1 || (n === NCUP - 1 && u < G * 4) ? Math.exp(-9 * ((u % (G / 2)))) : 0;
+    const u = lt - G, gol = n > 0 && n < NCUP - 1 || (n === NCUP - 1 && u < G * 3.3) ? Math.exp(-9 * ((u % (G * .4)))) : 0;
     st($("cup"), 1, P3 + `translateX(${((1 - k) * 240).toFixed(1)}px) rotateY(${(mix(-24, 0, k) + mix(-5, 4, lt / 4.4)).toFixed(2)}deg) rotateX(3deg) scale(${(1 + .008 * gol).toFixed(4)})`, 0);
-    const z = io3(pr(lt, G * 5, .7)); camara(this, 1 + .035 * lt / 4.4 + .045 * z, 0, 6 * z);
+    const z = io3(pr(lt, G * 4, .7)); camara(this, 1 + .035 * lt / 4.4 + .045 * z, 0, 6 * z);
   },
   s10(lt) {
     W("t10", lt, .12);
@@ -342,13 +340,12 @@ const D = {
   },
   s12(lt) {
     moverPared($("pared2"), .46 + .02 * lt, 24, 13, 900 + 190 * lt, 0, -40);
-    W("t12a", lt, .1); W("t12b", lt, G * 2.5, 99, .09); camara(this, 1 + .04 * lt / 3.2);
+    W("t12a", lt + .4, .05); W("t12b", lt, G * 2.5, 99, .09); camara(this, 1 + .04 * lt / 3.2);
   },
   sa(lt) { W("taa", lt, .12, 99, .09); W("tab", lt, G * 2.5, 99, .06); camara(this, 1 + .045 * lt / 4.4); },
   sb(lt) {
     const l = res(pr(lt, .1, .9)); st($("lb"), pr(lt, .1, .15), P3 + `rotateY(${mix(-70, 0, l).toFixed(2)}deg) scale(${mix(.6, 1, l).toFixed(3)})`, 0);
     W("tb", lt, .3, 99, .07);
-    [["fb1", 1.5, -5, -1], ["fb2", 2.25, 4, 1]].forEach(([id, g, rz, d]) => { const k = out(pr(lt, G * g, .9)); st($(id), pr(lt, G * g, .12), P3 + `translate(${((1 - k) * 420 * d).toFixed(1)}px,${((1 - k) * 700).toFixed(1)}px) rotateZ(${mix(rz * 5, rz, k).toFixed(2)}deg) rotateY(${(mix(-5, 5, lt / 4.4) * d).toFixed(2)}deg)`, 0); });
     camara(this, 1 + .04 * lt / 4.4);
   },
   s13(lt) { W("t13", lt, .14, 99, .09); camara(this, 1 + .055 * lt / 2.2); },
@@ -362,13 +359,14 @@ const D = {
 const FIL = [89,155,221,287,353,419,485,551,616.5];   // dónde termina cada fila en la captura
 let ALT = [0, 0]; const BOT = [.3175, .8861];
 // entradas: la nueva cubre a la anterior; la anterior cede (se hunde, sale o la atraviesan). El golpe cae a mitad del movimiento.
-const TD = .56, TA = .2;
+const TD = .46, TA = .17;
 window.seek = t => {
+  AHORA = t;
   SC.forEach((s, i) => {
-    const n = SC[i + 1], e = s.el, visA = i ? s.a - TA : 0, visB = n ? n.a - TA + TD : TOTAL + 1;
+    const n = SC[i + 1], e = s.el, seco = s.tin === "corte", visA = seco ? s.a : i ? s.a - TA : 0, visB = !n ? TOTAL + 1 : n.tin === "corte" ? n.a : n.a - TA + TD;
     if (t < visA || t >= visB) { e.style.visibility = "hidden"; return; }
     e.style.visibility = "visible"; e.style.zIndex = i; e.style.clipPath = "none"; e.style.filter = "none"; e.style.borderRadius = "0";
-    const x = i ? cl((t - visA) / TD) : 1, k = io(x), y = n ? cl((t - (n.a - TA)) / TD) : 0, q = io(y);
+    const x = i && !seco ? cl((t - visA) / TD) : 1, k = io(x), y = n && n.tin !== "corte" ? cl((t - (n.a - TA)) / TD) : 0, q = io(y);
     let tf = "", op = 1, bl = 0, br = 1;
     if (x < 1) {
       if (s.tin === "sube") { tf = `translateY(${((1 - k) * 1920).toFixed(1)}px)`; e.style.borderRadius = `${(90 * (1 - k)).toFixed(0)}px`; }
@@ -385,7 +383,7 @@ window.seek = t => {
     }
     e.style.transform = tf || "none"; e.style.opacity = op.toFixed(3);
     const f = (bl > .4 ? `blur(${bl.toFixed(1)}px) ` : "") + (br < 1 ? `brightness(${br.toFixed(3)})` : ""); e.style.filter = f || "none";
-    const lt = Math.max(0, t - s.a + (i ? .12 : 0));
+    const lt = Math.max(0, t - s.a + (i && !seco ? .12 : 0));
     D[s.id].call(s, lt);
     if (s.nota) { s.nota.style.opacity = pr(lt, .5, .4).toFixed(3); }
   });
@@ -393,7 +391,7 @@ window.seek = t => {
 window.TOTAL = TOTAL;
 // ?sin-cliente: la escena del cliente sin nombre, logo ni fotos (mientras no haya permiso por escrito)
 if (location.search === "?sin-cliente") {
-  ["fb1", "fb2", "lb"].forEach(id => $(id).style.display = "none");
+  $("lb").style.display = "none";
   document.querySelector("#sb .nota").textContent = "";
   Object.assign($("tb").style, { top: "720px", fontSize: "116px" });
   $("n0").style.display = "none"; $("n1").style.top = "560px"; $("n2").style.top = "960px"; $("tc").innerHTML = "Lo que ya hicimos <i>por ellos.</i>";
