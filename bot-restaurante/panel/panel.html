@@ -233,6 +233,24 @@ table tfoot td{font-weight:700}
 .linea-t li:not(:last-child)::after{content:"";position:absolute;left:4px;top:24px;bottom:-6px;width:2px;background:var(--line)}
 .linea-t small{font:500 12.5px var(--sans);font-variant-numeric:tabular-nums;color:var(--tx3);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.ficha,.velo{transition:none}.spark i,.vivo i,.pulso .et i{animation:none}}
+/* 12-27 pulido de botones de pedido: el botón responde al toque (girito mientras guarda, verde con ✓ cuando quedó, sacudida si falló)
+   y un aviso corto abajo confirma el cambio; sin alert() del navegador */
+.btn.va,.btn.hecho{pointer-events:none}
+.btn .giro{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:.75;animation:gira .6s linear infinite;flex:none}
+@keyframes gira{to{transform:rotate(1turn)}}
+.btn.hecho,.btn.pri.hecho,.cl:not(:first-of-type) .btn.pri.hecho{background:var(--ok);color:var(--bg);box-shadow:none;filter:none}
+.btn.hecho svg{width:16px;height:16px;animation:pop .2s cubic-bezier(.23,1,.32,1)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.btn.fallo{animation:sacude .38s cubic-bezier(.23,1,.32,1);box-shadow:inset 0 0 0 1.5px var(--red)}
+@keyframes sacude{0%,100%{transform:none}20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.tostada{position:fixed;left:50%;bottom:28px;z-index:60;display:flex;width:max-content;align-items:center;gap:10px;max-width:min(440px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;background:#1E2128;color:#F4F1EC;font-size:14px;font-weight:550;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 16px 40px -10px rgba(0,0,0,.6);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .18s ease-out}
+.tostada.on{transform:translate(-50%,0);opacity:1}
+.tostada i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(91,227,143,.16);color:#5BE38F}
+.tostada.mala i{background:rgba(255,116,104,.16);color:#FF7468}
+.tostada i svg{width:13px;height:13px}
+@media (min-width:901px){.tostada{left:calc(50% + 124px)}}
+@media (max-width:900px){.tostada{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.btn .giro,.btn.hecho svg,.btn.fallo{animation:none}.tostada{transition:opacity .15s}}
 .chat{margin-top:6px}.chat summary{cursor:pointer;color:var(--brand-tx);font-size:13px;font-weight:650;padding:4px 0}
 .card > .chat{padding:0 18px 14px;margin:0}
 .burbuja{white-space:pre-wrap;font-size:13px;line-height:1.45;padding:9px 12px;border-radius:14px 14px 14px 4px;margin:6px 0;max-width:88%;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1127,26 +1145,50 @@ document.addEventListener("submit", async e => {
   } catch { msg.className = "ayuda error"; msg.textContent = "Sin conexión. Vuelva a intentar."; }
   b.disabled = false;
 });
+// the button answers the tap: spinner while it saves, green ✓ when it's saved, a shake if it failed; a short notice confirms it
+const ICO_OK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const ICO_MAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>`;
+function tostada(txt, mala) {
+  let t = $("#tostada");
+  if (!t) { t = document.createElement("div"); t.id = "tostada"; t.className = "tostada"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.appendChild(t); }
+  t.classList.toggle("mala", !!mala); t.innerHTML = `<i>${mala ? ICO_MAL : ICO_OK}</i><span>${esc(txt)}</span>`;
+  requestAnimationFrame(() => t.classList.add("on"));
+  clearTimeout(tostada.t); tostada.t = setTimeout(() => t.classList.remove("on"), mala ? 4200 : 2600);
+}
+function botonVa(b) { const html = b.innerHTML; b.style.minWidth = b.offsetWidth + "px"; b.classList.add("va"); b.setAttribute("aria-busy", "true"); b.innerHTML = `<i class="giro" aria-hidden="true"></i>${html}`; return html; }
+function botonFallo(b, html) {
+  b.classList.remove("va"); b.removeAttribute("aria-busy"); b.innerHTML = html; b.disabled = false;
+  b.classList.remove("fallo"); void b.offsetWidth; b.classList.add("fallo"); setTimeout(() => b.classList.remove("fallo"), 600);
+  try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch {}
+}
+const HECHO_TXT = { nuevo: "Pago recibido", _cerrar: "Cerrado" };
 async function cambiar(n, estado, b) {
-  b.disabled = true;
+  if (b.classList.contains("va")) return;
+  const html = botonVa(b);
   try {
     const r = await fetch(`/api/pedidos/${encodeURIComponent(n)}/estado`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(estado === "_cerrar" ? { estado: "cancelado", avisar: false } : { estado }) });
     if (r.status === 401) return location.href = "/panel/entrar";
     if (!r.ok) throw new Error();
-    const p = await r.json(); P = P.map(x => x.n === p.n ? p : x); pintar();
-  } catch { b.disabled = false; alert("No se pudo guardar. Revise la conexión e intente otra vez."); }
+    const p = await r.json();
+    const txt = HECHO_TXT[estado] || ESTADO_TXT[estado] || "Guardado";
+    b.classList.remove("va"); b.classList.add("hecho"); b.innerHTML = `${ICO_OK}${esc(txt)}`;
+    try { navigator.vibrate && navigator.vibrate(12); } catch {}
+    tostada(/^PED/.test(n) ? `${n} · ${txt}` : txt);
+    setTimeout(() => { P = P.map(x => x.n === p.n ? p : x); pintar(); }, 420);
+  } catch { botonFallo(b, html); tostada("No se pudo guardar. Revise el internet e intente otra vez.", true); }
 }
 
 // the bot passes the order to the next driver (never back to one who said no) and tells him by WhatsApp
 async function otroRepartidor(n, b) {
-  b.disabled = true;
+  if (b.classList.contains("va")) return;
+  const html = botonVa(b);
   try {
     const r = await fetch(`/api/pedidos/${encodeURIComponent(n)}/repartidor`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     if (r.status === 401) return location.href = "/panel/entrar";
     if (!r.ok) throw new Error();
     const p = await r.json(); P = P.map(x => x.n === p.n ? p : x); pintar();
-    if (!p.repartidor) alert("No hay otro repartidor disponible para esta sucursal. Escríbale a uno directamente.");
-  } catch { b.disabled = false; alert("No se pudo cambiar el repartidor. Revise la conexión e intente otra vez."); }
+    p.repartidor ? tostada(`${n} · le avisamos a ${p.repartidor.nombre}`) : tostada("No hay otro repartidor disponible en esta sucursal. Escríbale a uno directamente.", true);
+  } catch { botonFallo(b, html); tostada("No se pudo cambiar el repartidor. Revise el internet e intente otra vez.", true); }
 }
 
 // ---- Finanzas y Facturas: ventas, costos, gastos, cierre de caja y facturas (finanzas.js en el servidor) ----
