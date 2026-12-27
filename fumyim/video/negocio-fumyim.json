@@ -1,0 +1,14 @@
+{
+  "_nota": "SOLO para las capturas del video de propuesta (27 dic 2026). FumYim no es cliente. Nombres de platos y sucursales: de su página de Facebook. Precio publicado: Súper Caja L 530. Los demás precios y todos los pedidos son de EJEMPLO.",
+  "nombre": "Fum Yim", "color": "#D8121B",
+  "sucursales": [
+    { "id": "centro", "nombre": "Bo. El Centro", "direccion": "6 avenida S.O., entre 4 y 5 calle", "telefono": "", "whatsapp": "", "horario": "", "mapa": "" },
+    { "id": "calle33", "nombre": "33 Calle", "direccion": "frente a las canchas de Majoncho Sosa", "telefono": "", "whatsapp": "", "horario": "", "mapa": "" },
+    { "id": "cortes", "nombre": "Puerto Cortés", "direccion": "Barrio El Porvenir", "telefono": "", "whatsapp": "", "horario": "", "mapa": "" }],
+  "menu": [
+    { "categoria": "Para compartir", "items": [{ "id": "caja", "nombre": "Súper Caja", "precio": 530 }] },
+    { "categoria": "Arroces", "items": [{ "id": "millo", "nombre": "Arroz Millonario", "precio": 300 }, { "id": "arroz", "nombre": "Arroz chino con camarones", "precio": 250 }] },
+    { "categoria": "Platos", "items": [{ "id": "chop", "nombre": "Chop Suey", "precio": 250 }, { "id": "pincho", "nombre": "Pincho Mixto", "precio": 200 }, { "id": "cosa", "nombre": "Costilla agridulce", "precio": 250 }, { "id": "camp", "nombre": "Camarones empanizados", "precio": 250 }] },
+    { "categoria": "Entradas", "items": [{ "id": "want", "nombre": "Wantanes", "precio": 100 }] }],
+  "recoger": true, "pago": "", "tiempoPreparacion": "", "domicilio": { "propio": true, "zona": "en San Pedro Sula", "apps": [] }
+}
