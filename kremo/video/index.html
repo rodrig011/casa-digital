@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Kremó · video de propuesta</title>
+<style>
+@font-face{font-family:"Playfair";src:url(src/playfair.woff2) format("woff2-variations");font-weight:400 900;}
+@font-face{font-family:"Playfair";font-style:italic;src:url(src/playfair-i.woff2) format("woff2-variations");font-weight:400 900;}
+@font-face{font-family:"Jost";src:url(src/jost.woff2) format("woff2-variations");font-weight:100 900;}
+/* los colores son los de su menú (kremohn.github.io): espresso, crema, caramelo y el vino de sus listones */
+:root{--esp:#21201D;--neg:#151412;--crema:#ECE4D9;--papel:#F3EDE4;--gris:#A79D90;--gris-p:#6E655A;--car:#D9A76A;--vino:#7A2A2E;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--neg)}
+body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
+.sc{position:absolute;inset:0;overflow:hidden;visibility:hidden;transform-origin:50% 50%}
+.sc.d{background:radial-gradient(ellipse 95% 60% at 50% 42%,#2D2A25 0%,#21201D 48%,#141311 100%);color:var(--crema)}
+.sc.p{background:radial-gradient(ellipse 100% 60% at 50% 40%,#FBF7F0 0%,#F3EDE4 55%,#E6DCCE 100%);color:var(--esp)}
+.cam{position:absolute;inset:0;transform-origin:50% 50%}
+.t{position:absolute;left:76px;right:76px;text-align:center;font-family:"Playfair",serif;font-weight:500;font-size:98px;line-height:1.1;letter-spacing:-.012em;text-wrap:balance;font-variant-numeric:lining-nums}
+.t i{font-style:italic;font-weight:500}
+.d .t i{color:var(--car)} .p .t i{color:var(--vino)}
+.w{display:inline-block;white-space:pre}
+.nota{position:absolute;left:80px;right:80px;top:1800px;text-align:center;font-size:30px;font-weight:400;letter-spacing:.01em;color:var(--gris)}
+.p .nota{color:var(--gris-p)}
+.som{box-shadow:0 70px 110px -40px rgba(0,0,0,.75),0 18px 40px -18px rgba(0,0,0,.5)}
+.p .som{box-shadow:0 70px 100px -45px rgba(60,40,20,.5),0 14px 34px -16px rgba(60,40,20,.28)}
+
+/* pared de postres */
+.pared{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.pared img{position:absolute;width:720px;height:900px;border-radius:26px;display:block}
+.velo{position:absolute;inset:0;background:radial-gradient(ellipse 75% 45% at 50% 50%,rgba(18,17,15,.86),rgba(18,17,15,.72) 60%,rgba(18,17,15,.9))}
+#logo1{position:absolute;left:230px;top:800px;width:620px}
+/* publicaciones */
+.post{position:absolute;left:150px;top:640px;width:780px;height:975px;border-radius:26px;overflow:hidden}
+.post img{width:780px;height:975px;display:block}
+/* lista */
+#lista{position:absolute;left:100px;top:470px;width:880px}
+#lista div{font-family:"Playfair",serif;font-weight:500;font-size:88px;letter-spacing:-.012em;line-height:1;height:128px;display:flex;align-items:center;gap:34px}
+#lista div::before{content:"";flex:none;width:44px;height:3px;background:var(--vino)}
+#cal{position:absolute;left:76px;top:1075px;width:928px;height:640px;background:#FFFDF9;border-radius:34px;overflow:hidden}
+#cal .dia{position:absolute;font-size:27px;font-weight:500;color:#4A433A;text-align:center;width:132px}
+#cal .q{position:absolute;width:122px;height:27px;border-radius:6px;background:#D8D0C1;font-size:18.5px;line-height:27px;font-weight:500;color:#4A433A;padding:0 7px;white-space:nowrap;overflow:hidden}
+#cal .ln{position:absolute;left:0;right:0;height:1px;background:#E8E0D3}
+/* chat */
+.chat{position:absolute;left:76px;top:590px;width:928px;height:1130px;border-radius:52px;background:#0C1317;overflow:hidden}
+.chat .cab{height:128px;background:#1D282F;display:flex;align-items:center;gap:24px;padding:0 38px;font-size:42px;font-weight:500;color:#E9EDEF}
+.chat .cab img{width:80px;height:80px;border-radius:50%}
+.hilo{position:absolute;left:34px;right:34px;top:164px}
+.m{position:absolute;padding:24px 30px 26px;border-radius:28px;font-size:41px;line-height:1.29;color:#E9EDEF}
+.m.c{right:0;background:#005C4B;border-top-right-radius:6px;transform-origin:100% 0}
+.m.r{left:0;background:#202C33;border-top-left-radius:6px;transform-origin:0 0}
+.m b{font-weight:600;color:#fff}
+.comp{width:330px;height:270px;border-radius:18px;background:#F7F4EE;color:#38332B;padding:26px;font-size:26px;line-height:1.25}
+.comp u{display:block;height:9px;border-radius:5px;background:#D5CDBF;margin-top:17px;text-decoration:none}
+/* panel */
+.pan{position:absolute;border-radius:40px;overflow:hidden;background:#fff}
+.pan img{display:block;position:absolute;left:0;top:0;width:100%}
+.presion{position:absolute;border-radius:28px;background:#000;opacity:0}
+.onda{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;border:7px solid var(--vino);opacity:0}
+.dedo{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:rgba(33,32,29,.32);border:4px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(0,0,0,.35);opacity:0}
+.aviso{position:absolute;left:76px;top:1420px;width:928px;border-radius:38px;background:#fff;padding:34px 36px;display:flex;gap:26px;align-items:flex-start}
+.aviso .ic{flex:none;width:84px;height:84px;border-radius:22px}
+.aviso b{display:block;font-size:36px;font-weight:600;margin-bottom:4px}
+.aviso span{font-size:36px;line-height:1.3;color:#4A433A}
+.tel{position:absolute;left:150px;top:640px;width:780px;height:1660px;border-radius:92px;background:#0A0A09;padding:18px;box-shadow:0 0 0 2px #57514A,0 80px 130px -40px #000}
+.tel div{width:744px;height:1624px;border-radius:75px;overflow:hidden;position:relative;background:#F4F2EE}
+.tel img{width:744px;display:block;position:absolute;left:0;top:0}
+.foto{position:absolute;overflow:hidden;border-radius:26px}
+.foto img{display:block;width:100%}
+#lockup{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:26px;font-size:44px;font-weight:400;color:#CFC5B8}
+#lockup img{width:62px;height:72px} #lockup b{font-weight:500;color:var(--crema)}
+.sub{position:absolute;left:90px;right:90px;text-align:center;font-size:47px;font-weight:400;line-height:1.3;color:#CFC5B8;text-wrap:balance}
+#num{position:absolute;left:0;right:0;text-align:center;font-size:104px;font-weight:500;letter-spacing:-.005em;color:var(--crema);font-variant-numeric:lining-nums}
+</style></head><body>
+
+<section class="sc d" id="s1"><div class="pared" id="pared1"></div><div class="velo" id="velo1"></div><img id="logo1" src="src/kremo-logo.png" alt=""></section>
+
+<section class="sc d" id="s2"><div class="cam">
+  <div class="t" id="t2a" style="top:250px">Este diciembre pasaron los <i>100 pedidos.</i></div>
+  <div class="t" id="t2b" style="top:250px">Y el 22, 23 y 24<br><i>se llenaron.</i></div>
+  <div class="post som" id="post1"><img src="src/post-100.jpg" alt=""></div>
+  <div class="post som" id="post2"><img src="src/post-rocket.jpg" alt=""></div>
+</div><div class="nota">Sus publicaciones del 20 y el 22 de diciembre en @kremo.hn</div></section>
+
+<section class="sc p" id="s4"><div class="cam">
+  <div class="t" id="t4" style="top:200px">Detrás de cada uno <i>hay que:</i></div>
+  <div id="lista"><div>leer el mensaje</div><div>revisar el pago</div><div>apuntar el día</div><div>apartar la ventana</div></div>
+  <div id="cal" class="som"></div>
+</div></section>
+
+<section class="sc d" id="s5"><div class="cam">
+  <div class="t" id="t5a" style="top:690px;font-size:112px">Contestar es lo fácil.</div>
+  <div class="t" id="t5b" style="top:930px;font-size:112px">Lo pesado viene <i>después.</i></div>
+</div></section>
+
+<section class="sc" id="s6" style="background:var(--vino);color:var(--crema)"><div class="cam">
+  <div class="t" id="t6" style="top:810px;font-size:124px">Eso es lo que <i>automatizamos.</i></div>
+</div></section>
+
+<section class="sc d" id="s7"><div class="cam">
+  <div class="t" id="t7a" style="top:190px">Su carrito ya manda <i>el pedido.</i></div>
+  <div class="t" id="t7b" style="top:190px">Nosotros hacemos <i>lo que sigue.</i></div>
+  <div class="chat som" id="chat"><div class="cab"><img src="src/kremo-icono.jpg" alt="">Kremó</div><div class="hilo" id="hilo">
+    <div class="m c" style="top:0;width:790px">¡Hola, Kremó! Soy Andrea. Quiero hacer este pedido:<br><b>• 1 × London Cake (Familiar)</b><br>📍 Col. Palmira<br>📅 jueves 14 de enero, de 10:00 a 12:00</div>
+    <div class="m c" style="top:352px;padding:14px"><div class="comp"><b style="color:#38332B">Comprobante</b><br>de ejemplo<u style="width:80%"></u><u style="width:62%"></u><u style="width:72%"></u><u style="width:44%"></u></div></div>
+    <div class="m r" style="top:680px;width:800px">📩 Recibimos su comprobante del pedido <b>PED-1052.</b> Lo revisamos y le avisamos por aquí.</div>
+  </div></div>
+</div><div class="nota">Conversación de ejemplo.</div></section>
+
+<section class="sc p" id="s8"><div class="cam" id="cam8">
+  <div class="t" id="t8a" style="top:190px">Ustedes tocan <i>«Pago recibido»</i></div>
+  <div class="t" id="t8b" style="top:190px">y el pedido <i>queda agendado.</i></div>
+  <div class="pan som" id="ped" style="left:76px;top:530px;width:928px"><img src="src/p-pedido-a.png" alt="" id="peda"><img src="src/p-pedido-b.png" alt="" id="pedb"><div class="presion" id="pres"></div></div>
+  <div class="onda" id="onda"></div><div class="dedo" id="dedo"></div>
+  <div class="aviso som" id="aviso"><img class="ic" src="src/kremo-icono.jpg" alt=""><div><b>Kremó</b><span>✅ Recibimos su pago del pedido PED-1052. Su apartado quedó confirmado para el jueves 14 de enero. ¡Gracias!</span></div></div>
+</div><div class="nota">Panel real de Casa Digital, con un pedido de ejemplo.</div></section>
+
+<section class="sc p" id="s9"><div class="cam">
+  <div class="t" id="t9" style="top:190px">Si una ventana se llena, <i>se cierra sola.</i></div>
+  <div class="pan som" id="cup" style="left:76px;top:560px;width:928px"></div>
+</div><div class="nota">Panel real. Los números son de ejemplo.</div></section>
+
+<section class="sc p" id="s10"><div class="cam">
+  <div class="t" id="t10" style="top:190px">Lo que hay que hornear, <i>ya contado.</i></div>
+  <div class="pan som" id="hor" style="left:76px;top:560px;width:928px"><img src="src/p-hornear.png" alt=""></div>
+</div><div class="nota">Panel real, con sus postres y cantidades de ejemplo.</div></section>
+
+<section class="sc d" id="s11"><div class="cam">
+  <div class="t" id="t11" style="top:190px">Y las ventas del día, <i>en su celular.</i></div>
+  <div class="tel" id="tel"><div><img src="src/p-hoy.png" alt="" id="hoyimg"></div></div>
+</div><div class="nota" style="top:520px">Panel real. Las cifras son de ejemplo, no son ventas de Kremó.</div></section>
+
+<section class="sc d" id="s12"><div class="pared" id="pared2"></div><div class="velo" style="background:radial-gradient(ellipse 85% 26% at 50% 50%,rgba(18,17,15,.9),rgba(18,17,15,.66) 60%,rgba(18,17,15,.42))"></div><div class="cam">
+  <div class="t" id="t12a" style="top:760px;font-size:116px">Ustedes, el postre.</div>
+  <div class="t" id="t12b" style="top:930px;font-size:116px"><i>Nosotros, el orden.</i></div>
+</div></section>
+
+<section class="sc p" id="sa"><div class="cam">
+  <div class="t" id="taa" style="top:530px;font-size:124px">Somos estudiantes <i>hondureños.</i></div>
+  <div class="t" id="tab" style="top:1060px;font-size:84px;line-height:1.2">Con un propósito: <i>ayudar a negocios de nuestro país.</i></div>
+</div></section>
+
+<section class="sc d" id="sb"><div class="cam">
+  <div class="foto som" id="fb1" style="left:70px;top:1010px;width:500px;height:536px"><img src="src/sabor-chanchito.jpg" alt=""></div>
+  <div class="foto som" id="fb2" style="left:510px;top:1130px;width:500px;height:536px"><img src="src/sabor-chicharrones.jpg" alt=""></div>
+  <div class="foto" id="lb" style="left:425px;top:200px;width:230px;height:230px;border-radius:50%"><img src="src/sabor-logo.jpg" alt=""></div>
+  <div class="t" id="tb" style="top:500px;font-size:104px">Con Sabor a Pueblo <i>ya confía en nosotros.</i></div>
+</div><div class="nota">Logo y fotos de su TikTok, @consaborapueblohn.</div></section>
+
+<section class="sc" id="s13" style="background:var(--vino);color:var(--crema)"><div class="cam">
+  <div class="t" id="t13" style="top:800px;font-size:122px;left:30px;right:30px">De hondureños,<br><i>para hondureños.</i></div>
+</div></section>
+
+<section class="sc d" id="s14"><div class="cam">
+  <div class="foto som" id="f14" style="left:260px;top:130px;width:560px;height:700px"><img src="src/london-cake.jpg" alt=""></div>
+  <div class="t" id="t14" style="top:905px;font-size:116px">¿Lo vemos con <i>su menú?</i></div>
+  <div class="sub" id="sub14" style="top:1190px">Se lo armamos con sus postres y sus ventanas de entrega.</div>
+  <div id="num" style="top:1375px">+1 (765) 543-4251</div>
+  <div class="sub" id="q14" style="top:1516px;font-size:42px">Le contesta Rodrigo Herrera, por WhatsApp</div>
+  <div id="lockup" style="top:1705px"><img src="src/clientia.svg" alt=""><span><b>Casa Digital</b> by Clientia Tech</span></div>
+</div></section>
+
+<script>
+// "Stylish" (FASSounds, 110 BPM): un compás = 2.1818 s. Todas las escenas entran en un golpe.
+// Nada usa animaciones CSS: todo sale de t, para poder sacar sub-cuadros y mezclarlos (desenfoque de movimiento real).
+const C = 60 / 110 * 4, G = C / 4;
+// [escena, compás, entrada]
+const SC = [["s1",0,""],["s2",1.5,"zoom"],["s4",4.5,"sube"],["s5",7,"baja"],["s6",8.5,"circ"],["s7",9.5,"zoom"],["s8",12,"sube"],["s9",14.5,"lado"],["s10",16.5,"lado"],["s11",18.25,"sube"],["s12",20,"zoom"],["sa",21.25,"sube"],["sb",23.25,"lado"],["s13",25.25,"circ"],["s14",26.5,"zoom"]]
+  .map(([id, c, tin]) => ({ id, a: c * C, tin }));
+const TOTAL = 29 * C;
+SC.forEach((s, i) => s.b = i < SC.length - 1 ? SC[i + 1].a : TOTAL);
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), pr = (t, a, d) => cl((t - a) / d), mix = (a, b, k) => a + (b - a) * k;
+const out = x => 1 - Math.pow(1 - x, 4), out5 = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x), inn = x => x * x * x;
+const io = x => x < .5 ? 8 * x ** 4 : 1 - 8 * (1 - x) ** 4, io3 = x => x < .5 ? 4 * x ** 3 : 1 - 4 * (1 - x) ** 3;
+const res = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(7.5 * x);
+const P3 = "perspective(1900px) ";
+function st(el, o, tf, bl) {
+  if (o <= .002) { el.style.visibility = "hidden"; return; }
+  el.style.visibility = "inherit"; el.style.opacity = o.toFixed(3); if (tf != null) el.style.transform = tf;
+  el.style.filter = bl > .4 ? `blur(${bl.toFixed(1)}px)` : "none";
+}
+function palabras(el) {
+  const o = [];
+  const walk = n => { for (const c of [...n.childNodes]) {
+    if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) f.append(" "); else { const s = document.createElement("span"); s.className = "w"; s.textContent = p; f.append(s); o.push(s); } }); c.replaceWith(f); }
+    else if (c.tagName !== "BR") walk(c); } };
+  walk(el); return o;
+}
+// las palabras suben y enfocan, una tras otra; al salir, suben y se van
+function W(id, lt, at, sale = 99, stg = .07) {
+  const el = $(id); const kx = inn(pr(lt, sale, .26));
+  if (lt < at || kx >= 1) { el.style.visibility = "hidden"; return; }
+  el.style.visibility = "inherit"; el.style.opacity = (1 - kx).toFixed(3); el.style.transform = `translateY(${(-70 * kx).toFixed(1)}px)`; el.style.filter = kx > .02 ? `blur(${(12 * kx).toFixed(1)}px)` : "none";
+  el._w.forEach((w, i) => { const x = pr(lt, at + i * stg, .62), k = out5(x); st(w, cl(x * 3.2), `translateY(${((1 - k) * 74).toFixed(1)}px) rotate(${((1 - k) * 3).toFixed(2)}deg)`, (1 - k) * 10); });
+}
+const FOT = ["london-ano-nuevo","tarta-vasca","frutos-rojos","red-velvet","dulce-de-leche","tiramisu","carrot-cake","blueberry","london-cake","maracuya","cookies-cream","tl-fresa","monkey-bread","brownies","key-lime","tl-arandanos","tarta-vasca-navidena"];
+const NC = 5, NF = 6, DX = 760, DY = 940;
+function pared(el, giro) {
+  for (let c = 0; c < NC; c++) for (let f = 0; f < NF; f++) {
+    const im = new Image(); let k = (c * 7 + f * 5 + giro) % FOT.length;
+    if (giro === 0 && c === 2 && f === 2) k = 0; else if (giro === 0 && k === 0) k = 8;
+    im.src = `src/${FOT[k]}.jpg`; im._c = c; im._f = f; el.append(im);
+  }
+}
+function moverPared(el, z, rx, rz, corr, tx = 0, ty = 0) {
+  el.style.transform = `perspective(2400px) translate(${tx}px,${ty}px) scale(${z.toFixed(4)}) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+  for (const im of el.children) {
+    const s = im._c % 2 ? -1 : 1, alto = NF * DY;
+    let y = (im._f - 2) * DY + s * corr; y = ((y + alto / 2) % alto + alto) % alto - alto / 2;
+    im.style.transform = `translate(${((im._c - 2) * DX - 360).toFixed(1)}px,${(y - 450).toFixed(1)}px)`;
+  }
+}
+const QS = []; let NCUP = 9;
+function build() {
+  document.querySelectorAll(".t").forEach(e => e._w = palabras(e));
+  SC.forEach(s => { s.el = $(s.id); s.cam = s.el.querySelector(".cam"); s.nota = s.el.querySelector(".nota"); });
+  pared($("pared1"), 0); pared($("pared2"), 4);
+  // un calendario que se va llenando (ilustración: los nombres son de su menú)
+  const cal = $("cal"), nom = ["Tarta Vasca","London Cake","Pecan Pie","Carrot Cake","Tiramisù","Red Velvet","Pick up","Delivery","Brownies","Key Lime"];
+  let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  for (let f = 0; f < 3; f++) { const l = document.createElement("div"); l.className = "ln"; l.style.top = f * 214 + "px"; cal.append(l);
+    for (let c = 0; c < 7; c++) { const d = document.createElement("div"); d.className = "dia"; d.textContent = 6 + f * 7 + c; d.style.left = c * 131 + 5 + "px"; d.style.top = f * 214 + 12 + "px"; cal.append(d);
+      for (let q = 0; q < 5; q++) { const e = document.createElement("div"); e.className = "q"; e.textContent = nom[Math.floor(rnd() * 10)]; e.style.left = c * 131 + 10 + "px"; e.style.top = f * 214 + 54 + q * 31 + "px"; cal.append(e); QS.push([e, rnd() * .55 + q * .11]); } } }
+  QS.sort((a, b) => a[1] - b[1]);
+  const cup = $("cup"); for (let k = 0; k < NCUP; k++) { const i = new Image(); i.src = `src/p-cupos-${k}.png`; cup.append(i); }
+}
+function medidas() {
+  const h = (id, src) => { const i = $(id).querySelector(src || "img"); $(id).style.height = Math.round($(id).offsetWidth * i.naturalHeight / i.naturalWidth) + "px"; };
+  h("cup"); h("hor"); h("ped");
+}
+const camara = (s, z, x = 0, y = 0) => s.cam.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${z.toFixed(4)})`;
+
+const D = {
+  s1(lt) {
+    // de un solo postre a toda la vitrina
+    const k = io(pr(lt, .12, 1.75));
+    moverPared($("pared1"), mix(1.0, .43, k) + .012 * lt, mix(0, 24, k), mix(0, -13, k), 26 + 130 * lt * k + 30 * lt, 0, mix(-30, -40, k));
+    st($("velo1"), out(pr(lt, 1.25, .8)), null, 0);
+    const kl = out5(pr(lt, G * 3, .95));
+    st($("logo1"), pr(lt, G * 3, .3), `translateY(${((1 - kl) * 60).toFixed(1)}px) scale(${(mix(.92, 1, kl) + .02 * pr(lt, 1.6, 2)).toFixed(4)})`, (1 - kl) * 14);
+  },
+  s2(lt) {
+    const c = 1.5 * C;
+    W("t2a", lt, .12, c - .24); W("t2b", lt, c + .02);
+    const k = res(pr(lt, .15, 1.15)), k2 = out(pr(lt, c - .05, .75)), atras = io3(pr(lt, c - .1, .7));
+    st($("post1"), pr(lt, .15, .2), P3 + `translate(${(mix(0, -40, atras)).toFixed(1)}px,${((1 - k) * 900 - 60 * atras).toFixed(1)}px) rotateX(${mix(38, 0, k).toFixed(2)}deg) rotateY(${(mix(-9, 6, lt / 3.4)).toFixed(2)}deg) rotateZ(${mix(-3, -7 * atras, k).toFixed(2)}deg) scale(${(1 - .1 * atras).toFixed(4)})`, 4 * atras);
+    $("post1").style.filter = `brightness(${(1 - .5 * atras).toFixed(3)}) blur(${(3 * atras).toFixed(1)}px)`;
+    st($("post2"), pr(lt, c - .05, .1), P3 + `translate(${((1 - k2) * 1000).toFixed(1)}px,${((1 - k2) * 160).toFixed(1)}px) rotateY(${(mix(-50, 0, k2) + mix(-4, 6, pr(lt, c, 3.3))).toFixed(2)}deg) rotateZ(${mix(16, 2, k2).toFixed(2)}deg)`, 0);
+    camara(this, 1 + .035 * lt / 6.5);
+  },
+  s4(lt) {
+    W("t4", lt, .1);
+    [...$("lista").children].forEach((d, i) => { const at = G * (2 + i * 1.5), k = out5(pr(lt, at, .6)); st(d, pr(lt, at, .12), `translateX(${((1 - k) * -120).toFixed(1)}px)`, (1 - k) * 12); });
+    const kc = out(pr(lt, .25, 1)); st($("cal"), pr(lt, .25, .2), P3 + `translateY(${((1 - kc) * 500).toFixed(1)}px) rotateX(${mix(30, 5, kc).toFixed(2)}deg) rotateY(${mix(-5, 4, lt / 5.4).toFixed(2)}deg)`, 0);
+    const n = QS.length;
+    QS.forEach(([e], i) => { const at = G * 2 + Math.pow(i / n, .62) * G * 6.6, k = res(pr(lt, at, .4)); st(e, pr(lt, at, .08), `scale(${mix(1.5, 1, k).toFixed(3)})`, 0); });
+    camara(this, 1 + .03 * lt / 5.4);
+  },
+  s5(lt) { W("t5a", lt, .12); W("t5b", lt, G * 2.5, 99, .09); const s = io3(pr(lt, G * 2.3, .5)); st($("t5a"), 1 - .62 * s, `translateY(${(-24 * s).toFixed(1)}px)`, 0); camara(this, 1 + .05 * lt / 3.3); },
+  s6(lt) { W("t6", lt, .16, 99, .08); camara(this, 1 + .06 * lt / 2.2); },
+  s7(lt) {
+    const c = G * 5; W("t7a", lt, .15, c - .24); W("t7b", lt, c);
+    const k = out(pr(lt, .05, 1.1)); st($("chat"), pr(lt, .05, .2), P3 + `translateY(${((1 - k) * 700).toFixed(1)}px) rotateX(${mix(26, 0, k).toFixed(2)}deg) rotateY(${mix(6, -4, lt / 5.4).toFixed(2)}deg)`, 0);
+    [G * 1, G * 3.5, G * 6].forEach((at, i) => { const m = $("hilo").children[i], q = res(pr(lt, at, .55)); st(m, pr(lt, at, .1), `translateY(${((1 - q) * 60).toFixed(1)}px) scale(${mix(.7, 1, q).toFixed(3)})`, 0); });
+    camara(this, 1 + .03 * lt / 5.4);
+  },
+  s8(lt) {
+    const tap = G * 4, c = tap + G; W("t8a", lt, .12, c - .24); W("t8b", lt, c);
+    const k = out(pr(lt, .1, 1.05)), p = Math.sin(pr(lt, tap - .1, .34) * Math.PI);
+    st($("ped"), pr(lt, .1, .15), P3 + `translateY(${((1 - k) * 700).toFixed(1)}px) rotateX(${mix(24, 0, k).toFixed(2)}deg) scale(${(1 - .022 * p).toFixed(4)})`, 0);
+    const kb = pr(lt, tap + .16, .2); $("pedb").style.opacity = kb; $("peda").style.opacity = 1 - kb;
+    $("ped").style.height = mix(ALT[0], ALT[1], io3(pr(lt, tap + .16, .35))).toFixed(1) + "px";
+    $("pres").style.opacity = (.22 * p).toFixed(3);
+    const x = 76 + 928 * BOT[0], y = 530 + ALT[0] * BOT[1], kd = io3(pr(lt, tap - 1.15, 1.0));
+    st($("dedo"), pr(lt, tap - 1.15, .2) * (1 - pr(lt, tap + .3, .25)), `translate(${(mix(900, x, kd)).toFixed(1)}px,${(mix(1720, y, kd) - 60 * Math.sin(kd * Math.PI)).toFixed(1)}px) scale(${(1 - .22 * p).toFixed(3)})`, 0);
+    const ko = pr(lt, tap + .05, .65); st($("onda"), ko <= 0 || ko >= 1 ? 0 : (1 - ko) * .7, `translate(${x}px,${y}px) scale(${mix(.3, 1.9, out(ko)).toFixed(3)})`, 0);
+    const ka = res(pr(lt, G * 6, .8)); st($("aviso"), pr(lt, G * 6, .12), P3 + `translateY(${((1 - ka) * 460).toFixed(1)}px) rotateX(${mix(-20, 0, ka).toFixed(2)}deg)`, 0);
+    camara(this, 1 + .03 * lt / 5.4);
+  },
+  s9(lt) {
+    W("t9", lt, .12);
+    const k = out(pr(lt, .02, .95)), n = cl(Math.floor((lt - G * 1.5) / (G / 2)) + 1, 0, NCUP - 1);
+    [...$("cup").children].forEach((im, i) => im.style.visibility = i === n ? "inherit" : "hidden");
+    const u = lt - G * 1.5, gol = n > 0 && n < NCUP - 1 || (n === NCUP - 1 && u < G * 4) ? Math.exp(-9 * ((u % (G / 2)))) : 0;
+    st($("cup"), 1, P3 + `translateX(${((1 - k) * 240).toFixed(1)}px) rotateY(${(mix(-24, 0, k) + mix(-5, 4, lt / 4.4)).toFixed(2)}deg) rotateX(3deg) scale(${(1 + .008 * gol).toFixed(4)})`, 0);
+    const z = io3(pr(lt, G * 5, .7)); camara(this, 1 + .035 * lt / 4.4 + .045 * z, 0, 6 * z);
+  },
+  s10(lt) {
+    W("t10", lt, .12);
+    const k = out(pr(lt, .02, .95)); let h = FIL[0]; for (let i = 1; i < 6; i++) h += (FIL[i] - FIL[i - 1]) * out(pr(lt, G * 1 + (i - 1) * G / 2, .3));
+    $('hor').style.height = (h * 928 / 366).toFixed(1) + 'px';
+    st($("hor"), 1, P3 + `translate(${((1 - k) * 240).toFixed(1)}px,0) rotateY(${(mix(-24, 0, k) + mix(5, -4, lt / 3.8)).toFixed(2)}deg) rotateX(3deg)`, 0);
+    camara(this, 1 + .035 * lt / 3.8);
+  },
+  s11(lt) {
+    W("t11", lt, .12);
+    const k = res(pr(lt, .08, 1.25)); st($("tel"), pr(lt, .08, .15), P3 + `translateY(${((1 - k) * 900).toFixed(1)}px) rotateY(${(mix(46, 0, k) + mix(10, -8, lt / 3.8)).toFixed(2)}deg) rotateX(${mix(12, 3, k).toFixed(2)}deg)`, 0);
+    camara(this, 1 + .045 * lt / 3.8);
+  },
+  s12(lt) {
+    moverPared($("pared2"), .46 + .02 * lt, 24, 13, 900 + 190 * lt, 0, -40);
+    W("t12a", lt, .1); W("t12b", lt, G * 2.5, 99, .09); camara(this, 1 + .04 * lt / 3.2);
+  },
+  sa(lt) { W("taa", lt, .12, 99, .09); W("tab", lt, G * 2.5, 99, .06); camara(this, 1 + .045 * lt / 4.4); },
+  sb(lt) {
+    const l = res(pr(lt, .1, .9)); st($("lb"), pr(lt, .1, .15), P3 + `rotateY(${mix(-70, 0, l).toFixed(2)}deg) scale(${mix(.6, 1, l).toFixed(3)})`, 0);
+    W("tb", lt, .3, 99, .07);
+    [["fb1", 1.5, -5, -1], ["fb2", 2.25, 4, 1]].forEach(([id, g, rz, d]) => { const k = out(pr(lt, G * g, .9)); st($(id), pr(lt, G * g, .12), P3 + `translate(${((1 - k) * 420 * d).toFixed(1)}px,${((1 - k) * 700).toFixed(1)}px) rotateZ(${mix(rz * 5, rz, k).toFixed(2)}deg) rotateY(${(mix(-5, 5, lt / 4.4) * d).toFixed(2)}deg)`, 0); });
+    camara(this, 1 + .04 * lt / 4.4);
+  },
+  s13(lt) { W("t13", lt, .14, 99, .09); camara(this, 1 + .055 * lt / 2.2); },
+  s14(lt) {
+    const k = res(pr(lt, .08, 1.2)); st($("f14"), pr(lt, .08, .2), P3 + `translateY(${((1 - k) * 300).toFixed(1)}px) rotateY(${(mix(-60, 0, k) + mix(-9, 9, lt / 5.4)).toFixed(2)}deg)`, (1 - out(pr(lt, .08, .5))) * 12);
+    W("t14", lt, G, 99, .08);
+    [["sub14", 2.5], ["num", 4], ["q14", 4.5], ["lockup", 5.5]].forEach(([id, g]) => { const q = out5(pr(lt, G * g, .75)); st($(id), pr(lt, G * g, .25), `translateY(${((1 - q) * 60).toFixed(1)}px) scale(${id === "num" ? mix(.9, 1, q).toFixed(3) : 1})`, (1 - q) * 9); });
+    camara(this, 1 + .025 * lt / 5.4);
+  },
+};
+const FIL = [89,155,221,287,353,419,485,551,616.5];   // dónde termina cada fila en la captura
+let ALT = [0, 0]; const BOT = [.3175, .8861];
+// entradas: la nueva cubre a la anterior; la anterior cede (se hunde, sale o la atraviesan). El golpe cae a mitad del movimiento.
+const TD = .56, TA = .2;
+window.seek = t => {
+  SC.forEach((s, i) => {
+    const n = SC[i + 1], e = s.el, visA = i ? s.a - TA : 0, visB = n ? n.a - TA + TD : TOTAL + 1;
+    if (t < visA || t >= visB) { e.style.visibility = "hidden"; return; }
+    e.style.visibility = "visible"; e.style.zIndex = i; e.style.clipPath = "none"; e.style.filter = "none"; e.style.borderRadius = "0";
+    const x = i ? cl((t - visA) / TD) : 1, k = io(x), y = n ? cl((t - (n.a - TA)) / TD) : 0, q = io(y);
+    let tf = "", op = 1, bl = 0, br = 1;
+    if (x < 1) {
+      if (s.tin === "sube") { tf = `translateY(${((1 - k) * 1920).toFixed(1)}px)`; e.style.borderRadius = `${(90 * (1 - k)).toFixed(0)}px`; }
+      if (s.tin === "baja") { tf = `translateY(${((1 - k) * -1920).toFixed(1)}px)`; e.style.borderRadius = `${(90 * (1 - k)).toFixed(0)}px`; }
+      if (s.tin === "lado") tf = `translateX(${((1 - k) * 1080).toFixed(1)}px)`;
+      if (s.tin === "circ") e.style.clipPath = `circle(${(k * 1130).toFixed(1)}px at 540px 960px)`;
+      if (s.tin === "zoom") { tf = `scale(${mix(.72, 1, out(x)).toFixed(4)})`; op = cl((x - .38) / .3); bl = (1 - out(x)) * 16; }
+    }
+    if (y > 0) {
+      if (n.tin === "sube") { tf = `translateY(${(-260 * q).toFixed(1)}px) scale(${(1 - .07 * q).toFixed(4)})`; br = 1 - .35 * q; }
+      if (n.tin === "baja") { tf = `translateY(${(260 * q).toFixed(1)}px) scale(${(1 - .07 * q).toFixed(4)})`; br = 1 - .35 * q; }
+      if (n.tin === "lado") tf = `translateX(${(-1080 * q).toFixed(1)}px)`;
+      if (n.tin === "zoom") { tf = `scale(${(1 + 1.5 * inn(y)).toFixed(4)})`; op = 1 - cl((y - .3) / .4); bl = 18 * y; }
+    }
+    e.style.transform = tf || "none"; e.style.opacity = op.toFixed(3);
+    const f = (bl > .4 ? `blur(${bl.toFixed(1)}px) ` : "") + (br < 1 ? `brightness(${br.toFixed(3)})` : ""); e.style.filter = f || "none";
+    const lt = Math.max(0, t - s.a + (i ? .12 : 0));
+    D[s.id].call(s, lt);
+    if (s.nota) { s.nota.style.opacity = pr(lt, .5, .4).toFixed(3); }
+  });
+};
+window.TOTAL = TOTAL;
+(async () => {
+  build(); await document.fonts.load('500 40px Playfair'); await document.fonts.load('italic 500 40px Playfair'); await document.fonts.load('400 40px Jost'); await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => { throw new Error("falta " + i.src); })));
+  medidas(); const a = $("peda"), b = $("pedb"); ALT = [928 * a.naturalHeight / a.naturalWidth, 928 * b.naturalHeight / b.naturalWidth];
+  Object.assign($("pres").style, { left: "42px", top: (ALT[0] * BOT[1] - 58) + "px", width: "506px", height: "116px" });
+  window.seek(0); window.READY = true;
+})();
+</script></body></html>
