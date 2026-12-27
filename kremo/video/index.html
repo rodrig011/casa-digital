@@ -346,6 +346,13 @@ window.seek = t => {
   });
 };
 window.TOTAL = TOTAL;
+// ?sin-cliente: la escena del cliente sin nombre, logo ni fotos (mientras no haya permiso por escrito)
+if (location.search === "?sin-cliente") {
+  ["fb1", "fb2", "lb"].forEach(id => $(id).style.display = "none");
+  document.querySelector("#sb .nota").textContent = "";
+  Object.assign($("tb").style, { top: "720px", fontSize: "116px" });
+  $("tb").innerHTML = "Un restaurante de Tegucigalpa <i>ya confía en nosotros.</i>";
+}
 (async () => {
   build(); await document.fonts.load('500 40px Playfair'); await document.fonts.load('italic 500 40px Playfair'); await document.fonts.load('400 40px Jost'); await document.fonts.ready;
   await Promise.all([...document.images].map(i => i.decode().catch(() => { throw new Error("falta " + i.src); })));

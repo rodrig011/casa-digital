@@ -3,6 +3,7 @@
 //   node render.mjs                 -> build/kremo-casa-digital-vertical.mp4
 //   node render.mjs --hoja          -> build/hoja.jpg (cuadros sueltos para revisar; T="1,2.5,..." elige los tiempos)
 //   A=10 B=16 node render.mjs       -> solo ese tramo, sin música (build/tramo.mp4)
+//   SIN_CLIENTE=1 ...               -> sin nombrar a Con Sabor a Pueblo
 // La música no va en el repo: copiar /mnt/project-files/musica/stylish-fassounds.mp3 a src/musica.mp3
 import { createRequire } from "node:module";
 import { spawn, execFileSync } from "node:child_process";
@@ -22,7 +23,7 @@ const navegadores = [];
 const abrir = async () => {
   const browser = await chromium.launch(); navegadores.push(browser);
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await page.goto(pathToFileURL(path.join(HERE, "index.html")).href);
+  await page.goto(pathToFileURL(path.join(HERE, "index.html")).href + (process.env.SIN_CLIENTE ? "?sin-cliente" : ""));
   await page.waitForFunction("window.READY === true");
   return page;
 };
