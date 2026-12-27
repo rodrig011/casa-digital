@@ -65,4 +65,7 @@ const HOY = { etiqueta: "miércoles 13 de enero", fecha: hoyF };
 const deHoy = [["lonm", 0, 330, "entregado"], ["vasm", 0, 290, "entregado"], ["frum", 0, 250, "entregado"], ["vasf", 1, 215, "entregado"], ["tirm", 2, 150, "listo"], ["lonf", 2, 96, "cocina"], ["redm", 3, 40, "cocina"], ["vasm", 3, 12, "nuevo"]].map(([id, t, m, estado]) => ped(id, 1, t, HOY, m, { estado }));
 p = await abrir("hoy", deHoy);
 await p.screenshot({ path: out("p-hoy.png") });
+// 5 · el mismo día, en la computadora
+p = await abrir("hoy", deHoy, { w: 1240, h: 775, dsf: 2 });
+await p.screenshot({ path: out("p-hoy-pc.png") });
 await b.close();
