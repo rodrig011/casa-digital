@@ -1,0 +1,18 @@
+{
+  "_nota": "SOLO para las capturas del video de propuesta. Nombres y precios de https://kremohn.github.io (27 dic 2026). Kremó no es cliente. Topes y pedidos son de ejemplo.",
+  "nombre": "Kremó", "color": "#21201D",
+  "sucursales": [{ "id": "palmira", "nombre": "Col. Palmira", "direccion": "Edificio Palmira, Col. Palmira", "telefono": "+504 0000-0000", "whatsapp": "", "horario": "", "mapa": "" }],
+  "menu": [
+    { "categoria": "Cakes", "items": [
+      { "id": "lonm", "nombre": "London Cake (Mediano)", "precio": 1150 }, { "id": "lonf", "nombre": "London Cake (Familiar)", "precio": 2150 },
+      { "id": "redm", "nombre": "Red Velvet Cake (Mediano)", "precio": 780 }, { "id": "carm", "nombre": "Carrot Cake (Mediano)", "precio": 910 }] },
+    { "categoria": "Cheesecakes", "items": [
+      { "id": "vasm", "nombre": "Tarta Vasca (Mediano)", "precio": 630 }, { "id": "vasf", "nombre": "Tarta Vasca (Familiar)", "precio": 1200 },
+      { "id": "frum", "nombre": "Cheesecake de Frutos Rojos (Mediano)", "precio": 750 }] },
+    { "categoria": "Clásicos gourmet", "items": [{ "id": "tirm", "nombre": "Tiramisù (Mediano)", "precio": 1075 }] }
+  ],
+  "recoger": true, "pago": "", "tiempoPreparacion": "",
+  "cobro": { "desde": 0, "faltas": 0, "transferencia": "Cuenta de ejemplo", "tarjeta": "" },
+  "domicilio": { "propio": true, "zona": "en Tegucigalpa y Comayagüela", "apps": [] },
+  "cupos": { "dias": ["lunes","martes","miercoles","jueves","viernes","sabado","domingo"], "tandas": ["10:00 a 12:00", "11:00 a 1:00", "1:00 a 3:00", "3:00 a 5:00"], "porTanda": 6, "porPedido": true, "anticipacion": 1, "cierre": "15:00", "verDias": 7, "salsas": [] }
+}
