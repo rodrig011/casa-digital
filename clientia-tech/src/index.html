@@ -49,12 +49,12 @@ a{color:inherit}
 ::selection{background:var(--acento);color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ancho{max-width:var(--max);margin:0 auto;padding:0 var(--m)}
-.t1{font-weight:600;font-size:clamp(2.5rem,1.4rem + 3.6vw,4.5rem);line-height:1.02;letter-spacing:-.04em}
+.t1{font-weight:600;font-size:clamp(2.75rem,1.3rem + 4.4vw,5.25rem);line-height:1.04;letter-spacing:-.045em}
 .t2{font-weight:600;font-size:clamp(2rem,1.3rem + 2.2vw,3.25rem);line-height:1.06;letter-spacing:-.035em}
 .t3{font-weight:600;font-size:clamp(1.25rem,1.1rem + .4vw,1.5rem);line-height:1.25;letter-spacing:-.02em}
-.lead{font-size:clamp(1.125rem,1.05rem + .3vw,1.3125rem);line-height:1.5;color:var(--tinta-2)}
+.lead{font-size:clamp(1.125rem,1.05rem + .3vw,1.3125rem);line-height:1.6;color:var(--tinta-2)}
 .chico{font-size:14px;color:var(--suave)}
-.sec{padding:clamp(88px,10vw,144px) 0}
+.sec{padding:clamp(104px,12vw,176px) 0}
 .cab-sec{max-width:760px}
 .cab-sec .lead{margin-top:18px}
 
@@ -72,7 +72,8 @@ a{color:inherit}
 @media (hover:hover){.enlace:hover::after{transform:translateX(3px)}}
 
 /* bar */
-.bar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);border-bottom:1px solid var(--linea)}
+.bar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);transition:box-shadow .25s}
+.bar.baja{box-shadow:0 1px 0 rgba(17,18,20,.06),0 8px 24px -16px rgba(17,18,20,.18)}
 .bar .ancho{display:flex;align-items:center;gap:28px;height:68px}
 .marca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:650;font-size:19px;letter-spacing:-.02em}
 .marca span{width:30px;height:30px;border-radius:8px;background:var(--tinta);display:grid;place-items:center}
@@ -85,14 +86,21 @@ a{color:inherit}
 @media (max-width:960px){.bar nav{display:none}.bar .der .lin{display:none}}
 
 /* hero */
-.hero{padding:clamp(48px,7vw,96px) 0 clamp(72px,8vw,112px)}
+.hero{position:relative;overflow:hidden;padding:clamp(56px,8vw,112px) 0 clamp(96px,10vw,144px)}
+/* 6-7: soft warm horizon behind the scene, with film grain so it doesn't feel flat (taste-skill-ignore: gradient asked by rodrigo's reference) */
+.hero::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;height:70%;background:radial-gradient(55% 60% at 68% 70%,rgba(255,122,56,.42),rgba(255,176,120,.22) 40%,rgba(255,236,220,.10) 62%,rgba(255,255,255,0) 78%);pointer-events:none} /* taste-skill-ignore */
+.hero::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.07;mix-blend-mode:multiply;pointer-events:none}
+.hero .ancho{position:relative;z-index:1}
 .hero .ancho{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
 .sello{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--tinta-2);margin-bottom:26px;text-decoration:none;padding:5px 14px 5px 5px;border-radius:999px;background:var(--bg-2);transition:background-color .15s}
 @media (hover:hover){.sello:hover{background:var(--bg-3)}}
 .sello img{width:28px;height:28px;border-radius:50%}
 .sello b{font-weight:600;color:var(--tinta)}
-.hero .lead{margin-top:22px;max-width:40ch}
-.hero .acc{margin-top:32px;display:flex;gap:10px;flex-wrap:wrap}
+.hero .lead{margin-top:28px;max-width:40ch}
+.hero .acc{margin-top:40px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero .acc .btn{height:58px;padding:0 30px;font-size:17px}
+.hero .acc .btn.lin{box-shadow:none;background:transparent;padding:0 12px}
+@media (hover:hover){.hero .acc .btn.lin:hover{background:var(--bg-2)}}
 .hero .nota{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--suave)}
 .hero .nota span{display:inline-flex;align-items:center;gap:7px}
 .hero .nota svg{width:17px;height:17px;color:var(--acento)}
@@ -121,7 +129,7 @@ a{color:inherit}
 @media (max-width:560px){.sello{font-size:14px;white-space:nowrap;gap:8px}.sello img{width:24px;height:24px}.hero .acc .btn{flex:1 1 100%}.t-chat{width:68%}.t-pedido{width:64%}}
 
 /* trust strip */
-.franja{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);background:var(--bg-2)}
+.franja{background:var(--bg-2)}
 .franja .ancho{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:22px;padding-bottom:22px}
 .franja p{font-size:15px;color:var(--suave)}
 .franja ul{display:flex;gap:clamp(20px,4vw,48px);flex-wrap:wrap}
@@ -131,7 +139,7 @@ a{color:inherit}
 
 /* features */
 .funciones{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,3vw,48px) clamp(24px,3vw,40px);margin-top:clamp(48px,6vw,72px)}
-.funciones li{padding-top:22px;border-top:1px solid var(--linea)}
+.funciones li{padding-top:4px}
 .funciones svg{width:24px;height:24px;color:var(--acento)}
 .funciones h3{margin-top:16px}
 .funciones p{margin-top:8px;color:var(--tinta-2);font-size:16px}
@@ -140,9 +148,9 @@ a{color:inherit}
 
 /* product tour */
 .recorrido{background:var(--bg-2)}
-.pestanas{margin-top:40px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--linea)}
-.pestanas button{all:unset;cursor:pointer;padding:12px 16px 14px;font-weight:500;font-size:16px;color:var(--suave);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s}
-.pestanas button[aria-selected="true"]{color:var(--tinta);border-bottom-color:var(--acento);font-weight:600}
+.pestanas{margin-top:40px;display:inline-flex;gap:4px;flex-wrap:wrap;background:var(--bg-3);padding:4px;border-radius:999px}
+.pestanas button{all:unset;cursor:pointer;padding:10px 18px;border-radius:999px;font-weight:500;font-size:16px;color:var(--suave);transition:color .15s,background-color .2s}
+.pestanas button[aria-selected="true"]{color:var(--tinta);background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(17,18,20,.1)}
 @media (hover:hover){.pestanas button:hover{color:var(--tinta)}}
 .pestanas button:focus-visible{outline:2px solid var(--acento);outline-offset:-2px;border-radius:6px}
 .tour{margin-top:32px;display:grid;grid-template-columns:320px 1fr;gap:clamp(24px,4vw,56px);align-items:center}
@@ -259,7 +267,7 @@ a{color:inherit}
 .nosotros figure img{width:100%;height:100%;object-fit:cover}
 .nosotros .lead{margin-top:20px}
 .nosotros .datos{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:20px 32px}
-.nosotros .datos div{padding-top:16px;border-top:1px solid var(--linea);font-size:16px;color:var(--tinta-2)}
+.nosotros .datos div{font-size:16px;color:var(--tinta-2)}
 .nosotros .datos b{display:block;color:var(--tinta);font-weight:600;margin-bottom:2px}
 @media (max-width:900px){.nosotros .ancho{grid-template-columns:1fr}.nosotros figure{max-width:320px}}
 @media (max-width:560px){.nosotros .datos{grid-template-columns:1fr}}
@@ -303,13 +311,13 @@ a{color:inherit}
 @media (max-width:900px){.contacto .caja{grid-template-columns:1fr}.forma .fila{grid-template-columns:1fr}}
 
 /* footer */
-footer{padding:64px 0 40px;border-top:1px solid var(--linea);margin-top:clamp(88px,10vw,144px)}
+footer{padding:72px 0 40px;background:var(--bg-2);margin-top:clamp(96px,11vw,160px)}
 footer .arriba{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
 footer .arriba p{margin-top:14px;max-width:30ch;font-size:15px;color:var(--suave)}
 footer h4{margin:0 0 12px;font-size:14px;font-weight:600}
 footer nav a{display:block;padding:5px 0;text-decoration:none;font-size:15px;color:var(--suave);transition:color .15s}
 @media (hover:hover){footer nav a:hover{color:var(--tinta)}}
-footer .abajo{margin-top:48px;padding-top:24px;border-top:1px solid var(--linea);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--suave)}
+footer .abajo{margin-top:56px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--suave)}
 @media (max-width:900px){footer .arriba{grid-template-columns:1fr 1fr}footer .arriba>div:first-child{grid-column:1 / -1}}
 
 /* motion */
@@ -323,6 +331,27 @@ footer .abajo{margin-top:48px;padding-top:24px;border-top:1px solid var(--linea)
 @keyframes sube{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){.rv{transform:none;transition:opacity .3s}.escena .foto img,.t-chat,.t-pedido{animation:none}}
 
+
+/* 9: hero load-in, staggered, with a pause on the headline */
+.js .hero h1 .pal{display:inline-block;opacity:0;transform:translateY(.35em);filter:blur(6px);transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease);transition-delay:calc(var(--k) * 90ms + 150ms)}
+.js .hero.listo h1 .pal{opacity:1;transform:none;filter:none}
+.js .hero .entra{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--d) + var(--pausa,1100ms))}
+.js .hero.listo .entra{opacity:1;transform:none}
+/* 10: the scene tilts with the cursor, cards float at different depths */
+.escena{transform-style:preserve-3d;transition:transform .5s var(--ease);will-change:transform}
+.escena .foto,.escena .tarjeta{transition:transform .5s var(--ease)}
+@media (prefers-reduced-motion:reduce){.js .hero h1 .pal,.js .hero .entra{opacity:1;transform:none;filter:none;transition:none}}
+
+/* form feedback: fields shake on error, a check draws on success */
+.forma .falta{border-color:#FF8A7A!important;animation:sacude .4s var(--ease)}
+@keyframes sacude{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.forma .estado.ok{display:flex;align-items:center;gap:10px}
+.forma .estado.ok svg{width:22px;height:22px;flex:none}
+.forma .estado.ok circle{stroke-dasharray:64;stroke-dashoffset:64;animation:traza .5s var(--ease) forwards}
+.forma .estado.ok path{stroke-dasharray:20;stroke-dashoffset:20;animation:traza .35s .4s var(--ease) forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.forma .falta{animation:none}.forma .estado.ok circle,.forma .estado.ok path{animation:none;stroke-dashoffset:0}}
+.btn,.btn-wa,.btn-2{transition:transform .16s var(--ease),background-color .2s,box-shadow .2s}.btn:active,.btn-wa:active,.btn-2:active{transform:scale(.97)}
 /* phone: WhatsApp one tap away */
 .flota{display:none}
 @media (max-width:760px){
@@ -332,7 +361,7 @@ footer .abajo{margin-top:48px;padding-top:24px;border-top:1px solid var(--linea)
 </style>
 </head>
 <body class="nojs">
-<script>document.body.classList.remove("nojs")</script>
+<script>document.body.classList.remove("nojs");document.documentElement.classList.add("js")</script>
 
 <header class="bar">
   <div class="ancho">
@@ -355,20 +384,20 @@ footer .abajo{margin-top:48px;padding-top:24px;border-top:1px solid var(--linea)
 <section class="hero">
   <div class="ancho">
     <div class="txt">
-      <a class="sello" href="#clientes"><img src="{{IMG:cliente-sabor-pueblo}}" width="56" height="56" alt="">Con la confianza de <b>Con Sabor a Pueblo HN</b></a>
+      <a class="sello entra" style="--d:0ms;--pausa:0ms" href="#clientes"><img src="{{IMG:cliente-sabor-pueblo}}" width="56" height="56" alt="">Con la confianza de <b>Con Sabor a Pueblo HN</b></a>
       <h1 class="t1">Su WhatsApp, atendido a toda hora.</h1>
-      <p class="lead">Un asistente que contesta a sus clientes a cualquier hora, toma el pedido y lo manda a su cocina. Y un panel donde usted ve pedidos, ventas y finanzas desde su celular.</p>
-      <div class="acc">
+      <p class="lead entra" style="--d:0ms">Un asistente que contesta a sus clientes a cualquier hora, toma el pedido y lo manda a su cocina. Y un panel donde usted ve pedidos, ventas y finanzas desde su celular.</p>
+      <div class="acc entra" style="--d:120ms">
         <a class="btn" href="#contacto">Hablar con nosotros</a>
         <a class="btn lin" href="#producto">Ver el panel</a>
       </div>
-      <p class="nota">
+      <p class="nota entra" style="--d:240ms">
         <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>Su mismo número</span>
         <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>Se instala a distancia</span>
         <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>Soporte en español</span>
       </p>
     </div>
-    <div class="escena">
+    <div class="escena entra" style="--d:-500ms">
       <div class="foto"><img src="{{IMG:csp-salsa}}" width="540" height="960" alt="Pierna de cerdo horneada de Con Sabor a Pueblo, bañada en su salsa"><span class="credito">Foto: Con Sabor a Pueblo HN</span></div>
       <div class="tarjeta t-chat" data-ui aria-hidden="true">
         <div class="top"><i>MJ</i><div>María José<small>hoy, 9:41 p. m.</small></div></div>
@@ -496,7 +525,7 @@ footer .abajo{margin-top:48px;padding-top:24px;border-top:1px solid var(--linea)
     <div class="coc rv" style="--i:2">
       <div class="marco">
         <div class="kit" data-ui>
-          <div class="kit-h"><b>Cocina</b><span><i></i>En vivo</span></div>
+          <div class="kit-h"><b>Cocina</b><span>Pedidos de hoy</span></div>
           <div id="kit"><div class="kit-vacio">Aquí aparecen los pedidos que confirme en el chat.</div></div>
           <p class="kit-pie">Pantalla de cocina: una tablet o un celular viejo con el navegador abierto.</p>
         </div>
@@ -606,6 +635,47 @@ const CONTACTO = "{{CONTACTO}}";
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+
+  // ---- hero: words of the headline come in one by one, then the rest (tip 9) ----
+  const hero = document.querySelector(".hero"), h1 = hero.querySelector("h1");
+  h1.innerHTML = h1.textContent.trim().split(/\s+/).map((w, k) => `<span class="pal" style="--k:${k}">${w}</span>`).join(" ");
+  requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("listo")));
+  setTimeout(() => hero.querySelector(".escena").classList.remove("entra"), 2400);
+
+  // ---- hero: 3D tilt that follows the cursor, desktop only (tip 10) ----
+  const escena = hero.querySelector(".escena");
+  if (!reduce && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    const capas = [[escena.querySelector(".foto"), 0], [escena.querySelector(".t-chat"), 46], [escena.querySelector(".t-pedido"), 70]];
+    let raf = 0;
+    hero.addEventListener("pointermove", e => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        escena.style.transform = `perspective(1200px) rotateY(${x * 9}deg) rotateX(${-y * 7}deg)`;
+        capas.forEach(([el, z]) => { if (el) el.style.transform = `translate3d(${x * z * .5}px, ${y * z * .4}px, ${z}px)`; });
+      });
+    });
+    hero.addEventListener("pointerleave", () => { escena.style.transform = ""; capas.forEach(([el]) => el && (el.style.transform = "")); });
+  }
+
+  // ---- header gets a soft edge once the page scrolls (replaces the hairline) ----
+  const bar = document.querySelector(".bar");
+  const sombra = () => bar.classList.toggle("baja", scrollY > 8);
+  addEventListener("scroll", sombra, { passive: true }); sombra();
+
+  // ---- numbers count up when they come into view (tip 8) ----
+  const contar = el => {
+    const txt = el.textContent, m = txt.match(/[\d.,]+/); if (!m) return;
+    const fin = parseFloat(m[0].replace(/,/g, "")), dec = (m[0].split(".")[1] || "").length, t0 = performance.now(), dur = 1400;
+    const fmt = v => v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const paso = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = txt.replace(m[0], fmt(fin * e)); if (p < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  };
+  if (!reduce) {
+    const numIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { numIO.unobserve(e.target); contar(e.target); } }), { threshold: .6 });
+    document.querySelectorAll(".franja li b, .cifras b").forEach(el => numIO.observe(el));
+  }
+
   // ---- reveal on scroll ----
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
   document.querySelectorAll(".rv").forEach(el => io.observe(el));
@@ -644,8 +714,13 @@ const CONTACTO = "{{CONTACTO}}";
     e.preventDefault();
     const d = Object.fromEntries(new FormData(forma));
     if (d._honey) return;
-    const falta = ["nombre", "negocio", "whatsapp"].find(k => !String(d[k] || "").trim());
-    if (falta) { estado.className = "estado mal"; estado.textContent = "Llene su nombre, el nombre del negocio y su WhatsApp."; forma.elements[falta].focus(); return; }
+    const faltan = ["nombre", "negocio", "whatsapp"].filter(k => !String(d[k] || "").trim());
+    forma.querySelectorAll(".falta").forEach(x => x.classList.remove("falta"));
+    if (faltan.length) {
+      void forma.offsetWidth;
+      faltan.forEach(k => { const x = forma.elements[k]; x.classList.add("falta"); x.addEventListener("input", () => x.classList.remove("falta"), { once: true }); });
+      estado.className = "estado mal"; estado.textContent = "Llene su nombre, el nombre del negocio y su WhatsApp."; forma.elements[faltan[0]].focus(); return;
+    }
     const texto = `Hola, soy ${d.nombre}, de ${d.negocio}${d.ciudad ? " (" + d.ciudad + ")" : ""}. Mi WhatsApp: ${d.whatsapp}.${d.mensaje ? " " + d.mensaje : ""}`;
     const porWhatsApp = () => { location.href = "https://wa.me/17655434251?text=" + encodeURIComponent(texto); };
     const b = forma.querySelector("button[type=submit]");
@@ -657,7 +732,7 @@ const CONTACTO = "{{CONTACTO}}";
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== "true") throw new Error("no se envió");
       forma.reset();
-      estado.className = "estado ok"; estado.textContent = "¡Gracias! Le escribimos por WhatsApp pronto.";
+      estado.className = "estado ok"; estado.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-7"/></svg>¡Gracias! Le escribimos por WhatsApp pronto.';
     } catch (err) {
       estado.className = "estado mal"; estado.textContent = "No se pudo enviar desde aquí. Le abrimos WhatsApp con su mensaje listo.";
       setTimeout(porWhatsApp, 1200);
