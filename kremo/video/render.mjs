@@ -4,7 +4,7 @@
 //   node render.mjs --hoja          -> build/hoja.jpg (cuadros sueltos para revisar; T="1,2.5,..." elige los tiempos)
 //   A=10 B=16 node render.mjs       -> solo ese tramo, sin música (build/tramo.mp4)
 //   SIN_CLIENTE=1 ...               -> sin nombrar a Con Sabor a Pueblo
-// La música no va en el repo: copiar /mnt/project-files/musica/stylish-fassounds.mp3 a src/musica.mp3
+// La música no va en el repo: ver README.md
 import { createRequire } from "node:module";
 import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
