@@ -67,12 +67,17 @@ body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
 #lockup{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:26px;font-size:44px;font-weight:400;color:#CFC5B8}
 #lockup img{width:62px;height:72px} #lockup b{font-weight:500;color:var(--crema)}
 .sub{position:absolute;left:90px;right:90px;text-align:center;font-size:47px;font-weight:400;line-height:1.3;color:#CFC5B8;text-wrap:balance}
+#num{position:absolute;left:0;right:0;text-align:center;font-size:104px;font-weight:500;letter-spacing:-.005em;color:var(--crema);font-variant-numeric:lining-nums}
+.m s{display:block;text-align:right;text-decoration:none;font-size:25px;line-height:1;margin:8px 0 -8px;color:rgba(233,237,239,.62)}
+#lap{position:absolute;left:30px;top:700px;width:1020px}
+#lap .tapa{margin:0 44px;padding:16px 16px 20px;border-radius:26px 26px 0 0;background:#0A0A09;box-shadow:0 0 0 2px #57514A,0 70px 120px -30px #000}
+#lap .tapa img{display:block;width:900px;border-radius:12px}
+#lap .base{height:30px;border-radius:4px 4px 26px 26px;background:linear-gradient(#8A847B,#4A453E)}
 .num{position:absolute;left:80px;right:80px;text-align:center}
 .num b{display:block;font-family:"Playfair",serif;font-weight:500;font-size:190px;line-height:1;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
 .num span{display:block;font-size:46px;margin-top:20px;color:#4A433A}
 .num.cero b{font-size:400px;line-height:.92;color:var(--vino)}
 .num.cero span{font-size:58px;font-weight:500;color:var(--vino);margin-top:26px}
-#num{position:absolute;left:0;right:0;text-align:center;font-size:104px;font-weight:500;letter-spacing:-.005em;color:var(--crema);font-variant-numeric:lining-nums}
 </style></head><body>
 
 <section class="sc d" id="s1"><div class="pared" id="pared1"></div><div class="velo" id="velo1"></div><img id="logo1" src="src/kremo-logo.png" alt=""></section>
@@ -91,16 +96,27 @@ body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
 </div></section>
 
 <section class="sc d" id="s5"><div class="cam">
-  <div class="t" id="t5a" style="top:690px;font-size:112px">Contestar es lo fácil.</div>
+  <div class="t" id="t5a" style="top:690px;font-size:112px">Contestar es el comienzo.</div>
   <div class="t" id="t5b" style="top:930px;font-size:112px">Lo pesado viene <i>después.</i></div>
 </div></section>
 
 <section class="sc" id="s6" style="background:var(--vino);color:var(--crema)"><div class="cam">
-  <div class="t" id="t6" style="top:810px;font-size:124px">Eso es lo que <i>automatizamos.</i></div>
+  <div class="t" id="t6" style="top:810px;font-size:124px">Todo eso lo <i>automatizamos.</i></div>
 </div></section>
 
+<section class="sc d" id="sn" style="background:radial-gradient(ellipse 90% 60% at 50% 0%,#24304A,#121623 55%,#0D0F16)"><div class="cam">
+  <div class="t" id="tna" style="top:170px">11:42 de la noche. <i>Contesta solo.</i></div>
+  <div class="t" id="tnb" style="top:170px">A cualquier hora, <i>toma el pedido.</i></div>
+  <div class="chat som" id="chatn"><div class="cab"><img src="src/kremo-icono.jpg" alt="">Kremó</div><div class="hilo" id="hilon">
+    <div class="m c" style="top:0;width:720px">Buenas noches, ¿tienen London Cake para el jueves?<s>11:42 p. m.</s></div>
+    <div class="m r" style="top:196px;width:800px">¡Buenas noches! Sí, con gusto 🍰 ¿Mediano o familiar? Entregamos de 10:00 a 12:00 o de 1:00 a 3:00.<s>11:42 p. m.</s></div>
+    <div class="m c" style="top:444px;width:760px">Familiar, de 10 a 12, en la Col. Palmira.<s>11:43 p. m.</s></div>
+    <div class="m r" style="top:640px;width:830px">Listo, este es su pedido:<br><b>1 × London Cake (Familiar)</b><br>Jueves 14 de enero, de 10:00 a 12:00<br>Mande el comprobante y queda apartado.<s>11:43 p. m.</s></div>
+  </div></div>
+</div><div class="nota">Conversación de ejemplo.</div></section>
+
 <section class="sc d" id="s7"><div class="cam">
-  <div class="t" id="t7a" style="top:190px">Su carrito ya manda <i>el pedido.</i></div>
+  <div class="t" id="t7a" style="top:190px">Y su carrito ya manda <i>el pedido.</i></div>
   <div class="t" id="t7b" style="top:190px">Nosotros hacemos <i>lo que sigue.</i></div>
   <div class="chat som" id="chat"><div class="cab"><img src="src/kremo-icono.jpg" alt="">Kremó</div><div class="hilo" id="hilo">
     <div class="m c" style="top:0;width:790px">¡Hola, Kremó! Soy Andrea. Quiero hacer este pedido:<br><b>• 1 × London Cake (Familiar)</b><br>📍 Col. Palmira<br>📅 jueves 14 de enero, de 10:00 a 12:00</div>
@@ -129,6 +145,8 @@ body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
 
 <section class="sc d" id="s11"><div class="cam">
   <div class="t" id="t11" style="top:190px">Y las ventas del día, <i>en su celular.</i></div>
+  <div class="t" id="t11b" style="top:190px">Y completas, <i>en su computadora.</i></div>
+  <div id="lap"><div class="tapa"><img src="src/p-hoy-pc.png" alt=""></div><div class="base"></div></div>
   <div class="tel" id="tel"><div><img src="src/p-hoy.png" alt="" id="hoyimg"></div></div>
 </div><div class="nota" style="top:520px">Panel real. Las cifras son de ejemplo, no son ventas de Kremó.</div></section>
 
@@ -171,9 +189,9 @@ body{font-family:"Jost",sans-serif;-webkit-font-smoothing:antialiased}
 // Nada usa animaciones CSS: todo sale de t, para poder sacar sub-cuadros y mezclarlos (desenfoque de movimiento real).
 const C = 60 / 110 * 4, G = C / 4;
 // [escena, compás, entrada]
-const SC = [["s1",0,""],["s2",1.5,"zoom"],["s4",4.5,"sube"],["s5",7,"baja"],["s6",8.5,"circ"],["s7",9.5,"zoom"],["s8",12,"sube"],["s9",14.5,"lado"],["s10",16.5,"lado"],["s11",18.25,"sube"],["s12",20,"zoom"],["sa",21.25,"sube"],["sb",23.25,"lado"],["sc",25.25,"sube"],["s13",27.25,"circ"],["s14",28.5,"zoom"]]
+const SC = [["s1",0,""],["s2",1.5,"zoom"],["s4",4.5,"sube"],["s5",7,"baja"],["s6",8.5,"circ"],["sn",9.5,"zoom"],["s7",12.5,"lado"],["s8",15,"sube"],["s9",17.5,"lado"],["s10",19.5,"lado"],["s11",21.25,"sube"],["s12",23.75,"zoom"],["sa",25,"sube"],["sb",27,"lado"],["sc",28.75,"sube"],["s13",30.75,"circ"],["s14",32,"zoom"]]
   .map(([id, c, tin]) => ({ id, a: c * C, tin }));
-const TOTAL = 31 * C;
+const TOTAL = 34.5 * C;
 SC.forEach((s, i) => s.b = i < SC.length - 1 ? SC[i + 1].a : TOTAL);
 const $ = id => document.getElementById(id);
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), pr = (t, a, d) => cl((t - a) / d), mix = (a, b, k) => a + (b - a) * k;
@@ -271,6 +289,19 @@ const D = {
     [G * 1, G * 3.5, G * 6].forEach((at, i) => { const m = $("hilo").children[i], q = res(pr(lt, at, .55)); st(m, pr(lt, at, .1), `translateY(${((1 - q) * 60).toFixed(1)}px) scale(${mix(.7, 1, q).toFixed(3)})`, 0); });
     camara(this, 1 + .03 * lt / 5.4);
   },
+  sn(lt) {
+    const c = G * 6; W("tna", lt, .12, c - .24); W("tnb", lt, c);
+    const k = out(pr(lt, .05, 1.1)); st($("chatn"), pr(lt, .05, .2), P3 + `translateY(${((1 - k) * 700).toFixed(1)}px) rotateX(${mix(26, 0, k).toFixed(2)}deg) rotateY(${mix(-6, 4, lt / 6.9).toFixed(2)}deg)`, 0);
+    [G * 1, G * 2.5, G * 5, G * 7].forEach((at, i) => { const m = $("hilon").children[i], q = res(pr(lt, at, .55)); st(m, pr(lt, at, .1), `translateY(${((1 - q) * 60).toFixed(1)}px) scale(${mix(.7, 1, q).toFixed(3)})`, 0); });
+    camara(this, 1 + .03 * lt / 6.9);
+  },
+  sc(lt) {
+    W("tc", lt, .1);
+    const sube = (id, at, d, a, b, f) => { const x = pr(lt, at, d), k = out5(x), q = out5(pr(lt, at, .6)); st($(id), pr(lt, at, .15), `translateY(${((1 - q) * 80).toFixed(1)}px)`, (1 - q) * 10); $(id).firstElementChild.textContent = f(Math.round(mix(a, b, k) / 100) * 100); };
+    sube("n1", G * 1.5, 1.3, 0, 7400, n => "+" + n.toLocaleString("en-US"));
+    const z = res(pr(lt, G * 4, .8)); st($("n2"), pr(lt, G * 4, .1), `scale(${mix(1.7, 1, z).toFixed(4)})`, (1 - out(pr(lt, G * 4, .35))) * 14);
+    camara(this, 1 + .03 * lt / 5.7);
+  },
   s8(lt) {
     const tap = G * 4, c = tap + G; W("t8a", lt, .12, c - .24); W("t8b", lt, c);
     const k = out(pr(lt, .1, 1.05)), p = Math.sin(pr(lt, tap - .1, .34) * Math.PI);
@@ -300,9 +331,11 @@ const D = {
     camara(this, 1 + .035 * lt / 3.8);
   },
   s11(lt) {
-    W("t11", lt, .12);
-    const k = res(pr(lt, .08, 1.25)); st($("tel"), pr(lt, .08, .15), P3 + `translateY(${((1 - k) * 900).toFixed(1)}px) rotateY(${(mix(46, 0, k) + mix(10, -8, lt / 3.8)).toFixed(2)}deg) rotateX(${mix(12, 3, k).toFixed(2)}deg)`, 0);
-    camara(this, 1 + .045 * lt / 3.8);
+    const c = G * 4; W("t11", lt, .12, c - .24); W("t11b", lt, c);
+    const k = res(pr(lt, .08, 1.25)), m = io3(pr(lt, c - .1, .75));   // en el cuarto golpe el celular se hace a un lado y entra la computadora
+    st($("tel"), pr(lt, .08, .15), P3 + `translate(${(250 * m).toFixed(1)}px,${((1 - k) * 900 + 175 * m).toFixed(1)}px) scale(${mix(1, .52, m).toFixed(4)}) rotateY(${(mix(46, 0, k) + mix(10, -8, lt / 5.7)).toFixed(2)}deg) rotateX(${mix(12, 3, k).toFixed(2)}deg)`, 0);
+    const kl = out(pr(lt, c - .02, .95)); st($("lap"), pr(lt, c - .02, .12), P3 + `translateX(${((1 - kl) * -900).toFixed(1)}px) rotateY(${(mix(40, 0, kl) + mix(3, -4, pr(lt, c, 3.4))).toFixed(2)}deg)`, 0);
+    camara(this, 1 + .035 * lt / 5.7);
   },
   s12(lt) {
     moverPared($("pared2"), .46 + .02 * lt, 24, 13, 900 + 190 * lt, 0, -40);
@@ -313,13 +346,6 @@ const D = {
     const l = res(pr(lt, .1, .9)); st($("lb"), pr(lt, .1, .15), P3 + `rotateY(${mix(-70, 0, l).toFixed(2)}deg) scale(${mix(.6, 1, l).toFixed(3)})`, 0);
     W("tb", lt, .3, 99, .07);
     camara(this, 1 + .04 * lt / 4.4);
-  },
-  sc(lt) {
-    W("tc", lt, .1);
-    const sube = (id, at, d, a, b, f) => { const x = pr(lt, at, d), k = out5(x), q = out5(pr(lt, at, .6)); st($(id), pr(lt, at, .15), `translateY(${((1 - q) * 80).toFixed(1)}px)`, (1 - q) * 10); $(id).firstElementChild.textContent = f(Math.round(mix(a, b, k) / 100) * 100); };
-    sube("n1", G * 1.5, 1.3, 0, 7400, n => "+" + n.toLocaleString("en-US"));
-    const z = res(pr(lt, G * 4, .8)); st($("n2"), pr(lt, G * 4, .1), `scale(${mix(1.7, 1, z).toFixed(4)})`, (1 - out(pr(lt, G * 4, .35))) * 14);
-    camara(this, 1 + .03 * lt / 5.7);
   },
   s13(lt) { W("t13", lt, .14, 99, .09); camara(this, 1 + .055 * lt / 2.2); },
   s14(lt) {
