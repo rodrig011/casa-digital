@@ -537,6 +537,61 @@ small.tel.solo-cel{display:none}
   [data-estilo="casa"] .tabs .nav[aria-current="page"] svg{color:var(--tx)}
   [data-estilo="casa"] .guardar-aj{border-radius:8px}
 }
+/* Hoy «casa»: tira de números, gráfica de línea contra la semana pasada, pendientes y tablas (como Shopify / Stripe / Square) */
+[data-estilo="casa"] body{font-size:14px}
+[data-estilo="casa"] main{padding-top:20px}
+[data-estilo="casa"] .btn.pri{background:var(--tx);color:var(--bg)}
+[data-estilo="casa"] .c-tira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+[data-estilo="casa"] .c-tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:0;background:none;color:var(--tx);padding:14px 18px 16px;border-left:1px solid var(--line);font:inherit;min-width:0}
+[data-estilo="casa"] .c-tile:first-child{border-left:0}[data-estilo="casa"] .c-tile[tabindex="-1"]{cursor:default}
+@media (hover:hover) and (pointer:fine){[data-estilo="casa"] .c-tile[data-ir]:hover{background:var(--hover)}}
+[data-estilo="casa"] .c-et{font-size:13px;color:var(--tx2);font-weight:500;text-decoration:underline dotted var(--line2);text-underline-offset:4px}
+[data-estilo="casa"] .c-tile b{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+[data-estilo="casa"] .c-sub{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;color:var(--tx3);min-height:18px}
+[data-estilo="casa"] .c-d{font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx3)}[data-estilo="casa"] .c-d.sube{color:var(--ok)}[data-estilo="casa"] .c-d.baja{color:var(--red)}
+[data-estilo="casa"] .c-g{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+[data-estilo="casa"] .c-col{display:grid;gap:16px;min-width:0}
+[data-estilo="casa"] .card h2{font-size:14px;padding:12px 18px;min-height:52px}
+[data-estilo="casa"] .card h2 small{display:flex;align-items:center;gap:6px}
+[data-estilo="casa"] .card h2 .h-acc{margin-left:12px}
+[data-estilo="casa"] .c-k{display:inline-block;width:14px;height:0;border-top:2px solid var(--brand);margin-left:8px}[data-estilo="casa"] .c-k.ant{border-top:2px dashed var(--tx3)}
+[data-estilo="casa"] .c-gw{position:relative;padding:22px 18px 14px}
+[data-estilo="casa"] .c-svg{width:100%;height:190px;display:block;overflow:visible}
+[data-estilo="casa"] .c-svg polyline,[data-estilo="casa"] .c-svg line{fill:none;vector-effect:non-scaling-stroke}
+[data-estilo="casa"] .c-hoy{stroke:color-mix(in srgb,var(--brand) 82%,var(--tx));stroke-width:2.25;stroke-linejoin:round}
+[data-estilo="casa"] .c-area{fill:color-mix(in srgb,var(--brand) 10%,transparent)}
+[data-estilo="casa"] .c-ant{stroke:var(--tx3);stroke-width:1.5;stroke-dasharray:4 4;opacity:.8}
+[data-estilo="casa"] .c-gl{stroke:var(--line);stroke-width:1}
+[data-estilo="casa"] .c-tope{position:absolute;top:4px;left:18px;font-size:11.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
+[data-estilo="casa"] .c-ejes{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx3);margin-top:8px}
+[data-estilo="casa"] .c-tarea{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);text-align:left;padding:12px 18px;font:inherit}
+[data-estilo="casa"] .card h2 + .c-tarea{border-top:0}
+[data-estilo="casa"] .c-tarea b{min-width:26px;height:24px;padding:0 7px;border-radius:5px;background:var(--mute-bg);display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+[data-estilo="casa"] .c-tarea.urg b{background:var(--warn-bg);color:var(--warn)}
+[data-estilo="casa"] .c-tarea svg{color:var(--tx3)}
+@media (hover:hover) and (pointer:fine){[data-estilo="casa"] .c-tarea:hover{background:var(--hover)}}
+[data-estilo="casa"] .c-tab th{font-size:12px;background:var(--card2);padding-top:8px;padding-bottom:8px;border-top:0}
+[data-estilo="casa"] .c-tab td{padding:9px 18px;vertical-align:middle}
+[data-estilo="casa"] .c-tab td.c-cli small{display:block;color:var(--tx3);font-size:12px;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-estilo="casa"] .c-tab td.c-h{color:var(--tx3)}[data-estilo="casa"] .c-tab tr[data-ficha]{cursor:pointer}
+[data-estilo="casa"] .c-tab td.r,[data-estilo="casa"] .c-tab th.r{white-space:nowrap}[data-estilo="casa"] .c-tab td.c-cli small{max-width:230px}
+[data-estilo="casa"] .c-tab td.c-acc{padding-top:6px;padding-bottom:6px;width:1%;white-space:nowrap}
+[data-estilo="casa"] .c-tab b.lnk{color:var(--tx)}[data-estilo="casa"] .c-tab b.lnk .pn{color:inherit}
+/* tabla de pedidos (Lista) con el mismo aire */
+[data-estilo="casa"] .tabla th{font-size:12px;background:var(--card2);padding-top:9px;padding-bottom:9px}
+[data-estilo="casa"] .tabla td{padding-top:10px;padding-bottom:10px}
+@media (max-width:1180px) and (min-width:901px){[data-estilo="casa"] .c-g{grid-template-columns:1fr}}
+@media (max-width:900px){
+  [data-estilo="casa"] body{font-size:14.5px}
+  [data-estilo="casa"] .c-tira{grid-template-columns:1fr 1fr}
+  [data-estilo="casa"] .c-tile:nth-child(3){border-left:0}[data-estilo="casa"] .c-tile:nth-child(n+3){border-top:1px solid var(--line)}
+  [data-estilo="casa"] .c-tile{padding:12px 14px}[data-estilo="casa"] .c-tile b{font-size:22px}
+  [data-estilo="casa"] .c-g{grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+  [data-estilo="casa"] .c-svg{height:140px}
+  [data-estilo="casa"] .c-tab td,[data-estilo="casa"] .c-tab th{padding-left:12px;padding-right:12px}
+  [data-estilo="casa"] .c-tab td.c-cli small{max-width:150px}
+  [data-estilo="casa"] .c-tab td.c-acc{display:none}
+}
 </style>
 </head>
 <body>
@@ -589,6 +644,7 @@ const horaHace = h => new Date(Date.now() - h * 3600e3).toLocaleTimeString("en-G
 const chat = p => Array.isArray(p.convo) && p.convo.length ? `<details class="chat" data-chat="${esc(p.n)}"${CHAT_ABIERTO.has(p.n) ? " open" : ""}><summary>Ver conversación (${p.convo.length} mensajes)</summary>${p.convo.map(([t, c]) => { t = typeof t === "string" ? t : (t && t.text) || ""; const d = !c && t.startsWith("(Dueño) "); return `<div class="burbuja ${c ? "cli" : "bot"}"><span>${c ? "Cliente" : d ? "Usted" : "Bot"}</span>${esc(d ? t.slice(8) : t)}</div>`; }).join("")}</details>` : "";
 let AT = [];   // chats the owner is answering himself (the bot is quiet there)
 let filtroPed = "activos";
+let ESTILO = "";
 let N = null, P = [], vista = "hoy", vistos = null, sonido = false, modoPedidos = "tablero", busca = "";
 try { modoPedidos = localStorage.getItem("modoPedidos") || "tablero"; } catch {}
 // tema claro u oscuro: el que eligió, o el del celular
@@ -671,6 +727,72 @@ function tarjeta(p, grande) {
   </article>`;
 }
 
+// ---- Hoy en estilo «casa» (12-28): armado como los paneles de Shopify, Stripe y Square ----
+// Arriba una tira de 4 números comparados con el mismo día de la semana pasada a la misma hora; una gráfica de línea
+// del día (acumulado) contra ese día; «Para atender» como lista de pendientes; pedidos de hoy en tabla; lo más vendido en tabla.
+function hoyCasa(ps) {
+  const fuera = ["cancelado", "por_pagar", "por_envio", "no_vino", "en_espera"];
+  const tz = "America/Tegucigalpa";
+  const mins = iso => { const [h, m] = new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).split(":").map(Number); return (h % 24) * 60 + m; };
+  const ahoraM = mins(new Date().toISOString());
+  const diaAntes = (() => { const d = new Date(hoy() + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 7); return d.toISOString().slice(0, 10); })();
+  const nomDia = new Date(diaAntes + "T12:00:00Z").toLocaleDateString("es-HN", { weekday: "long", timeZone: "UTC" });
+  const vendidos = d => ps.filter(p => dia(p.fecha) === d && !fuera.includes(p.estado));
+  const h = vendidos(hoy()), ant = vendidos(diaAntes), antHora = ant.filter(p => mins(p.fecha) <= ahoraM);
+  const suma = a => a.reduce((s, p) => s + (p.total || 0), 0);
+  const total = suma(h), totalAnt = suma(antHora);
+  const hayAntes = ps.some(p => dia(p.fecha) <= diaAntes);
+  const delta = (a, b) => { if (!hayAntes) return ""; if (!b) return ""; const pc = Math.round((a - b) / b * 100); return `<span class="c-d ${pc > 0 ? "sube" : pc < 0 ? "baja" : ""}">${pc > 0 ? "▲" : pc < 0 ? "▼" : ""} ${Math.abs(pc)}%</span> vs. ${nomDia} pasado`; };
+  const ticket = h.length ? Math.round(total / h.length) : 0, ticketAnt = antHora.length ? Math.round(totalAnt / antHora.length) : 0;
+  const gente = esperandoPersona();
+  const porPagar = ps.filter(p => p.estado === "por_pagar" && p.comprobante);
+  const nuevos = ps.filter(p => p.estado === "nuevo" && (!p.diaFecha || p.diaFecha <= hoy()));
+  const enCocina = ps.filter(p => p.estado === "cocina");
+  const listos = ps.filter(p => ["listo", "en_camino"].includes(p.estado));
+  const sinRep = ps.filter(p => p.entrega === "domicilio" && !p.repartidor && ["por_envio", "listo"].includes(p.estado) && N.repartidores && N.repartidores.length);
+  const atender = gente.length + porPagar.length + nuevos.length;
+  // gráfica: ventas acumuladas por hora, hoy (hasta ahora) contra el mismo día de la semana pasada (día completo, punteado)
+  const hIni = Math.min(7, ...[...h, ...ant].map(p => Math.floor(mins(p.fecha) / 60)).filter(k => k >= 5)), hFin = 23;
+  const acum = (a, hasta) => { const out = []; let s = 0; for (let k = hIni; k <= hFin; k++) { s += a.filter(p => Math.floor(mins(p.fecha) / 60) === k).reduce((x, p) => x + p.total, 0); if (k * 60 > hasta) break; out.push(s); } return out; };
+  const serieHoy = acum(h, ahoraM), serieAnt = acum(ant, 24 * 60);
+  const tope = Math.max(1, ...serieHoy, ...serieAnt) * 1.08, W = 640, Hh = 190, pasos = hFin - hIni;
+  const pts = s => s.map((y, i) => `${(i / pasos * W).toFixed(1)},${(Hh - y / tope * Hh).toFixed(1)}`).join(" ");
+  const hTxt = k => k === 12 ? "12 m." : k === 0 ? "12 a. m." : k < 12 ? `${k} a. m.` : `${k - 12} p. m.`;
+  const lineaHoy = serieHoy.length > 1 ? `<polygon class="c-area" points="0,${Hh} ${pts(serieHoy)} ${((serieHoy.length - 1) / pasos * W).toFixed(1)},${Hh}"/><polyline class="c-hoy" points="${pts(serieHoy)}"/>` : "";
+  const grafica = `<svg class="c-svg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Ventas acumuladas de hoy contra el ${nomDia} pasado">
+      <line class="c-gl" x1="0" x2="${W}" y1="${Hh / 2}" y2="${Hh / 2}"/><line class="c-gl" x1="0" x2="${W}" y1="1" y2="1"/>
+      ${hayAntes && serieAnt.length > 1 ? `<polyline class="c-ant" points="${pts(serieAnt)}"/>` : ""}${lineaHoy}</svg>`;
+  const tile = (et, val, d, sub, ir) => `<button class="c-tile" ${ir ? `data-ir="${ir}"` : "tabindex=\"-1\""}><span class="c-et">${et}</span><b>${val}</b><span class="c-sub">${d}${sub ? `<span>${sub}</span>` : ""}</span></button>`;
+  const tarea = (n, txt, ir, urg) => n ? `<button class="c-tarea${urg ? " urg" : ""}" data-ir="${ir}"><b>${n}</b><span>${txt}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>` : "";
+  const tareas = [tarea(porPagar.length, porPagar.length === 1 ? "pago por revisar" : "pagos por revisar", "pedidos", true), tarea(nuevos.length, nuevos.length === 1 ? "pedido nuevo sin pasar a cocina" : "pedidos nuevos sin pasar a cocina", "pedidos", true),
+    tarea(gente.length, gente.length === 1 ? "cliente quiere hablar con una persona" : "clientes quieren hablar con una persona", "personas", true), tarea(sinRep.length, sinRep.length === 1 ? "envío sin repartidor" : "envíos sin repartidor", "repartidores", true),
+    tarea(enCocina.length, "en cocina", "cocina"), tarea(listos.length, listos.length === 1 ? "listo para entregar" : "listos para entregar", "pedidos")].join("");
+  const hoyTodos = ps.filter(p => dia(p.fecha) === hoy()).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  const fila = p => `<tr data-ficha="${esc(p.n)}" tabindex="0"><td><b class="lnk">${numTk(p.n)}</b></td><td class="c-cli">${esc(p.nombre || "Sin nombre")}<small>${esc((p.lineas || []).map(l => `${l.cantidad}× ${l.nombre}`).join(", "))}</small></td><td><span class="tag t-${p.estado === "por_pagar" && p.comprobante ? "comp" : p.estado}">${p.estado === "por_pagar" && p.comprobante ? "Comprobante" : ESTADO_TXT[p.estado] || esc(p.estado)}</span></td><td class="r">${L(p.total)}</td><td class="r solo-pc c-h">${hora(p.fecha)}</td></tr>`;
+  const prod = {}; h.forEach(p => (p.lineas || []).forEach(l => { prod[l.nombre] = prod[l.nombre] || [0, 0]; prod[l.nombre][0] += l.cantidad; prod[l.nombre][1] += l.subtotal; }));
+  const top = Object.entries(prod).sort((a, b) => b[1][1] - a[1][1]).slice(0, 6);
+  const avisos = [N.whatsapp === "" ? `<div class="pausa-on sin-wa" role="status"><span><b>WhatsApp todavía no está conectado.</b> El panel ya funciona: deje listos el menú, la configuración y el equipo.</span></div>` : "",
+    N.ajustes && N.ajustes.pausa.activo ? `<div class="pausa-on" role="status"><span>Los pedidos por WhatsApp están en pausa. El bot contesta y no toma pedidos.</span><button class="btn sm" data-ir="ajustes">Abrir</button></div>` : ""].join("");
+  return `${avisoPago()}${avisos}
+    <section class="c-tira" aria-label="Resumen de hoy">
+      ${tile("Ventas", L(total), delta(total, totalAnt), "", "finanzas")}
+      ${tile("Pedidos", h.length, delta(h.length, antHora.length), "", "pedidos")}
+      ${tile("Ticket promedio", L(ticket), delta(ticket, ticketAnt), "", "")}
+      ${tile("Por atender", atender, "", atender ? "pagos, pedidos y personas" : "todo al día", atender ? "pedidos" : "")}
+    </section>
+    <div class="c-g">
+      <section class="card c-graf"><h2>Ventas de hoy<small>${hayAntes ? `<i class="c-k hoy"></i>Hoy <i class="c-k ant"></i>${nomDia.charAt(0).toUpperCase() + nomDia.slice(1)} pasado` : ""}</small></h2>
+        <div class="c-gw"><span class="c-tope">${L(Math.round(tope / 1.08))}</span>${grafica}<div class="c-ejes"><span>${hTxt(hIni)}</span><span>${hTxt(Math.round((hIni + hFin) / 2))}</span><span>${hTxt(hFin)}</span></div></div></section>
+      <section class="card c-pend"><h2>Para atender</h2>${tareas || `<div class="aldia"><i>✓</i><div><b>Todo al día</b><small style="display:block;color:var(--tx3)">No hay nada esperando por usted.</small></div></div>`}</section>
+    </div>
+    <div class="c-g">
+      <section class="card c-tab"><h2>Pedidos de hoy<small>${hoyTodos.length}</small><button class="btn sm h-acc" data-ir="pedidos">Ver todos</button></h2>${hoyTodos.length ? `<div class="tabla"><table><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th class="r">Total</th><th class="r solo-pc">Hora</th></tr>${hoyTodos.slice(0, 10).map(fila).join("")}</table></div>` : `<div class="vacio">Todavía no hay pedidos hoy.</div>`}</section>
+      <div class="c-col">
+        <section class="card c-tab"><h2>Lo más vendido hoy</h2>${top.length ? `<table><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Ventas</th></tr>${top.map(([n, [c, st]]) => `<tr><td>${esc(n)}</td><td class="r">${c}</td><td class="r">${L(st)}</td></tr>`).join("")}</table>` : `<div class="vacio">Todavía no hay ventas hoy.</div>`}</section>
+        ${tarjetaPlan()}
+      </div>
+    </div>`;
+}
 function pintar() {
   if (!N) return;
   if (editRep && vista === "repartidores" && $("#rep-edit") && $("#rep-edit").contains(document.activeElement) && !repGuardando && !pintar.forzar) { nav(); return; }
@@ -684,7 +806,9 @@ function pintar() {
   $("#titulo").textContent = titulo; $("#fecha-top").textContent = fechaLarga(hoy());
   const v = $("#vista");
   const ps = pedidos();
-  if (vista === "hoy") {
+  if (vista === "hoy" && ESTILO === "casa") {
+    v.innerHTML = hoyCasa(ps);
+  } else if (vista === "hoy") {
     const h = ps.filter(p => dia(p.fecha) === hoy() && !["cancelado", "por_pagar", "por_envio", "no_vino", "en_espera"].includes(p.estado));
     const total = h.reduce((a, p) => a + p.total, 0);
     const prod = {}; h.forEach(p => (p.lineas || []).forEach(l => { prod[l.nombre] = prod[l.nombre] || [0, 0]; prod[l.nombre][0] += l.cantidad; prod[l.nombre][1] += l.subtotal; }));
@@ -1683,7 +1807,7 @@ async function cargar() {
     const h = N.color, [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
     const lum = .2126 * r + .7152 * g + .0722 * b, rs = document.documentElement.style;
     rs.setProperty("--brand", h); rs.setProperty("--brand-on", lum > .18 ? "#16140F" : "#FFFFFF");
-    document.documentElement.setAttribute("data-estilo", "casa");
+    document.documentElement.setAttribute("data-estilo", "casa"); ESTILO = "casa";
   }
   for (const l of [$("#logo"), $("#logo2")]) { if (N.logo) { l.innerHTML = `<img src="${esc(N.logo)}" alt="">`; l.classList.add("img"); } else l.textContent = (N.nombre || "?").trim()[0].toUpperCase(); l.style.setProperty("--marca", N.color); }
   const ini = String(N.usuario || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
