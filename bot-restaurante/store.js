@@ -44,7 +44,8 @@ function createStore(dir, { ttlHours = 24, archivoDias = 30, now = () => Date.no
     if (!f || now() - archivadoEl < 3600e3) return;
     archivadoEl = now();
     const limite = now() - archivoDias * 86400e3;
-    const viejos = pedidos.filter(p => !ABIERTOS.includes(p.estado) && new Date(p.fecha).getTime() < limite);
+    const hoy = new Date(now() - 6 * 3600e3).toISOString().slice(0, 10);   // Honduras; an order for a coming day stays
+    const viejos = pedidos.filter(p => !ABIERTOS.includes(p.estado) && !(p.diaFecha && p.diaFecha >= hoy) && new Date(p.fecha).getTime() < limite);
     if (!viejos.length) return;
     fs.mkdirSync(f.archivo, { recursive: true });
     const porMes = {};
@@ -72,7 +73,7 @@ function createStore(dir, { ttlHours = 24, archivoDias = 30, now = () => Date.no
     archivar();
     write(f.pedidos, pedidos);
   }
-  const later = () => { if (f && !timer) timer = setTimeout(flush, 300); };
+  const later = () => { if (f && !timer) timer = setTimeout(() => { try { flush(); } catch (e) { console.log(`[datos] no se pudo guardar: ${e.message}`); } }, 300); };   // a full disk must not stop the bot
 
   return {
     pedidos,

@@ -1430,10 +1430,10 @@ test("modo saturado: el bot no anota ni pasa pedidos y manda a la gente al local
 test("derivar con extra: si preguntan por San Pedro el 31 o el 24, el bot dice lo que hay ese día y da el número de San Pedro", () => {
   const { derivarPor } = require("./negocio");
   const N = preparar(leerCSP());
-  assert.match(derivarPor(N, "el 31 van a estar en SPS?").mensaje, /^El 31 de diciembre sí hay pierna por encargo en San Pedro Sula también.*Este número es de Tegucigalpa.*8773-1971/);
-  assert.doesNotMatch(derivarPor(N, "están en san pedro este sábado?").mensaje, /31|24/);
-  assert.match(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /^El 24 de diciembre ya se cerró, también en San Pedro Sula/);
-  assert.doesNotMatch(derivarPor(N, "la pierna del 24 la venden en SPS?").mensaje, /sí hay pierna por encargo/);
+  assert.match(derivarPor(N, "el 31 van a estar en SPS?", NOW).mensaje, /^El 31 de diciembre sí hay pierna por encargo en San Pedro Sula también.*Este número es de Tegucigalpa.*8773-1971/);
+  assert.doesNotMatch(derivarPor(N, "están en san pedro este sábado?", NOW).mensaje, /31|24/);
+  assert.match(derivarPor(N, "la pierna del 24 la venden en SPS?", NOW).mensaje, /^El 24 de diciembre ya se cerró, también en San Pedro Sula/);
+  assert.doesNotMatch(derivarPor(N, "la pierna del 24 la venden en SPS?", NOW).mensaje, /sí hay pierna por encargo/);
 });
 
 test("panel: Descargar conversaciones baja lo que escribió cada cliente y lo que contestó el bot; sin sesión no", async () => {
@@ -1669,7 +1669,7 @@ test("Con Sabor a Pueblo: solo Tegucigalpa (cerdito L220, chicharrón por libra 
   assert.match(ult, /Para el jueves 31 de diciembre/); assert.match(ult, /Anticipo: \*L 960\* de L 1,920/);
   assert.equal(montoCobro(N2, [{ id: "pierna", subtotal: 1600 }]), 800);
   { const { ejecutar } = require("./ia"); assert.match(ejecutar(N2, "crear_pedido", { nombre: "Ana", productos: [{ id: "pierna", cantidad: 5 }], fecha: "2026-12-31", direccion: "Col. Palmira" }, { now: NOW }).error, /solo para recoger/); }
-  ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo", "Confirmar pedido"], new Date("2026-12-29T09:00:00-06:00")));
+  ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo"], new Date("2026-12-29T09:00:00-06:00")));
   assert.match(ult, /Ya se cerraron los pedidos de Pierna/);
   ({ ult } = correr(["hola", "Hacer un pedido", "5 pierna de cerdo y 1 cerdito chuko", "Confirmar pedido"]));
   assert.match(ult, /se pide en un pedido aparte/);
@@ -2644,5 +2644,165 @@ test("Clia: sin llave de Claude queda apagada y lo dice", async () => {
     const cookie = await entrar(ctx);
     assert.deepEqual(await (await fetch(ctx.base + "/api/clia", { headers: { Cookie: cookie } })).json(), { activo: false, nombre: "Clia" });
     assert.equal((await fetch(ctx.base + "/api/clia", { method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: '{"pregunta":"hola"}' })).status, 503);
+  } finally { ctx.srv.close(); }
+});
+
+// ---------- revisión del 30-dic-2026: errores encontrados leyendo el código, cada uno con su prueba ----------
+const META = { token: "EAAtoken", phoneId: "1234", appSecret: SECRETO, verifyToken: "v" };
+const carpeta = () => fs.mkdtempSync(path.join(os.tmpdir(), "rest-bot-"));
+const cuerpo = m => (m.text && m.text.body) || (m.interactive && m.interactive.body.text) || "";
+
+test("un «ok», «dale» o 👍 que contesta una pregunta del bot no se ignora; «gracias» sí", async () => {
+  const M = metaFalsa(), CLI = "50495553333", a = () => M.enviados().filter(b => b.to === CLI).length;
+  const claude = claudeFalso([decir("*2 combos de 3 piezas: L 300.*\n¿Se lo confirmo?"), decir("Listo, quedó."), decir("¿Se lo confirmo?"), decir("Hecho."), decir("Abrimos a las 10.\n¿Algo más?")]);
+  const ctx = await montar(carpeta(), { meta: META }, { metaFetch: M.fetch, negocio: gambosCon({}), ia: createIA({ negocio: GB, client: claude }) });
+  try {
+    await postMeta(ctx, [texto("quiero 2 combos", CLI)]); assert.equal(a(), 1);
+    await postMeta(ctx, [texto("gracias", CLI)]); assert.equal(a(), 1, "gracias no se contesta (Meta cobra cada mensaje)");
+    await postMeta(ctx, [texto("Dale", CLI)]); assert.equal(a(), 2, "el sí del cliente llega a la IA");
+    await postMeta(ctx, [texto("ok", CLI)]); assert.equal(a(), 2, "sin pregunta pendiente, ok no se contesta");
+    await postMeta(ctx, [texto("otro igual", CLI)]);
+    await postMeta(ctx, [texto("👍", CLI)]); assert.equal(a(), 4, "👍 también es un sí");
+    assert.match(JSON.stringify(claude.llamadas.at(-1).body.messages.at(-1)), /"sí"/);
+    await postMeta(ctx, [texto("a qué hora abren", CLI)]);
+    await postMeta(ctx, [texto("perfecto", CLI)]); assert.equal(a(), 5, "«¿Algo más?» no es una pregunta que espere un sí");
+  } finally { ctx.srv.close(); }
+  // menu engine: "ok" at "Confirmar pedido" moves on
+  const M2 = metaFalsa(), ctx2 = await montar(carpeta(), { meta: META }, { metaFetch: M2.fetch, negocio: gambosCon({}) });
+  try {
+    for (const t of ["hola", "quiero un duo de mar", "ok"]) await postMeta(ctx2, [texto(t, CLI)]);
+    assert.match(cuerpo(M2.enviados().at(-1)), /Qué salsa/);
+  } finally { ctx2.srv.close(); }
+});
+
+test("envío cotizado: «dale» o 👍 lo acepta, y una pregunta que empieza con «no» no cancela el pedido", async () => {
+  const M = metaFalsa(), CLI = "50495554444";
+  const LB = cargarNegocio("negocios/libbys-cajun.json");
+  LB.repartidores = [{ id: "beto", nombre: "Beto", tel: "50497770001", activo: true }];
+  const ctx = await montar(carpeta(), { meta: META }, { metaFetch: M.fetch, negocio: LB });
+  const st = ctx.app.locals.store, poner = n => st.addPedido({ n, tipo: "pedido", nombre: "Ana", tel: "+" + CLI, fecha: NOW.toISOString(), estado: "por_envio", entrega: "domicilio", envio: 60, total: 300, lineas: [], sucursal: LB.sucursales[0].nombre, direccion: "Col. X" });
+  st.setSession(CLI, { state: null, convo: [["hola", 1], ["Su envío cuesta L 60.", 0]] });
+  try {
+    poner("PED-2001");
+    for (const t of ["No entiendo, ¿cuánto es el total?", "no me ha dicho cuánto tarda", "Carolina López"]) { await postMeta(ctx, [texto(t, CLI)]); assert.equal(st.getPedido("PED-2001").estado, "por_envio", t); }
+    await postMeta(ctx, [texto("dale", CLI)]); assert.equal(st.getPedido("PED-2001").estado, "nuevo");
+    poner("PED-2002"); await postMeta(ctx, [texto("👍", CLI)]); assert.equal(st.getPedido("PED-2002").estado, "nuevo");
+    for (const [i, t] of ["no", "No, gracias", "no, muy caro", "cancelar", "ya no", "no, mejor no"].entries()) { poner("PED-210" + i); await postMeta(ctx, [texto(t, CLI)]); assert.equal(st.getPedido("PED-210" + i).estado, "cancelado", t); }
+  } finally { ctx.srv.close(); }
+});
+
+test("ia: si Claude falla después de crear el pedido, el cliente recibe su número y no el menú", async () => {
+  const pedido = usar("t1", "crear_pedido", { nombre: "Ana", sucursal: "centro", productos: [{ id: "c3", cantidad: 2 }], hora: "7" });
+  const claude = claudeFalso([pedido, new Error("529 overloaded"), decir("Hola de nuevo.")]);
+  const ctx = await montar(null, {}, { ia: createIA({ negocio: N, client: claude }) });
+  try {
+    const t = textoDe((await post(ctx, "/whatsapp", { From: "whatsapp:+50455557777", Body: "sí, confirmo" })).xml);
+    assert.match(t, /PED-1001/); assert.match(t, /L 300/); assert.doesNotMatch(t, /Gracias por escribirle/);
+    assert.equal(ctx.app.locals.store.pedidos.length, 1);
+    await post(ctx, "/whatsapp", { From: "whatsapp:+50455557777", Body: "a qué hora está?" });
+    assert.match(JSON.stringify(claude.llamadas.at(-1).body.messages), /PED-1001/, "la IA recuerda el pedido en el siguiente mensaje");
+  } finally { ctx.srv.close(); }
+  const c2 = claudeFalso([usar("t2", "pasar_a_persona", { motivo: "queja" }), new Error("timeout")]);
+  const ctx2 = await montar(null, {}, { ia: createIA({ negocio: N, client: c2 }) });
+  try { assert.match(textoDe((await post(ctx2, "/whatsapp", { From: "whatsapp:+50455558888", Body: "tengo una queja" })).xml), /Ya le pasé su mensaje/); } finally { ctx2.srv.close(); }
+  // it pays before: the payment data goes out too
+  const cob = preparar({ ...JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/ejemplo.json"), "utf8")), cobro: { desde: 0, transferencia: "Banco de prueba 000" } });
+  const ctx3 = await montar(null, {}, { negocio: cob, ia: createIA({ negocio: cob, client: claudeFalso([pedido, new Error("timeout")]) }) });
+  try { assert.match(textoDe((await post(ctx3, "/whatsapp", { From: "whatsapp:+50455559999", Body: "sí" })).xml), /PED-1001[\s\S]*Banco de prueba 000[\s\S]*comprobante/); } finally { ctx3.srv.close(); }
+});
+
+test("pausa en modo menú: el comprobante de un pedido por pagar igual se recibe", async () => {
+  const neg = gambosCon({ pausa: { activo: true, mensaje: "Hoy no abrimos." } }), CLI = "+50455551212";
+  const ctx = await montar(null, {}, { negocio: neg });
+  try {
+    ctx.app.locals.store.addPedido({ n: "PED-1500", tipo: "pedido", nombre: "Ana", tel: CLI, fecha: NOW.toISOString(), estado: "por_pagar", total: 300, lineas: [], sucursal: neg.sucursales[0].nombre });
+    assert.match(textoDe((await post(ctx, "/whatsapp", { From: "whatsapp:" + CLI, Body: "", NumMedia: "1", MediaUrl0: "https://x.test/a.jpg" })).xml), /Recibimos su comprobante del pedido \*PED-1500/);
+    assert.equal(ctx.app.locals.store.getPedido("PED-1500").comprobante, true);
+    assert.match(textoDe((await post(ctx, "/whatsapp", { From: "whatsapp:" + CLI, Body: "hola" })).xml), /Hoy no abrimos/);
+  } finally { ctx.srv.close(); }
+});
+
+const eco = (ctx, to) => { const body = JSON.stringify({ object: "whatsapp_business_account", entry: [{ changes: [{ field: "smb_message_echoes", value: { message_echoes: [{ from: "50431699031", to, id: "wamid.eco" + Math.random(), type: "text", text: { body: "Ya le atiendo" } }] } }] }] });
+  return fetch(ctx.base + "/meta", { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": "sha256=" + require("crypto").createHmac("sha256", SECRETO).update(body).digest("hex") }, body }); };
+
+test("deploy: el bot recuerda qué chats atiende el dueño, y contesta los mensajes que venían en camino antes de cerrar", async () => {
+  const dir = carpeta(), M = metaFalsa(), CLI = "50495556666", OTRO = "50495556667";
+  const cfg = { dataKey: "llave-de-prueba", juntarMs: 400, meta: { ...META, pausaDuenoMin: 60 } };
+  const a = to => M.enviados().filter(b => b.to === to).length;
+  let ctx = await montar(dir, cfg, { metaFetch: M.fetch, negocio: gambosCon({}) });
+  await eco(ctx, CLI);
+  const body = JSON.stringify({ object: "whatsapp_business_account", entry: [{ changes: [{ field: "messages", value: { messages: [texto("hola", OTRO)] } }] }] });
+  await fetch(ctx.base + "/meta", { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": "sha256=" + require("crypto").createHmac("sha256", SECRETO).update(body).digest("hex") }, body });
+  assert.equal(a(OTRO), 0, "todavía espera por si escribe algo más");
+  await ctx.app.locals.cerrar(5000); ctx.srv.close();
+  assert.equal(a(OTRO), 1, "se contesta antes de cerrar");
+  for (const f of ["vistos.json", "atendiendo.json", "sessions.json"]) assert.ok(fs.existsSync(path.join(dir, f)), f);
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, "atendiendo.json"), "utf8"), /5049555/, "cifrado");
+  ctx = await montar(dir, { ...cfg, juntarMs: 0 }, { metaFetch: M.fetch, negocio: gambosCon({}) });
+  try {
+    await postMeta(ctx, [texto("hola", CLI)]);
+    assert.equal(a(CLI), 0, "después del deploy el bot sigue callado en ese chat");
+  } finally { ctx.srv.close(); }
+});
+
+test("si el dueño contesta mientras el bot junta los mensajes, el bot no se mete", async () => {
+  const M = metaFalsa(), CLI = "50495556668";
+  const ctx = await montar(carpeta(), { juntarMs: 150, meta: { ...META, pausaDuenoMin: 60 } }, { metaFetch: M.fetch, negocio: gambosCon({}) });
+  try {
+    const p = postMeta(ctx, [texto("hola", CLI)]);
+    await new Promise(r => setTimeout(r, 60)); await eco(ctx, CLI); await p;
+    assert.equal(M.enviados().filter(b => b.to === CLI).length, 0);
+    assert.ok(ctx.app.locals.store.getSession(CLI).convo.some(c => c[0] === "hola"), "queda en el chat");
+  } finally { ctx.srv.close(); }
+});
+
+test("encargos vencidos: después de la fecha límite ni la IA ni el menú los ofrecen", () => {
+  const C = preparar(leerCSP()), { ejecutar, notasVigentes } = require("./ia");
+  const antes = new Date("2026-12-28T20:00:00-06:00"), cerrado = new Date("2026-12-29T09:00:00-06:00"), pasado = new Date("2027-01-02T09:00:00-06:00");
+  const pierna = d => ejecutar(C, "ver_menu", {}, { now: d }).menu.find(i => i.id === "pierna");
+  assert.ok(pierna(antes) && !pierna(antes).cerrado);
+  assert.match(pierna(cerrado).cerrado, /ya no se reciben/i);
+  assert.equal(pierna(pasado), undefined);
+  const menu = d => { const e = createEngine(C); return e.handle(e.handle(null, "hola", d).state, "1", d).messages.map(toText).join("\n"); };
+  assert.match(menu(antes), /\d\. Pierna/); assert.doesNotMatch(menu(cerrado), /\d\. Pierna/);
+  // nothing else on sale (the file as it is, everything paused): it says so instead of an empty menu
+  const real = preparar(JSON.parse(fs.readFileSync(path.join(__dirname, "negocios/con-sabor-a-pueblo.json"), "utf8")));
+  if (real.items.every(i => i.encargo)) { const x = createEngine(real); for (const t of ["1", "2"]) assert.match(x.handle(x.handle(null, "hola", cerrado).state, t, cerrado).messages.map(toText).join("\n"), /no tenemos productos a la venta por aquí\. Volvemos a partir del 18 de enero/); }
+  assert.match(require("./ia").system(real), /este dato es más nuevo y manda|Ahora vendemos VIERNES/, "las notas largas llegan completas");
+  const e = createEngine(C), r = e.handle(e.handle(null, "hola", cerrado).state, "quiero 5 libras de pierna", cerrado);
+  assert.match(r.messages.map(toText).join("\n"), /Ya se cerraron los pedidos de Pierna/, "se dice de una vez, no al final");
+  const { derivarPor } = require("./negocio");
+  assert.match(derivarPor(C, "hay pierna en san pedro para el 31?", antes).mensaje, /31 de diciembre sí hay/);
+  assert.doesNotMatch(derivarPor(C, "hay pierna en san pedro?", pasado).mensaje, /31|24/);
+  assert.doesNotMatch(notasVigentes(C, pasado).join("\n"), /31 de diciembre \(jueves\) hay pierna/);
+  assert.match(notasVigentes(C, cerrado).join("\n"), /pierna[^.]*ya se cerraron/i);
+});
+
+test("store: un pedido apartado para una fecha futura no se archiva; panel: un pedido abierto viejo se ve aunque haya más de 500", async () => {
+  const dir = carpeta(); let ahora = Date.parse("2026-12-20T15:00:00Z");
+  fs.writeFileSync(path.join(dir, "pedidos.json"), JSON.stringify([
+    { n: "PED-1001", tipo: "pedido", tel: "+50411112222", fecha: "2026-11-10T18:00:00Z", estado: "listo", diaFecha: "2026-12-24" },
+    { n: "PED-1002", tipo: "pedido", tel: "+50411112222", fecha: "2026-11-10T18:00:00Z", estado: "entregado", diaFecha: "2026-11-14" }]));
+  const s = createStore(dir, { now: () => ahora }); s.flush();
+  assert.deepEqual(s.pedidos.map(p => p.n), ["PED-1001"]);
+  const ctx = await montar(null);
+  try {
+    const st = ctx.app.locals.store;
+    st.pedidos.push({ n: "PED-1", tipo: "pedido", tel: "+504", fecha: NOW.toISOString(), estado: "por_pagar" }, { n: "PED-2", tipo: "pedido", tel: "+504", fecha: NOW.toISOString(), estado: "entregado" });
+    for (let i = 0; i < 500; i++) st.pedidos.push({ n: "AS-" + i, tipo: "persona", tel: "+504", fecha: NOW.toISOString(), estado: "atendido" });
+    const l = await (await fetch(ctx.base + "/api/pedidos", { headers: { Cookie: await entrar(ctx) } })).json();
+    assert.equal(l.length, 501); assert.equal(l.at(-1).n, "PED-1");
+  } finally { ctx.srv.close(); }
+});
+
+test("panel: cerrar un pedido sin pagar como «No vino» no le dice al cliente que su pago llegó", async () => {
+  const ctx = await montar(null);
+  try {
+    const st = ctx.app.locals.store, poner = n => st.addPedido({ n, tipo: "pedido", nombre: "Ana", tel: "+50455550001", fecha: NOW.toISOString(), estado: "por_pagar", total: 100, lineas: [], sucursal: "Centro" });
+    const Cookie = await entrar(ctx), mover = (n, estado) => fetch(`${ctx.base}/api/pedidos/${n}/estado`, { method: "POST", headers: { Cookie, "Content-Type": "application/json" }, body: JSON.stringify({ estado }) });
+    poner("PED-1"); await mover("PED-1", "no_vino"); await ctx.app.locals.idle();
+    assert.equal(ctx.sent.length, 0); assert.ok(!st.getPedido("PED-1").pagado);
+    poner("PED-3"); await mover("PED-3", "nuevo"); await ctx.app.locals.idle();
+    assert.equal(ctx.sent.length, 1); assert.equal(st.getPedido("PED-3").pagado, true);
   } finally { ctx.srv.close(); }
 });

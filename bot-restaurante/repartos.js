@@ -166,9 +166,10 @@ function createRepartos({ negocio, store, avisos, now, log = console.log, track 
     const p = store.pedidos.findLast(x => x.estado === "por_envio" && x.envio != null && digits(x.tel) === digits(from));
     if (!p) return null;
     const t = norm(text), r = deRep(p);
-    const si = /^(si|sí|ok|okey|okay|dale|va|esta bien|confirm|de acuerdo|claro|perfecto|listo)\b/.test(t) || t === "1";
+    const si = /^(si|sí|ok|okey|okay|dale|va|esta bien|confirm\w*|de acuerdo|claro(?! que no)|perfecto|listo|sale)\b/.test(t) || t === "1";
     const recoger = /recog|recoj|paso yo|yo paso|voy yo|yo voy|paso por|pasar por/.test(t) || t === "2";
-    const cancelar = /cancel|no gracias|muy caro|caro|^no\b/.test(t) || t === "3";
+    // only a clear no: "no entiendo, ¿cuánto es?" is a question, and "Carolina" is a name
+    const cancelar = !/\bno (lo |la |me |quiero que lo )?cancel/.test(t) && (/\bcancel|\bno,? gracias|\bmuy caro|\bcaro\b/.test(t) && !/\?/.test(t) || /^(ya )?no( quiero| lo quiero| la quiero| mejor| ya)?( no)?[\s.,!]*$/.test(t) || /^no[\s,.]+(mejor no|ya no|asi no|dejelo|dejemoslo)\b/.test(t)) || t === "3";
     const t0 = now().toISOString();
     // it pays before: accepted -> waiting for the transfer, the kitchen gets it when the payment is confirmed
     const cobrar = (q, que) => {

@@ -501,7 +501,7 @@ document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && 
 // the receipt photo the customer sent (the server fetches it from Meta); tap to open it full size
 const comprobanteFoto = p => p.comprobanteFoto ? `<a class="comp-foto" href="/api/comprobante/${encodeURIComponent(p.n)}" target="_blank" rel="noopener" title="Abrir el comprobante"><img loading="lazy" alt="Comprobante de pago" src="/api/comprobante/${encodeURIComponent(p.n)}"></a>` : "";
 const horaHace = h => new Date(Date.now() - h * 3600e3).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Tegucigalpa" });
-const chat = p => Array.isArray(p.convo) && p.convo.length ? `<details class="chat" data-chat="${esc(p.n)}"${CHAT_ABIERTO.has(p.n) ? " open" : ""}><summary>Ver conversación (${p.convo.length} mensajes)</summary>${p.convo.map(([t, c]) => { t = typeof t === "string" ? t : (t && t.text) || ""; const d = !c && t.startsWith("(Dueño) "); return `<div class="burbuja ${c ? "cli" : "bot"}"><span>${c ? "Cliente" : d ? "Usted" : "Bot"}</span>${esc(d ? t.slice(8) : t)}</div>`; }).join("")}</details>` : "";
+const chat = p => Array.isArray(p.convo) && p.convo.length ? `<details class="chat" data-chat="${esc(p.n)}"${CHAT_ABIERTO.has(p.n) ? " open" : ""}><summary>Ver conversación (${p.convo.length} ${p.convo.length === 1 ? "mensaje" : "mensajes"})</summary>${p.convo.map(([t, c]) => { t = typeof t === "string" ? t : (t && t.text) || ""; const d = !c && t.startsWith("(Dueño) "); return `<div class="burbuja ${c ? "cli" : "bot"}"><span>${c ? "Cliente" : d ? "Usted" : "Bot"}</span>${esc(d ? t.slice(8) : t)}</div>`; }).join("")}</details>` : "";
 let AT = [];   // chats the owner is answering himself (the bot is quiet there)
 let filtroPed = "activos";
 let N = null, P = [], vista = "hoy", vistos = null, sonido = false, modoPedidos = "tablero", busca = "";
@@ -523,7 +523,7 @@ const L = n => { const [s, loc, min] = MONEDAS[(N && N.moneda) || "HNL"] || MONE
 const hora = iso => new Date(iso).toLocaleTimeString("es-HN", { hour: "numeric", minute: "2-digit", timeZone: "America/Tegucigalpa" });
 const dia = iso => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Tegucigalpa" });
 const hoy = () => dia(new Date().toISOString());
-const hace = iso => { const m = Math.round((Date.now() - new Date(iso)) / 6e4); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h ${m % 60} min`; };
+const hace = iso => { const m = Math.round((Date.now() - new Date(iso)) / 6e4); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : m < 2880 ? "hace 1 día" : m >= 2880 ? `hace ${Math.floor(m / 1440)} días` : ""; };
 const telTxt = t => { const d = String(t || "").replace(/\D/g, ""); return d.length === 11 && d.startsWith("504") ? `+504 ${d.slice(3, 7)}-${d.slice(7)}` : d ? "+" + d : ""; };
 const wa = tel => `https://wa.me/${String(tel).replace(/\D/g, "")}`;
 
@@ -613,7 +613,7 @@ function pintar() {
     const h0 = Math.min(7, ...h.map(p => hHN(p.fecha))), h1 = Math.max(yaH, h0 + 9), maxH = Math.max(1, ...porH);
     const horas = []; for (let k = h0; k <= Math.min(23, h1); k++) horas.push(k);
     const hTxt = k => `${k % 12 || 12} ${k < 12 ? "a. m." : "p. m."}`;
-    const libres = N.cupos ? N.cupos.dias.filter(d => d.abierto).slice(0, 2).map(d => { const u = ps.reduce((a, p) => a + (p.diaFecha === d.fecha && !["cancelado", "en_espera"].includes(p.estado) ? p.cupos || 0 : 0), 0); const C = N.cupos, cap = C.tandas.length * (C.porSucursal ? N.sucursales.reduce((x, su) => x + ((C.topes && C.topes[su.id]) || C.porTanda), 0) : C.porTanda); return `${esc(d.etiqueta)} quedan <b>${Math.max(0, cap - u)} apartados</b>`; }) : [];
+    const libres = N.cupos ? N.cupos.dias.filter(d => d.abierto).slice(0, 2).map(d => { const u = ps.reduce((a, p) => a + (p.diaFecha === d.fecha && !["cancelado", "en_espera", "no_vino"].includes(p.estado) ? p.cupos || 0 : 0), 0); const C = N.cupos, cap = C.tandas.length * (C.porSucursal ? N.sucursales.reduce((x, su) => x + ((C.topes && C.topes[su.id]) || C.porTanda), 0) : C.porTanda); return `${esc(d.etiqueta)} quedan <b>${Math.max(0, cap - u)} apartados</b>`; }) : [];
     // what needs a tap now: receipts to check, then the kitchen line, then what is ready to hand over
     const ORDEN = { por_pagar: 0, nuevo: 1, cocina: 2, listo: 3, en_camino: 4 };
     const cola = ps.filter(p => ((p.estado === "por_pagar" && p.comprobante) || ["nuevo", "cocina", "listo", "en_camino"].includes(p.estado)) && (!p.diaFecha || p.diaFecha <= hoy()))
