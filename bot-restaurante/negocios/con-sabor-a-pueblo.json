@@ -90,17 +90,25 @@
     "Ahora vendemos VIERNES Y SÁBADOS en Tegucigalpa, en nuestro lugar de siempre (Col. Palmira), de 10:00 a. m. a 4:00 p. m. Los otros días no estamos.",
     {
       "hasta": "2027-01-17",
-      "texto": "NO HAY VENTA NORMAL desde el 23 de diciembre hasta el 17 de enero de 2027: no abrimos ningún viernes ni sábado en ese tiempo (ni el 25 y 26 de diciembre, ni el 1-2, 8-9 o 15-16 de enero) y no se toman apartados para esos días. El próximo día de venta normal es el viernes 22 de enero de 2027 (Col. Palmira, 10 a 4). Lo único en este tiempo es la pierna de cerdo por encargo para el 31 de diciembre en Tegucigalpa, solo para recoger. Si preguntan qué días abrimos, dígalo así aunque el horario diga viernes y sábados o el aviso del dueño diga otra cosa: este dato es más nuevo y manda."
+      "texto": "NO HAY VENTA NORMAL desde el 23 de diciembre hasta el 17 de enero de 2027: no abrimos ningún viernes ni sábado en ese tiempo (ni el 25 y 26 de diciembre, ni el 1-2, 8-9 o 15-16 de enero) y no se toman apartados para esos días. El próximo día de venta normal es el viernes 22 de enero de 2027 (Col. Palmira, 10 a 4). Lo único en este tiempo es la entrega de las piernas de cerdo apartadas para el 31 de diciembre en Tegucigalpa, solo para recoger. Si preguntan qué días abrimos, dígalo así aunque el horario diga viernes y sábados o el aviso del dueño diga otra cosa: este dato es más nuevo y manda."
     },
     {
       "hasta": "2026-12-14",
       "texto": "La feria de la Villa Navideña se CANCELÓ: no vamos a estar ahí. Si preguntan por la Villa Navideña, dígales que se canceló y que estamos viernes y sábado en Col. Palmira, Tegucigalpa."
     },
     {
-      "hasta": "2026-12-31",
+      "hasta": "2026-12-28",
       "texto": "El 24 de diciembre YA SE CERRÓ en las dos ciudades (Tegucigalpa y San Pedro Sula): no hay pierna para el 24 en ningún lado. Solo quedan pedidos de pierna para el 31 de diciembre, en Tegucigalpa y en San Pedro Sula (pedidos hasta el 28 de diciembre). Lo de San Pedro Sula se pide a la sucursal de San Pedro Sula al 8773-1971. Si alguien pide para el 24, dígale con amabilidad que ya se cerró y ofrézcale el 31."
     },
-    "El 31 de diciembre (jueves) hay pierna por encargo en Tegucigalpa y en San Pedro Sula.",
+    {
+      "hasta": "2026-12-28",
+      "texto": "El 31 de diciembre (jueves) hay pierna por encargo en Tegucigalpa y en San Pedro Sula."
+    },
+    {
+      "desde": "2026-12-29",
+      "hasta": "2027-01-17",
+      "texto": "Los encargos de pierna de cerdo para el 31 de diciembre ya se cerraron (se recibían hasta el 28 de diciembre): no ofrezca pierna ni tome más encargos. Los que ya están apartados se recogen el 31."
+    },
     "La pierna de cerdo viene HORNEADA, lista para comer (no se vende cruda). Trae el caldito de sus propios jugos; no incluye otros acompañamientos."
   ],
   "recoger": true,
@@ -160,6 +168,7 @@
           "año nuevo",
           "ano nuevo"
         ],
+        "hasta": "2026-12-28",
         "texto": "El 31 de diciembre sí hay pierna por encargo en San Pedro Sula también."
       },
       {
@@ -169,6 +178,7 @@
           "nochebuena",
           "pierna"
         ],
+        "hasta": "2026-12-28",
         "texto": "El 24 de diciembre ya se cerró, también en San Pedro Sula; solo queda el 31."
       }
     ]

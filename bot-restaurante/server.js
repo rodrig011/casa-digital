@@ -26,7 +26,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const express = require("express");
 const twilio = require("twilio");
-const { botHoy, cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuGuardadoCon, idsDelMenu, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado } = require("./negocio");
+const { botHoy, cargarNegocio, LINK, fechasCupos, norm, aplicarMenu, menuGuardadoCon, idsDelMenu, menuDesdePanel, ajustesDe, aplicarAjustes, textoPausa, textoSaturado, derivarPor, textoCerrado, textoCobro } = require("./negocio");
 const { createPasarela } = require("./pagos");
 const { createEngine, toText } = require("./engine");
 const { createStore } = require("./store");
@@ -168,12 +168,15 @@ function createApp(cfg = loadConfig(), deps = {}) {
   const archivoVentanas = cfg.dataDir ? path.join(cfg.dataDir, "ventanas.json") : null;
   const internos = () => new Set(negocio.sucursales.flatMap(s => avisos.destinos(s.nombre)).map(digits));
   if (meta && meta.cargar && archivoVentanas && fs.existsSync(archivoVentanas)) { try { meta.cargar(leerJSON(archivoVentanas, {}, cifra)); } catch (e) { log(`[ventanas] no se pudo leer: ${e.message}`); } }
-  let guardarVentanas = null;
-  const vioInterno = n => {
-    if (!meta || !meta.cuando || !archivoVentanas || !internos().has(digits(n)) || guardarVentanas) return;
-    guardarVentanas = setTimeout(() => { guardarVentanas = null; try { fs.mkdirSync(cfg.dataDir, { recursive: true }); escribirJSON(archivoVentanas, Object.fromEntries([...internos()].map(k => [k, meta.cuando(k)]).filter(([, t]) => t)), cifra, 1); } catch (e) { log(`[ventanas] no se pudo guardar: ${e.message}`); } }, 1000);
-    if (guardarVentanas.unref) guardarVentanas.unref();
-  };
+  // small files written a second later (many messages, one write); on shutdown escribirYa() writes what is waiting
+  const porEscribir = new Map();
+  function alDisco(que, archivo, datos, espacios = 0) {
+    const ya = () => { clearTimeout(porEscribir.get(ya)); porEscribir.delete(ya); try { fs.mkdirSync(cfg.dataDir, { recursive: true }); escribirJSON(archivo, datos(), cifra, espacios); } catch (e) { log(`[${que}] no se pudo guardar: ${e.message}`); } };
+    return () => { if (!archivo || porEscribir.has(ya)) return; const t = setTimeout(ya, 1000); if (t.unref) t.unref(); porEscribir.set(ya, t); };
+  }
+  const escribirYa = () => { for (const ya of [...porEscribir.keys()]) ya(); };
+  const ventanasAlDisco = alDisco("ventanas", archivoVentanas, () => Object.fromEntries([...internos()].map(k => [k, meta.cuando(k)]).filter(([, t]) => t)), 1);
+  const vioInterno = n => { if (meta && meta.cuando && internos().has(digits(n))) ventanasAlDisco(); };
   const ia = "ia" in deps ? deps.ia : cfg.anthropicKey ? createIA({ negocio, apiKey: cfg.anthropicKey, model: cfg.anthropicModel }) : null;
   const pending = new Set();                      // messages in flight (tests wait on them)
   const track = p => { pending.add(p); p.finally(() => pending.delete(p)); return p; };
@@ -332,12 +335,25 @@ function createApp(cfg = loadConfig(), deps = {}) {
     } catch (e) {
       uso.ia(e.usage, ia.model);
       log(`[ia] error, contesta el menú: ${e.constructor && e.constructor.name}${e.status ? " " + e.status : ""} ${e.message}`);
+      if (!e.pedido && !e.persona && !e.reservacion && !e.comprobante) return null;
+      // it failed after doing its job (the order is saved): the customer hears that, not the menu, or he orders again
       const convo = sess.convo.concat([[text, 1]]).slice(-40);
-      if (e.pedido) guardar(e.pedido, key, convo);
-      if (e.persona) persona(e.persona.motivo, e.persona.sucursal, key, convo);
-      if (e.reservacion) guardar(e.reservacion, key, convo);
-      if (e.comprobante) persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo, media, conPago(e.comprobante, fotoId));
-      return null;
+      const partes = [];
+      if (e.pedido) {
+        const p = guardar(e.pedido, key, convo), pagar = p.estado === "por_pagar";
+        partes.push(`✅ Su ${p.diaFecha ? "apartado" : "pedido"} es el *${p.n}*: ${p.resumen}. Total *${negocio.L(p.total)}*${p.dia ? `, para el ${p.dia}` : ""}.`,
+          p.estado === "en_espera" ? "Quedó en la lista de espera: si se libera un cupo le escribimos por aquí." : p.estado === "por_envio" ? "En un momento el repartidor le dice por aquí cuánto es el envío."
+          : pagar ? `Se confirma cuando recibamos el pago:\n${textoCobro(negocio, p.n, p.total, p.anticipo || p.total)}` : "Le avisamos por aquí cuando esté listo.");
+        if (pagar && pasarela) partes[1] = await conLink(partes[1], p, base);
+      }
+      if (e.reservacion) { const p = guardar(e.reservacion, key, convo); partes.push(`Recibimos su reservación *${p.n}* (${p.resumen}). El restaurante se la confirma por aquí.`); }
+      if (e.comprobante) { persona(e.comprobante.motivo, e.comprobante.sucursal, key, convo, media, conPago(e.comprobante, fotoId)); partes.push("Recibimos su comprobante 👍 El dueño lo revisa y le confirma por aquí."); }
+      if (e.persona) { persona(e.persona.motivo, e.persona.sucursal, key, convo); if (!partes.length) partes.push(`Ya le pasé su mensaje a ${negocio.dueno || "una persona del restaurante"}; le escribe por aquí en cuanto pueda.`); }
+      const dicho = partes.join("\n\n").split(LINK).join("");
+      sess.ia = (sess.ia || []).concat([{ role: "user", content: [{ type: "text", text: text || "(mensaje vacío)" }] }, { role: "assistant", content: [{ type: "text", text: dicho }] }]);
+      sess.convo = convo.concat([[dicho, 0]]).slice(-40);
+      store.setSession(key, sess);
+      return dicho;
     }
     sess.ia = r.history;
     sess.convo = sess.convo.concat([[text, 1], [r.reply, 0]]).slice(-40);
@@ -468,7 +484,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
   function cambiarEstado(n, estado, por, ip, { avisar = true } = {}) {
     const antes = store.getPedido(n);
     const yaAvisado = antes.avisoListo, estadoAntes = antes.estado;
-    const pagoRecibido = antes.estado === "por_pagar" && estado !== "cancelado" && !antes.pagado && antes.tipo === "pedido";
+    const pagoRecibido = antes.estado === "por_pagar" && ["nuevo", "cocina", "listo", "en_camino", "entregado"].includes(estado) && !antes.pagado && antes.tipo === "pedido";
     if (pagoRecibido) confirmarPago(antes, { por: por, metodo: "manual" });
     const p = store.updatePedido(n, { estado, [`t_${estado}`]: now().toISOString(), por: por });
     const conRepartidor = repartos.activo && p.tipo === "pedido" && p.entrega === "domicilio";
@@ -552,6 +568,22 @@ function createApp(cfg = loadConfig(), deps = {}) {
   }
   // 2) "gracias", "ok", "👍" after the bot already answered need no answer
   const ACUSE = /^(ok+|oka+y?|oki+|okis|va+|dale|listo|perfecto|excelente|genial|entendido|sale|buen[ií]simo|bendiciones|am[eé]n|gracias+|muchas gracias|mil gracias|gracias a usted|grax|thx|ah+ ?ok+|ok+ gracias|ok+ grax|perfecto gracias|listo gracias|dale gracias)[\s!.¡,]*$/i;
+  // ...unless it answers something: "ok" / "dale" / "👍" after "¿se lo confirmo?" is the customer's yes, not a courtesy
+  const CORTESIA = /algo m[aá]s|(en|con) qu[eé] (m[aá]s )?(le|lo|la) (puedo )?(ayud|sirv)|otra cosa|alguna (otra )?(duda|pregunta|consulta)/i;
+  function esSi(text) {
+    const t = String(text || "").trim();
+    return /[\p{L}\p{N}]/u.test(t) ? ACUSE.test(t.replace(/[^\p{L}\p{N}\s!.¡,]/gu, "").trim()) && !/^((muchas|mil) )?graci|grax|thx|bendicion|am[eé]n/i.test(t) : /👍|👌|✅/u.test(t);
+  }
+  function esperaRespuesta(from) {
+    if (store.pedidos.some(p => p.estado === "por_envio" && p.envio != null && digits(p.tel) === digits(from))) return true;   // the delivery price
+    const s = store.getSession(from);
+    if (!s) return false;
+    const ultimo = (s.convo || []).findLast(c => c[1] === 0);
+    if (!ultimo || String(ultimo[0]).startsWith("(Dueño)")) return false;     // the owner is the one talking
+    if (!(s.ia && s.ia.length)) return !!(s.state && s.state.step === "carrito_ok");   // the only menu question a yes answers
+    const preguntas = String(ultimo[0]).match(/[^.!?\n¿]*\?/g) || [];
+    return preguntas.length > 0 && !CORTESIA.test(preguntas.at(-1));
+  }
   function esAcuse(from, text) {
     const t = String(text || "").trim();
     const soloEmoji = t && !/[\p{L}\p{N}]/u.test(t);
@@ -575,7 +607,11 @@ function createApp(cfg = loadConfig(), deps = {}) {
     });
   }
   // chats the owner is answering from his own app (Coexistence echoes): customer number -> until when the bot stays quiet
-  const callados = new Map();   // chats the owner answers from his app -> until when the bot stays quiet
+  // (kept on disk, encrypted: a deploy must not make the bot interrupt a chat he is attending)
+  const archivoCallados = cfg.dataDir ? path.join(cfg.dataDir, "atendiendo.json") : null;
+  const callados = new Map();
+  if (archivoCallados && fs.existsSync(archivoCallados)) { try { for (const [k, h] of Object.entries(leerJSON(archivoCallados, {}, cifra) || {})) if (+h > Date.now()) callados.set(k, +h); } catch (e) { log(`[atendiendo] no se pudo leer: ${e.message}`); } }
+  const calladosAlDisco = alDisco("atendiendo", archivoCallados, () => Object.fromEntries([...callados].filter(([, h]) => h > Date.now())));
   const minutosDueno = () => negocio.duenoMin != null ? negocio.duenoMin : ((cfg.meta || {}).pausaDuenoMin || 0);
   // negocio.presentacion (e.g. "Soy el asistente virtual de ..."): customers must know it's a bot. It goes at the top of the
   // bot's first answer to each customer every 12 hours, inside the same WhatsApp message (no extra paid message)
@@ -624,7 +660,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const s = store.getSession(key) || { state: null, convo: [] };
     s.convo = (s.convo || []).concat([[`(Dueño) ${String(text).trim()}`, 0]]).slice(-40); store.setSession(key, s);
     if (p.estado === "nuevo") store.updatePedido(p.n, { estado: "atendido" });
-    callados.set(digits(p.tel), Date.now() + minutosDueno() * 60000);   // the owner is talking to this customer: the bot steps back
+    callados.set(digits(p.tel), Date.now() + minutosDueno() * 60000); calladosAlDisco();   // the owner is talking to this customer: the bot steps back
     log(`[relevo] el dueño le contestó a +${digits(p.tel)} desde el aviso`);
     return [{ text: `✅ Se lo mandamos a +${digits(p.tel)} desde el número del negocio.` }];
   }
@@ -649,7 +685,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     }
     if (esNegocio(from) && /^(pedidos|pendientes|agenda)$/i.test(text.trim())) return [{ text: pendientes().slice(0, 1590) }];
     // topics the owner answers in person (Con Sabor a Pueblo: anything about San Pedro Sula): he gets the message, the bot says nothing about it
-    const der = !esNegocio(from) && derivarPor(negocio, text);
+    const der = !esNegocio(from) && derivarPor(negocio, text, now());
     const saturado = !esNegocio(from) && negocio.modoBot !== "apagado" && textoSaturado(negocio);
     // saturated: the owner can't take more chats, so a derived topic gets the fixed facts + the saturated message, no alert
     if (der && saturado && der.avisar) return [{ text: (der.extra ? der.extra + " " : "") + saturado }];
@@ -666,7 +702,8 @@ function createApp(cfg = loadConfig(), deps = {}) {
     // the owner paused WhatsApp orders from the panel: customers get his message, nothing is taken
     // with the AI on, a paused bot still answers questions (menu, prices, hours) and only refuses orders and apartados
     const pausa = saturado || (!esNegocio(from) && textoPausa(negocio));
-    if (pausa && !(ia && negocio.modoBot !== "menu")) return [{ text: pausa }];
+    // (a photo goes on: it's usually the receipt of an order he already made)
+    if (pausa && !foto && !(ia && negocio.modoBot !== "menu")) return [{ text: pausa }];
     if (esNegocio(from) && (reply = aprobar(from, text) || comandoDueno(from, text) || repartos.envioNegocio(text, "whatsapp:+" + digits(from)))) return [{ text: reply }];
     if (foto && (reply = comprobante(from, media, fotoId))) return [{ text: reply }];
     // the AI looks at the photo (receipt -> owner gets the data; dish or TikTok -> which menu item and its price)
@@ -714,12 +751,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     let vistosLista = [];
     if (archivoVistos && fs.existsSync(archivoVistos)) { try { vistosLista = leerJSON(archivoVistos, [], cifra) || []; } catch (e) { log(`[vistos] no se pudo leer: ${e.message}`); } }
     const vistos = new Set(Array.isArray(vistosLista) ? vistosLista.slice(-2000) : []);
-    let guardarVistos = null;
-    const vistosAlDisco = () => {
-      if (!archivoVistos || guardarVistos) return;
-      guardarVistos = setTimeout(() => { guardarVistos = null; try { fs.mkdirSync(cfg.dataDir, { recursive: true }); escribirJSON(archivoVistos, [...vistos].slice(-2000), cifra, 0); } catch (e) { log(`[vistos] no se pudo guardar: ${e.message}`); } }, 1000);
-      if (guardarVistos.unref) guardarVistos.unref();
-    };
+    const vistosAlDisco = alDisco("vistos", archivoVistos, () => [...vistos].slice(-2000));
     // with a provider (Dualhook) Meta may sign with the provider's app: then the webhook address carries ?k=META_WEBHOOK_CLAVE
     const claveOk = k => { if (!mc.claveWebhook || mc.claveWebhook.length < 16) return false; const a = Buffer.from(String(k || "")), b = Buffer.from(mc.claveWebhook); return a.length === b.length && crypto.timingSafeEqual(a, b); };
     app.get("/meta", (req, res) => {
@@ -747,6 +779,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
         if (!callados.has(n)) log(`[meta] el dueño contestó a ${n} desde su app («${texto.slice(0, 40)}»): el bot se calla ${minutosDueno()} min en ese chat`);
         callados.set(n, Date.now() + minutosDueno() * 60000);
         if (callados.size > 2000) callados.delete(callados.keys().next().value);
+        calladosAlDisco();
       }
       track((async () => {
         for (const m of mensajesMeta(req.body)) {
@@ -796,7 +829,15 @@ function createApp(cfg = loadConfig(), deps = {}) {
           if (!foto && !m.ubic && !m.contexto && cliente) {
             texto = await juntarTexto(m.from, m.text);
             if (texto == null) continue;                  // goes with the next message of the burst
-            if (esAcuse(m.from, texto)) {
+            // the owner answered by hand while the bot was waiting for the rest of the burst: he has the chat
+            if ((callados.get(digits(m.from)) || 0) > Date.now()) {
+              const s9 = store.getSession(m.from) || { state: null, convo: [] };
+              s9.convo = (s9.convo || []).concat([[texto, 1]]).slice(-40); store.setSession(m.from, s9);
+              log(`[meta] ${m.from}: el dueño contestó primero, el bot no contesta`);
+              continue;
+            }
+            if (esSi(texto) && esperaRespuesta(m.from)) { if (!/[\p{L}\p{N}]/u.test(texto)) texto = "sí"; }
+            else if (esAcuse(m.from, texto)) {
               log(`[meta] ${m.from}: «${texto.slice(0, 40)}» no necesita respuesta`);
               const s5 = store.getSession(m.from) || { state: null, convo: [] };
               s5.convo = (s5.convo || []).concat([[texto, 1]]).slice(-40); store.setSession(m.from, s5);
@@ -855,13 +896,16 @@ function createApp(cfg = loadConfig(), deps = {}) {
     limiteDia: cfg.cliaLimiteDia, limitePersona: cfg.cliaLimitePersona, now: () => now().getTime(), log }) : null;
   montarClia(app, { clia, usuarioDe: panel.usuarioDe, express, log });
 
+  // the last 500, plus any older order still open or set aside for a coming day (many messages a day push them out)
+  const delPanel = () => { const L = store.pedidos, hoy = new Date(now().getTime() - 6 * 3600e3).toISOString().slice(0, 10);
+    return L.filter((p, i) => i >= L.length - 500 || ["por_pagar", "nuevo", "cocina", "listo", "en_camino", "por_envio", "por_confirmar", "en_espera"].includes(p.estado) && p.tipo !== "persona" || (p.diaFecha && p.diaFecha >= hoy)).reverse(); };
   app.get("/api/pedidos", (req, res) => {
     res.set("Cache-Control", "no-store");
-    if (panel.usuarioDe(req)) return res.json(store.pedidos.slice(-500).reverse());
+    if (panel.usuarioDe(req)) return res.json(delPanel());
     const given = (req.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     const a = Buffer.from(given), b = Buffer.from(cfg.leadsToken);
     if (!cfg.leadsToken || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: "token inválido" });
-    res.json(store.pedidos.slice(-500).reverse());
+    res.json(delPanel());
   });
   // backup of the data folder (still encrypted with DATA_KEY): respaldo.js downloads it, checks it and restores it
   // the meter: messages sent and charged this month and per day, and what Claude cost (panel session or LEADS_TOKEN)
@@ -1047,7 +1091,7 @@ function createApp(cfg = loadConfig(), deps = {}) {
     const origen = req.get("Origin");
     if (origen && origen !== `${req.protocol}://${req.get("host")}`) return res.status(403).json({ error: "origen no permitido" });
     const tel = digits((req.body || {}).tel);
-    callados.delete(tel);
+    callados.delete(tel); calladosAlDisco();
     log(`[panel] el bot vuelve a atender a ${tel} (${panel.usuarioDe(req).correo})`);
     res.json({ ok: true });
   });
@@ -1136,6 +1180,15 @@ ${wa ? `<a href="${wa}" style="display:inline-block;background:${esc(negocio.col
   app.locals.negocio = negocio;
   app.locals.repartos = repartos;
   app.locals.idle = async () => { while (pending.size) await Promise.all([...pending]); };
+  // a deploy stops this process: first finish the messages Meta already handed over (it won't send them again), then save it all
+  app.locals.cerrar = async (ms = 20000) => {
+    let t;
+    await Promise.race([app.locals.idle().catch(() => {}), new Promise(r => { t = setTimeout(r, ms); })]);
+    clearTimeout(t);
+    try { store.flush(); } catch (e) { log(`[datos] no se pudo guardar: ${e.message}`); }
+    try { uso.guardarYa(); } catch (e) { log(`[uso] no se pudo guardar: ${e.message}`); }
+    escribirYa();
+  };
   app.locals.revisarPendientes = revisarPendientes;
   app.locals.pasarela = pasarela;
   app.locals.suscripcion = suscripcion;
@@ -1163,7 +1216,12 @@ function start() {
     else if (cfg.pasarela.proveedor) console.log(`Aviso: PAGOS_PASARELA=${cfg.pasarela.proveedor} pero faltan sus claves; pago con tarjeta apagado.`);
   });
   if (app.locals.pasarela) setInterval(() => app.locals.revisarPendientes().catch(e => console.log("[pagos] " + e.message)), 120e3).unref();
-  const bye = () => { app.locals.store.flush(); server.close(() => process.exit(0)); };
+  let cerrando = false;
+  const bye = () => {
+    if (cerrando) return; cerrando = true;
+    server.close(); if (server.closeIdleConnections) server.closeIdleConnections();
+    app.locals.cerrar().then(() => process.exit(0), () => process.exit(1));   // Render waits 30 s before killing it
+  };
   process.on("SIGTERM", bye); process.on("SIGINT", bye);
 }
 

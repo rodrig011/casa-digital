@@ -14,7 +14,7 @@
 // solo ofrece tandas con cupo (ctx.ocupados(fecha, tanda) = cupos ya apartados, server.js los cuenta) y, si está lleno,
 // anota al cliente en la lista de espera (lead con estado "en_espera").
 // Todo lo que dice del negocio sale de negocios/<cliente>.json (ver negocio.js).
-const { enPausa, fechaCorta, cuenta, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, norm, fechasCupos, cuposDe, topeDe, menuFotos } = require("./negocio");
+const { encargoCerrado, enPausa, fechaCorta, cuenta, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, norm, fechasCupos, cuposDe, topeDe, menuFotos } = require("./negocio");
 const { PIDE_UBICACION } = require("./repartos");
 
 const SALUDO = /^(hola|holi|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|menu principal|inicio|0)[\s!.,]*$/;
@@ -38,12 +38,18 @@ function createEngine(negocio) {
   const ENTREGA = ["Para recoger", "A domicilio"];
 
   // the branch of the order being taken (set on every turn): products and the menu are that branch's
-  let SUC = null;
+  let SUC = null, AHORA = null;   // AHORA = the time of this turn: an encargo past its last day leaves the menu
   const item = q => N.item(q, SUC);
   const soloEn = it => it.sucursales && !SUC && N.variasSucursales ? ` (solo ${it.sucursales.map(x => (N.sucursales.find(b => b.id === x) || {}).nombre).join(" y ")})` : "";
   // numbered menu, grouped by category; corto = one line per product (for the cart step)
+  const hayVenta = () => N.items.some(it => vendeEn(it, SUC) && !encargoCerrado(it, AHORA));
+  function sinVenta() {
+    const v = enPausa(N, AHORA).map(x => x.vuelve).sort()[0];
+    return `Ahora mismo no tenemos productos a la venta por aquí.${v ? ` Volvemos a partir del ${fechaCorta(v)}.` : ""}`;
+  }
   function menuTexto(corto) {
-    return N.menu.map(c => [c.categoria, (c.items || []).map(i => N.items.find(x => x.id === i.id)).filter(it => it && vendeEn(it, SUC))]).filter(([, its]) => its.length).map(([cat, its]) => `*${cat}*\n` + its.map(it =>
+    if (!hayVenta()) return sinVenta();
+    return N.menu.map(c => [c.categoria, (c.items || []).map(i => N.items.find(x => x.id === i.id)).filter(it => it && vendeEn(it, SUC) && !encargoCerrado(it, AHORA))]).filter(([, its]) => its.length).map(([cat, its]) => `*${cat}*\n` + its.map(it =>
       `${it.num}. ${it.nombre} · ${N.L(it.precio)}${soloEn(it)}${!corto && it.desc ? `\n    ${it.desc}` : ""}`).join("\n")).join("\n\n");
   }
   function sucursalesTexto() {
@@ -152,6 +158,7 @@ function createEngine(negocio) {
     return { ...r, messages: [{ ...m0, text: `${nota}\n\n${m0.text || ""}`.trim() }, ...resto] };
   }
   function turno(state, input, now, ctx = {}) {
+    AHORA = now;
     const s = state ? JSON.parse(JSON.stringify(state)) : fresh();
     const text = (input || "").toString();
     const t = norm(text);
@@ -176,6 +183,7 @@ function createEngine(negocio) {
       return true;
     };
     const pedirProductos = () => {
+      if (!hayVenta()) { reset(); go("inicio"); say(sinVenta()); menuInicio(); return; }
       go("carrito");
       say(`¿Qué le preparamos? Escriba el número y la cantidad, por ejemplo *1 x2* (dos del número 1). Puede pedir varios separados por coma.\n\n${menuTexto(true)}`);
     };
@@ -184,6 +192,8 @@ function createEngine(negocio) {
       say({ text: `${pre ? pre + "\n\n" : ""}🧾 *Su pedido*\n${carritoTexto()}`, buttons: ["Confirmar pedido", "Agregar algo más", "Empezar de nuevo"] });
     };
     const empezarPedido = (encontrados = [], domicilio = null) => {
+      const vencido = encontrados.map(l => N.items.find(i => i.id === l.id)).find(i => encargoCerrado(i, now));
+      if (vencido) { reset(); go("inicio"); say(`Ya se cerraron los pedidos de ${vencido.nombre}.`); menuInicio(); return; }
       reset({ carrito: encontrados, domicilio });
       if (pedirSucursal("pedido", domicilio ? "¿De qué sucursal se lo mandamos?" : "¿En qué sucursal lo recoge?")) return;
       encontrados.length ? mostrarCarrito() : pedirProductos();
@@ -315,6 +325,8 @@ function createEngine(negocio) {
         if (quierePersona(t)) { pasarPersona(); break; }
         const { encontrados, dudas } = leerPedido(text);
         if (!encontrados.length) { say(`No encontré eso en el menú. Escriba el número del producto y la cantidad, por ejemplo *1 x2*.\n\n${menuTexto(true)}`); break; }
+        const vence = encontrados.map(l => N.items.find(i => i.id === l.id)).find(i => encargoCerrado(i, now));
+        if (vence) { say(`Ya se cerraron los pedidos de ${vence.nombre}. ¿Le preparamos otra cosa?\n\n${menuTexto(true)}`); break; }
         d.carrito = (d.carrito || []).concat(encontrados);
         mostrarCarrito(dudas.length ? `No encontré en el menú: «${dudas.join("», «")}». Una persona puede ayudarle con eso.` : "");
         break;
@@ -322,7 +334,7 @@ function createEngine(negocio) {
 
       case "carrito_ok": {
         const o = pick(text, offered);
-        if (o === "Confirmar pedido" || /^(si|listo|confirmo|confirmar|eso es todo|es todo|nada mas|ya)\b/.test(t)) {
+        if (o === "Confirmar pedido" || /^(si|listo|confirmo|confirmar|eso es todo|es todo|nada mas|ya)\b/.test(t) || /^(ok|okey|okay|oki|dale|va|sale|correcto|perfecto|de acuerdo|claro|(asi )?esta bien)[\s.!]*$/.test(t)) {
           const mal = revisarPedido(N, d.carrito, d.sucursal, now);
           if (mal) { mostrarCarrito(`${mal} Puede agregar algo más o empezar de nuevo.`); break; }
           if (CUP && !encargoDe(N, d.carrito) && !cuposDe(N, d.carrito)) { pedirProductos(); out[out.length - 1].text = "Los adicionales van con un combo. ¿Qué combo le preparamos?\n\n" + out[out.length - 1].text; break; }

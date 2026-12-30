@@ -238,6 +238,9 @@ function encargoDe(negocio, lineas) {
   const its = (lineas || []).map(l => negocio.items.find(i => i.id === l.id)).filter(Boolean);
   return its.length && its.every(i => i.encargo) ? its[0].encargo : null;
 }
+// an encargo past its last order day ("hasta"): not offered any more. "pasado" = the delivery day itself is gone too
+const encargoCerrado = (it, now) => !!(it && it.encargo && hoyHN(now) > it.encargo.hasta);
+const encargoPasado = (it, now) => !!(it && it.encargo && hoyHN(now) > it.encargo.fecha);
 // what is wrong with an order before it is saved, in words for the customer (null = fine)
 function revisarPedido(negocio, lineas, sucursalId, now) {
   const its = (lineas || []).map(l => [l, negocio.items.find(i => i.id === l.id)]).filter(([, it]) => it);
@@ -525,7 +528,7 @@ const pideMenu = text => /\b(menu|carta)\b|que tienen|que venden|que hay/.test(n
 // avisa al dueño con el mensaje del cliente y le dice al cliente que el dueño le escribe.
 //   { "palabras": ["san pedro", "sps"], "motivo": "Pregunta por San Pedro Sula", "mensaje": "..." }
 const MSG_DERIVAR = "Ya le pasamos su mensaje al dueño y él le escribe en persona en un momento.";
-function derivarPor(N, text) {
+function derivarPor(N, text, now) {
   const d = N.derivar;
   if (!d || !Array.isArray(d.palabras) || !d.palabras.length) return null;
   const x = ` ${norm(text).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ")} `;
@@ -533,7 +536,7 @@ function derivarPor(N, text) {
   const dicho = String(text).replace(/\s+/g, " ").trim().slice(0, 200);
   // "extra": a fixed answer added in front when the question also names a date or topic (e.g. the 31st, only Tegucigalpa)
   const tiene = ws => ws.some(w => { const k = norm(w).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim(); return k && x.includes(` ${k} `); });
-  const extra = (Array.isArray(d.extra) ? d.extra : []).filter(e => Array.isArray(e.palabras) && e.texto && tiene(e.palabras)).map(e => e.texto).join(" ");
+  const extra = (Array.isArray(d.extra) ? d.extra : []).filter(e => Array.isArray(e.palabras) && e.texto && (!e.hasta || hoyHN(now) <= String(e.hasta)) && tiene(e.palabras)).map(e => e.texto).join(" ");
   return { motivo: `${d.motivo || "Tema que contesta el dueño"}: «${dicho}»`, mensaje: (extra ? extra + " " : "") + (d.mensaje || MSG_DERIVAR), extra, avisar: d.avisar !== false,   // avisar:false = just answer (e.g. give the other branch's number), no notice to the owner
  sucursal: N.sucursales[0].nombre };
 }
@@ -552,4 +555,4 @@ function enPausa(N, now) {
     .filter(x => !vistos.has(x.nombre) && vistos.add(x.nombre));
 }
 const fechaCorta = f => { const d = new Date(f + "T12:00:00Z"); return `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
-module.exports = { enPausa, fechaCorta, botHoy, idsDelMenu, horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
+module.exports = { encargoCerrado, encargoPasado, enPausa, fechaCorta, botHoy, idsDelMenu, horasDe, abierta, abre, textoCerrado, menuImagenesDe, menuFotos, pideMenu, derivarPor, aplicarMenu, ajustesDe, aplicarAjustes, menuGuardadoCon, textoPausa, textoSaturado, MSG_SATURADO, topeDe, menuDesdePanel, cargarNegocio, preparar, cuenta, fechasCupos, cuposDe, lineaTexto, requiereCobro, textoCobro, montoCobro, revisarPedido, encargoDe, vendeEn, mezclarPrivado, LINK, norm, L, dinero, MONEDAS };
