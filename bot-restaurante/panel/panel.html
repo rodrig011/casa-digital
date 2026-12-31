@@ -452,6 +452,146 @@ small.tel.solo-cel{display:none}
   .lineas-f td[data-t]::before{content:attr(data-t);display:block;font:500 12px var(--sans);color:var(--tx3);margin:0 0 4px 2px}
   small.tel.solo-cel{display:block}
 }
+/* ---- Estilo «casa» (28 dic 2026): sin lo que delata a un panel hecho con IA ----
+   En TikTok comentaron «interfaz full vibecodeada» de un panel parecido al nuestro (naranja, cifra grande con barritas,
+   tres números abajo, pastillas con puntito, rayitas de color al lado de cada fila, números en letra de máquina).
+   Aquí: el color es el del restaurante (no el naranja de siempre), esquinas casi rectas, líneas finas en vez de
+   sombras, sin vidrio ni brillos ni puntitos que laten, estados como texto, números de pedido «#1088» y letra
+   más tranquila. Se prende con N.estilo = "casa" (el demo) o ?estilo=casa; si no, el panel queda como estaba. */
+:root[data-estilo="casa"]{--r:8px;--r-s:6px;--sh:0 0 0 1px var(--line);--glass:var(--card)}
+:root[data-estilo="casa"][data-theme="light"]{--bg:#F5F4F1;--rail:#FBFAF8;--card:#FFFFFF;--card2:#F5F4F1;--line:rgba(20,18,14,.11);--line2:rgba(20,18,14,.2);
+  --brand-tx:color-mix(in srgb,var(--brand) 55%,#16140F);--sel:color-mix(in srgb,var(--brand) 14%,#fff)}
+:root[data-estilo="casa"][data-theme="dark"]{--bg:#141414;--rail:#141414;--card:#1B1B1B;--card2:#232323;--in:#171717;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.17);
+  --brand-tx:color-mix(in srgb,var(--brand) 70%,#fff);--sel:color-mix(in srgb,var(--brand) 18%,#141414)}
+[data-estilo="casa"] body{font-weight:400;letter-spacing:0}
+[data-estilo="casa"] h1{font-size:22px;font-weight:650;letter-spacing:-.015em}
+/* la barra de los lados: del mismo papel que la página, sin rayita de color */
+[data-estilo="casa"] .side{background:var(--rail);color:var(--tx2);border-right:1px solid var(--line)}
+[data-estilo="casa"] .marca b{color:var(--tx)}[data-estilo="casa"] .marca small,[data-estilo="casa"] .side .grupo{color:var(--tx3)}
+[data-estilo="casa"] .side .grupo{padding-top:20px}
+[data-estilo="casa"] .marca .logo{border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+[data-estilo="casa"] .side .nav{color:var(--tx2);border-radius:6px;height:36px;font-weight:500}
+[data-estilo="casa"] .side .nav svg{opacity:.65}
+[data-estilo="casa"] .side .nav[aria-current="page"]{background:var(--mute-bg);color:var(--tx);font-weight:650}
+[data-estilo="casa"] .side .nav[aria-current="page"] svg{color:var(--tx);opacity:1}
+[data-estilo="casa"] .side .nav[aria-current="page"]::before{display:none}
+[data-estilo="casa"] .side .pie{border-top:1px solid var(--line)}[data-estilo="casa"] .side .pie .quien b{color:var(--tx)}[data-estilo="casa"] .side .pie .quien small{color:var(--tx3)}
+[data-estilo="casa"] .side .salir{color:var(--tx2);box-shadow:inset 0 0 0 1px var(--line2);border-radius:6px}
+@media (hover:hover) and (pointer:fine){[data-estilo="casa"] .side .nav:hover{background:var(--hover);color:var(--tx)}[data-estilo="casa"] .side .salir:hover{color:var(--tx)}}
+[data-estilo="casa"] .n{background:var(--tx);color:var(--bg);box-shadow:none;border-radius:5px;font-weight:600}
+[data-estilo="casa"] .tabs .nav .n{box-shadow:none}
+/* arriba: sólido, sin vidrio; sin puntito que late */
+[data-estilo="casa"] .top{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-estilo="casa"] .top .marca small i,[data-estilo="casa"] .vivo i{animation:none}
+/* botones: el color del restaurante, con letra que se lea encima */
+[data-estilo="casa"] .btn{border-radius:6px;font-weight:600}
+[data-estilo="casa"] .btn.pri{background:var(--brand);color:var(--brand-on,#fff)}
+[data-estilo="casa"] .seg,[data-estilo="casa"] .chips button{border-radius:6px}[data-estilo="casa"] .seg button{border-radius:4px}
+[data-estilo="casa"] .chips{background:var(--bg)}
+/* estados: texto con fondo suave y esquinas rectas, sin puntito */
+[data-estilo="casa"] .tag{border-radius:4px;height:20px;padding:0 6px;font-weight:600;font-size:12px;letter-spacing:0}
+[data-estilo="casa"] .tag::before{display:none}
+/* nada de rayitas de color al lado o arriba */
+[data-estilo="casa"] .cl::before,[data-estilo="casa"] .tk::before,[data-estilo="casa"] .ayuda::before,[data-estilo="casa"] .pausa-on::before,[data-estilo="casa"] .sin-wa::before{display:none}
+[data-estilo="casa"] .cl{padding-left:18px}[data-estilo="casa"] .ayuda{padding-left:16px}
+[data-estilo="casa"] .pausa-on,[data-estilo="casa"] .sin-wa{border-radius:var(--r);box-shadow:none}
+/* número de pedido: #1088, en la misma letra */
+[data-estilo="casa"] .pn,[data-estilo="casa"] b.lnk,[data-estilo="casa"] .papel .tipo .nf{font-family:var(--sans);font-weight:600}
+[data-estilo="casa"] .tkn i{display:none}[data-estilo="casa"] .tkn::before{content:"#";opacity:.45}
+[data-estilo="casa"] .cl-b .pn{font-size:14px;color:var(--tx3);min-width:48px}
+/* Hoy: la venta del día como encabezado de la página, no como tarjeta de plantilla */
+[data-estilo="casa"] .pulso{background:none;box-shadow:none;border-radius:0;padding:2px 0 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+[data-estilo="casa"] .pulso .cifra{font-weight:650;letter-spacing:-.025em;font-size:40px}
+[data-estilo="casa"] .pulso .et{font-weight:500}
+[data-estilo="casa"] .spark{height:84px;gap:2px}
+[data-estilo="casa"] .spark i{border-radius:1px;background:var(--tx3);opacity:.5}
+[data-estilo="casa"] .spark i.cero{background:var(--line2);opacity:1}[data-estilo="casa"] .spark i.ya:not(.cero){background:var(--brand);opacity:1}
+[data-estilo="casa"] .stats{margin:14px 0 0;border-top:1px solid var(--line)}
+[data-estilo="casa"] .stat{padding:12px 16px 14px}[data-estilo="casa"] .stat:first-child{padding-left:0}
+[data-estilo="casa"] .stat b{font-weight:600;font-size:22px;letter-spacing:-.01em}
+[data-estilo="casa"] .stat.urge b{color:var(--tx)}[data-estilo="casa"] .stat.urge span{color:var(--brand-tx);font-weight:600}
+[data-estilo="casa"] .kpi b{font-weight:650;letter-spacing:-.02em}
+[data-estilo="casa"] .card h2{font-weight:650;letter-spacing:-.005em}
+[data-estilo="casa"] .top-p .barra,[data-estilo="casa"] .barra{border-radius:1px;height:4px}[data-estilo="casa"] .barra i{border-radius:1px}
+[data-estilo="casa"] .aldia i{border-radius:6px}
+/* tickets: hoja de comanda, sin franja de color */
+[data-estilo="casa"] .tk{border-radius:var(--r)}
+[data-estilo="casa"] .tk-nom{font-weight:650;letter-spacing:0}
+[data-estilo="casa"] .tk-tot{font-weight:650}
+[data-estilo="casa"] .col h3 span{border-radius:4px;box-shadow:none;background:var(--mute-bg)}
+[data-estilo="casa"] .cocina .tk-h{background:var(--card2);box-shadow:inset 0 -1px 0 var(--line)}[data-estilo="casa"] .cocina .tk-h .pn{color:var(--tx)}
+/* ficha y avance del pedido: puntos sin aro de brillo */
+[data-estilo="casa"] .path li::before,[data-estilo="casa"] .linea-t li::before{box-shadow:inset 0 0 0 2px var(--line2)}
+[data-estilo="casa"] .path li.hecho::before,[data-estilo="casa"] .path li.ahora::before,[data-estilo="casa"] .path li.fin::before,[data-estilo="casa"] .linea-t li::before{box-shadow:none}
+[data-estilo="casa"] .ficha .fh,[data-estilo="casa"] .ficha .f-acc{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-estilo="casa"] .velo{backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-estilo="casa"] .ficha .fh .x{border-radius:6px}
+[data-estilo="casa"] .clia-m,[data-estilo="casa"] .clia-b.yo,[data-estilo="casa"] .clia-f button{color:var(--brand-on,#fff)}
+[data-estilo="casa"] .clia-m{border-radius:5px}
+@media (max-width:900px){
+  [data-estilo="casa"] .pulso{padding:0}[data-estilo="casa"] .pulso .cifra{font-size:36px}
+  [data-estilo="casa"] .stats{margin:12px 0 0}[data-estilo="casa"] .stat{padding:10px 10px 12px}
+  [data-estilo="casa"] .mas,[data-estilo="casa"] .ficha,[data-estilo="casa"] .ficha .fh{border-radius:12px 12px 0 0}
+  [data-estilo="casa"] .mas .nav{border-radius:8px}
+  [data-estilo="casa"] .tabs .nav{border-radius:6px}
+  [data-estilo="casa"] .tabs .nav[aria-current="page"] svg{color:var(--tx)}
+  [data-estilo="casa"] .guardar-aj{border-radius:8px}
+}
+/* Hoy «casa»: tira de números, gráfica de línea contra la semana pasada, pendientes y tablas (como Shopify / Stripe / Square) */
+[data-estilo="casa"] body{font-size:14px}
+[data-estilo="casa"] main{padding-top:20px}
+[data-estilo="casa"] .btn.pri{background:var(--tx);color:var(--bg)}
+[data-estilo="casa"] .c-tira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+[data-estilo="casa"] .c-tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:0;background:none;color:var(--tx);padding:14px 18px 16px;border-left:1px solid var(--line);font:inherit;min-width:0}
+[data-estilo="casa"] .c-tile:first-child{border-left:0}[data-estilo="casa"] .c-tile[tabindex="-1"]{cursor:default}
+@media (hover:hover) and (pointer:fine){[data-estilo="casa"] .c-tile[data-ir]:hover{background:var(--hover)}}
+[data-estilo="casa"] .c-et{font-size:13px;color:var(--tx2);font-weight:500;text-decoration:underline dotted var(--line2);text-underline-offset:4px}
+[data-estilo="casa"] .c-tile b{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+[data-estilo="casa"] .c-sub{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;color:var(--tx3);min-height:18px}
+[data-estilo="casa"] .c-d{font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx3)}[data-estilo="casa"] .c-d.sube{color:var(--ok)}[data-estilo="casa"] .c-d.baja{color:var(--red)}
+[data-estilo="casa"] .c-g{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+[data-estilo="casa"] .c-col{display:grid;gap:16px;min-width:0}
+[data-estilo="casa"] .card h2{font-size:14px;padding:12px 18px;min-height:52px}
+[data-estilo="casa"] .card h2 small{display:flex;align-items:center;gap:6px}
+[data-estilo="casa"] .card h2 .h-acc{margin-left:12px}
+[data-estilo="casa"] .c-k{display:inline-block;width:14px;height:0;border-top:2px solid var(--brand);margin-left:8px}[data-estilo="casa"] .c-k.ant{border-top:2px dashed var(--tx3)}
+[data-estilo="casa"] .c-gw{position:relative;padding:22px 18px 14px}
+[data-estilo="casa"] .c-svg{width:100%;height:190px;display:block;overflow:visible}
+[data-estilo="casa"] .c-svg polyline,[data-estilo="casa"] .c-svg line{fill:none;vector-effect:non-scaling-stroke}
+[data-estilo="casa"] .c-hoy{stroke:color-mix(in srgb,var(--brand) 82%,var(--tx));stroke-width:2.25;stroke-linejoin:round}
+[data-estilo="casa"] .c-area{fill:color-mix(in srgb,var(--brand) 10%,transparent)}
+[data-estilo="casa"] .c-ant{stroke:var(--tx3);stroke-width:1.5;stroke-dasharray:4 4;opacity:.8}
+[data-estilo="casa"] .c-gl{stroke:var(--line);stroke-width:1}
+[data-estilo="casa"] .c-tope{position:absolute;top:4px;left:18px;font-size:11.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
+[data-estilo="casa"] .c-ejes{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx3);margin-top:8px}
+[data-estilo="casa"] .c-tarea{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);text-align:left;padding:12px 18px;font:inherit}
+[data-estilo="casa"] .card h2 + .c-tarea{border-top:0}
+[data-estilo="casa"] .c-tarea b{min-width:26px;height:24px;padding:0 7px;border-radius:5px;background:var(--mute-bg);display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+[data-estilo="casa"] .c-tarea.urg b{background:var(--warn-bg);color:var(--warn)}
+[data-estilo="casa"] .c-tarea svg{color:var(--tx3)}
+@media (hover:hover) and (pointer:fine){[data-estilo="casa"] .c-tarea:hover{background:var(--hover)}}
+[data-estilo="casa"] .c-tab th{font-size:12px;background:var(--card2);padding-top:8px;padding-bottom:8px;border-top:0}
+[data-estilo="casa"] .c-tab td{padding:9px 18px;vertical-align:middle}
+[data-estilo="casa"] .c-tab td.c-cli small{display:block;color:var(--tx3);font-size:12px;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-estilo="casa"] .c-tab td.c-h{color:var(--tx3)}[data-estilo="casa"] .c-tab tr[data-ficha]{cursor:pointer}
+[data-estilo="casa"] .c-tab td.r,[data-estilo="casa"] .c-tab th.r{white-space:nowrap}[data-estilo="casa"] .c-tab td.c-cli small{max-width:230px}
+[data-estilo="casa"] .c-tab td.c-acc{padding-top:6px;padding-bottom:6px;width:1%;white-space:nowrap}
+[data-estilo="casa"] .c-tab b.lnk{color:var(--tx)}[data-estilo="casa"] .c-tab b.lnk .pn{color:inherit}
+/* tabla de pedidos (Lista) con el mismo aire */
+[data-estilo="casa"] .tabla th{font-size:12px;background:var(--card2);padding-top:9px;padding-bottom:9px}
+[data-estilo="casa"] .tabla td{padding-top:10px;padding-bottom:10px}
+@media (max-width:1180px) and (min-width:901px){[data-estilo="casa"] .c-g{grid-template-columns:1fr}}
+@media (max-width:900px){
+  [data-estilo="casa"] body{font-size:14.5px}
+  [data-estilo="casa"] .c-tira{grid-template-columns:1fr 1fr}
+  [data-estilo="casa"] .c-tile:nth-child(3){border-left:0}[data-estilo="casa"] .c-tile:nth-child(n+3){border-top:1px solid var(--line)}
+  [data-estilo="casa"] .c-tile{padding:12px 14px}[data-estilo="casa"] .c-tile b{font-size:22px}
+  [data-estilo="casa"] .c-g{grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+  [data-estilo="casa"] .c-svg{height:140px}
+  [data-estilo="casa"] .c-tab td,[data-estilo="casa"] .c-tab th{padding-left:12px;padding-right:12px}
+  [data-estilo="casa"] .c-tab td.c-cli small{max-width:150px}
+  [data-estilo="casa"] .c-tab td.c-acc{display:none}
+}
 </style>
 </head>
 <body>
@@ -504,6 +644,7 @@ const horaHace = h => new Date(Date.now() - h * 3600e3).toLocaleTimeString("en-G
 const chat = p => Array.isArray(p.convo) && p.convo.length ? `<details class="chat" data-chat="${esc(p.n)}"${CHAT_ABIERTO.has(p.n) ? " open" : ""}><summary>Ver conversación (${p.convo.length} mensajes)</summary>${p.convo.map(([t, c]) => { t = typeof t === "string" ? t : (t && t.text) || ""; const d = !c && t.startsWith("(Dueño) "); return `<div class="burbuja ${c ? "cli" : "bot"}"><span>${c ? "Cliente" : d ? "Usted" : "Bot"}</span>${esc(d ? t.slice(8) : t)}</div>`; }).join("")}</details>` : "";
 let AT = [];   // chats the owner is answering himself (the bot is quiet there)
 let filtroPed = "activos";
+let ESTILO = "";
 let N = null, P = [], vista = "hoy", vistos = null, sonido = false, modoPedidos = "tablero", busca = "";
 try { modoPedidos = localStorage.getItem("modoPedidos") || "tablero"; } catch {}
 // tema claro u oscuro: el que eligió, o el del celular
@@ -568,7 +709,7 @@ function principal(p) {
   const m = acciones(p).match(/<button class="btn pri"[^>]*>[^<]*<\/button>/);
   return m ? m[0] : `<button class="btn" data-ficha="${esc(p.n)}">Ver pedido</button>`;
 }
-const numTk = n => { const m = String(n).match(/^([A-Z]+-)(.*)$/); return `<span class="pn">${m ? `<i>${esc(m[1])}</i>${esc(m[2])}` : esc(n)}</span>`; };
+const numTk = n => { const m = String(n).match(/^([A-Z]+-)(.*)$/); return `<span class="pn tkn">${m ? `<i>${esc(m[1])}</i>${esc(m[2])}` : esc(n)}</span>`; };
 const ICO_WA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1-.6 1.6c-3.6.4-7.7-3.7-7.3-7.3L10.2 7l1 2-1.2 1"/></svg>`;
 function tarjeta(p, grande) {
   const reparto = p.entrega === "domicilio" && N.repartidores && N.repartidores.length;
@@ -586,6 +727,72 @@ function tarjeta(p, grande) {
   </article>`;
 }
 
+// ---- Hoy en estilo «casa» (12-28): armado como los paneles de Shopify, Stripe y Square ----
+// Arriba una tira de 4 números comparados con el mismo día de la semana pasada a la misma hora; una gráfica de línea
+// del día (acumulado) contra ese día; «Para atender» como lista de pendientes; pedidos de hoy en tabla; lo más vendido en tabla.
+function hoyCasa(ps) {
+  const fuera = ["cancelado", "por_pagar", "por_envio", "no_vino", "en_espera"];
+  const tz = "America/Tegucigalpa";
+  const mins = iso => { const [h, m] = new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).split(":").map(Number); return (h % 24) * 60 + m; };
+  const ahoraM = mins(new Date().toISOString());
+  const diaAntes = (() => { const d = new Date(hoy() + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 7); return d.toISOString().slice(0, 10); })();
+  const nomDia = new Date(diaAntes + "T12:00:00Z").toLocaleDateString("es-HN", { weekday: "long", timeZone: "UTC" });
+  const vendidos = d => ps.filter(p => dia(p.fecha) === d && !fuera.includes(p.estado));
+  const h = vendidos(hoy()), ant = vendidos(diaAntes), antHora = ant.filter(p => mins(p.fecha) <= ahoraM);
+  const suma = a => a.reduce((s, p) => s + (p.total || 0), 0);
+  const total = suma(h), totalAnt = suma(antHora);
+  const hayAntes = ps.some(p => dia(p.fecha) <= diaAntes);
+  const delta = (a, b) => { if (!hayAntes) return ""; if (!b) return ""; const pc = Math.round((a - b) / b * 100); return `<span class="c-d ${pc > 0 ? "sube" : pc < 0 ? "baja" : ""}">${pc > 0 ? "▲" : pc < 0 ? "▼" : ""} ${Math.abs(pc)}%</span> vs. ${nomDia} pasado`; };
+  const ticket = h.length ? Math.round(total / h.length) : 0, ticketAnt = antHora.length ? Math.round(totalAnt / antHora.length) : 0;
+  const gente = esperandoPersona();
+  const porPagar = ps.filter(p => p.estado === "por_pagar" && p.comprobante);
+  const nuevos = ps.filter(p => p.estado === "nuevo" && (!p.diaFecha || p.diaFecha <= hoy()));
+  const enCocina = ps.filter(p => p.estado === "cocina");
+  const listos = ps.filter(p => ["listo", "en_camino"].includes(p.estado));
+  const sinRep = ps.filter(p => p.entrega === "domicilio" && !p.repartidor && ["por_envio", "listo"].includes(p.estado) && N.repartidores && N.repartidores.length);
+  const atender = gente.length + porPagar.length + nuevos.length;
+  // gráfica: ventas acumuladas por hora, hoy (hasta ahora) contra el mismo día de la semana pasada (día completo, punteado)
+  const hIni = Math.min(7, ...[...h, ...ant].map(p => Math.floor(mins(p.fecha) / 60)).filter(k => k >= 5)), hFin = 23;
+  const acum = (a, hasta) => { const out = []; let s = 0; for (let k = hIni; k <= hFin; k++) { s += a.filter(p => Math.floor(mins(p.fecha) / 60) === k).reduce((x, p) => x + p.total, 0); if (k * 60 > hasta) break; out.push(s); } return out; };
+  const serieHoy = acum(h, ahoraM), serieAnt = acum(ant, 24 * 60);
+  const tope = Math.max(1, ...serieHoy, ...serieAnt) * 1.08, W = 640, Hh = 190, pasos = hFin - hIni;
+  const pts = s => s.map((y, i) => `${(i / pasos * W).toFixed(1)},${(Hh - y / tope * Hh).toFixed(1)}`).join(" ");
+  const hTxt = k => k === 12 ? "12 m." : k === 0 ? "12 a. m." : k < 12 ? `${k} a. m.` : `${k - 12} p. m.`;
+  const lineaHoy = serieHoy.length > 1 ? `<polygon class="c-area" points="0,${Hh} ${pts(serieHoy)} ${((serieHoy.length - 1) / pasos * W).toFixed(1)},${Hh}"/><polyline class="c-hoy" points="${pts(serieHoy)}"/>` : "";
+  const grafica = `<svg class="c-svg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Ventas acumuladas de hoy contra el ${nomDia} pasado">
+      <line class="c-gl" x1="0" x2="${W}" y1="${Hh / 2}" y2="${Hh / 2}"/><line class="c-gl" x1="0" x2="${W}" y1="1" y2="1"/>
+      ${hayAntes && serieAnt.length > 1 ? `<polyline class="c-ant" points="${pts(serieAnt)}"/>` : ""}${lineaHoy}</svg>`;
+  const tile = (et, val, d, sub, ir) => `<button class="c-tile" ${ir ? `data-ir="${ir}"` : "tabindex=\"-1\""}><span class="c-et">${et}</span><b>${val}</b><span class="c-sub">${d}${sub ? `<span>${sub}</span>` : ""}</span></button>`;
+  const tarea = (n, txt, ir, urg) => n ? `<button class="c-tarea${urg ? " urg" : ""}" data-ir="${ir}"><b>${n}</b><span>${txt}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>` : "";
+  const tareas = [tarea(porPagar.length, porPagar.length === 1 ? "pago por revisar" : "pagos por revisar", "pedidos", true), tarea(nuevos.length, nuevos.length === 1 ? "pedido nuevo sin pasar a cocina" : "pedidos nuevos sin pasar a cocina", "pedidos", true),
+    tarea(gente.length, gente.length === 1 ? "cliente quiere hablar con una persona" : "clientes quieren hablar con una persona", "personas", true), tarea(sinRep.length, sinRep.length === 1 ? "envío sin repartidor" : "envíos sin repartidor", "repartidores", true),
+    tarea(enCocina.length, "en cocina", "cocina"), tarea(listos.length, listos.length === 1 ? "listo para entregar" : "listos para entregar", "pedidos")].join("");
+  const hoyTodos = ps.filter(p => dia(p.fecha) === hoy()).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  const fila = p => `<tr data-ficha="${esc(p.n)}" tabindex="0"><td><b class="lnk">${numTk(p.n)}</b></td><td class="c-cli">${esc(p.nombre || "Sin nombre")}<small>${esc((p.lineas || []).map(l => `${l.cantidad}× ${l.nombre}`).join(", "))}</small></td><td><span class="tag t-${p.estado === "por_pagar" && p.comprobante ? "comp" : p.estado}">${p.estado === "por_pagar" && p.comprobante ? "Comprobante" : ESTADO_TXT[p.estado] || esc(p.estado)}</span></td><td class="r">${L(p.total)}</td><td class="r solo-pc c-h">${hora(p.fecha)}</td></tr>`;
+  const prod = {}; h.forEach(p => (p.lineas || []).forEach(l => { prod[l.nombre] = prod[l.nombre] || [0, 0]; prod[l.nombre][0] += l.cantidad; prod[l.nombre][1] += l.subtotal; }));
+  const top = Object.entries(prod).sort((a, b) => b[1][1] - a[1][1]).slice(0, 6);
+  const avisos = [N.whatsapp === "" ? `<div class="pausa-on sin-wa" role="status"><span><b>WhatsApp todavía no está conectado.</b> El panel ya funciona: deje listos el menú, la configuración y el equipo.</span></div>` : "",
+    N.ajustes && N.ajustes.pausa.activo ? `<div class="pausa-on" role="status"><span>Los pedidos por WhatsApp están en pausa. El bot contesta y no toma pedidos.</span><button class="btn sm" data-ir="ajustes">Abrir</button></div>` : ""].join("");
+  return `${avisoPago()}${avisos}
+    <section class="c-tira" aria-label="Resumen de hoy">
+      ${tile("Ventas", L(total), delta(total, totalAnt), "", "finanzas")}
+      ${tile("Pedidos", h.length, delta(h.length, antHora.length), "", "pedidos")}
+      ${tile("Ticket promedio", L(ticket), delta(ticket, ticketAnt), "", "")}
+      ${tile("Por atender", atender, "", atender ? "pagos, pedidos y personas" : "todo al día", atender ? "pedidos" : "")}
+    </section>
+    <div class="c-g">
+      <section class="card c-graf"><h2>Ventas de hoy<small>${hayAntes ? `<i class="c-k hoy"></i>Hoy <i class="c-k ant"></i>${nomDia.charAt(0).toUpperCase() + nomDia.slice(1)} pasado` : ""}</small></h2>
+        <div class="c-gw"><span class="c-tope">${L(Math.round(tope / 1.08))}</span>${grafica}<div class="c-ejes"><span>${hTxt(hIni)}</span><span>${hTxt(Math.round((hIni + hFin) / 2))}</span><span>${hTxt(hFin)}</span></div></div></section>
+      <section class="card c-pend"><h2>Para atender</h2>${tareas || `<div class="aldia"><i>✓</i><div><b>Todo al día</b><small style="display:block;color:var(--tx3)">No hay nada esperando por usted.</small></div></div>`}</section>
+    </div>
+    <div class="c-g">
+      <section class="card c-tab"><h2>Pedidos de hoy<small>${hoyTodos.length}</small><button class="btn sm h-acc" data-ir="pedidos">Ver todos</button></h2>${hoyTodos.length ? `<div class="tabla"><table><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th class="r">Total</th><th class="r solo-pc">Hora</th></tr>${hoyTodos.slice(0, 10).map(fila).join("")}</table></div>` : `<div class="vacio">Todavía no hay pedidos hoy.</div>`}</section>
+      <div class="c-col">
+        <section class="card c-tab"><h2>Lo más vendido hoy</h2>${top.length ? `<table><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Ventas</th></tr>${top.map(([n, [c, st]]) => `<tr><td>${esc(n)}</td><td class="r">${c}</td><td class="r">${L(st)}</td></tr>`).join("")}</table>` : `<div class="vacio">Todavía no hay ventas hoy.</div>`}</section>
+        ${tarjetaPlan()}
+      </div>
+    </div>`;
+}
 function pintar() {
   if (!N) return;
   if (editRep && vista === "repartidores" && $("#rep-edit") && $("#rep-edit").contains(document.activeElement) && !repGuardando && !pintar.forzar) { nav(); return; }
@@ -599,7 +806,9 @@ function pintar() {
   $("#titulo").textContent = titulo; $("#fecha-top").textContent = fechaLarga(hoy());
   const v = $("#vista");
   const ps = pedidos();
-  if (vista === "hoy") {
+  if (vista === "hoy" && ESTILO === "casa") {
+    v.innerHTML = hoyCasa(ps);
+  } else if (vista === "hoy") {
     const h = ps.filter(p => dia(p.fecha) === hoy() && !["cancelado", "por_pagar", "por_envio", "no_vino", "en_espera"].includes(p.estado));
     const total = h.reduce((a, p) => a + p.total, 0);
     const prod = {}; h.forEach(p => (p.lineas || []).forEach(l => { prod[l.nombre] = prod[l.nombre] || [0, 0]; prod[l.nombre][0] += l.cantidad; prod[l.nombre][1] += l.subtotal; }));
@@ -1590,6 +1799,16 @@ async function cargar() {
   $("#marca").textContent = $("#marca2").textContent = N.nombre;
   $("#sub").textContent = `Panel del dueño${N.modoIA ? " · asistente con IA" : ""}`;
   if (N.demo) $("#sub").textContent = "Demostración · datos de ejemplo";
+  // estilo «casa»: el color del restaurante manda (el demo lo trae prendido; ?estilo=casa lo prueba en cualquier panel)
+  const pedido = new URLSearchParams(location.search).get("estilo");   // ?estilo=casa lo deja puesto en este aparato; ?estilo=antes lo quita
+  try { if (pedido) localStorage.setItem("estilo", pedido); } catch {}
+  const est = pedido || (() => { try { return localStorage.getItem("estilo"); } catch { return null; } })() || N.estilo || "";
+  if (est === "casa" && /^#[0-9a-f]{6}$/i.test(N.color || "")) {
+    const h = N.color, [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    const lum = .2126 * r + .7152 * g + .0722 * b, rs = document.documentElement.style;
+    rs.setProperty("--brand", h); rs.setProperty("--brand-on", lum > .18 ? "#16140F" : "#FFFFFF");
+    document.documentElement.setAttribute("data-estilo", "casa"); ESTILO = "casa";
+  }
   for (const l of [$("#logo"), $("#logo2")]) { if (N.logo) { l.innerHTML = `<img src="${esc(N.logo)}" alt="">`; l.classList.add("img"); } else l.textContent = (N.nombre || "?").trim()[0].toUpperCase(); l.style.setProperty("--marca", N.color); }
   const ini = String(N.usuario || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   for (const q of [$("#quien"), $("#quien2")]) { q.textContent = ini; q.title = N.usuario || ""; }
