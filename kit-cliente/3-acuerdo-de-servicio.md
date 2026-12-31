@@ -4,7 +4,7 @@
 
 > **Nota para Rodrigo:** es una plantilla sencilla, no la revisó un abogado. Sirve para que los dos tengan claro qué se ofrece y cómo se paga. Antes de firmar con el primer cliente que pague, conviene que la lea un abogado hondureño. Los precios los llena el generador (`--instalacion`, `--mensual`); si no los pasás, quedan en blanco para escribirlos a mano.
 
-**Entre:** **Clientia Tech** ("Clientia Tech"), nombre comercial de sus dueños fundadores Rodrigo Herrera y Dylan Jiménez, representada en este acuerdo por Rodrigo Herrera,
+**Entre:** **Clientia Tech** ("Clientia Tech"), nombre comercial de su dueño, Rodrigo Herrera,
 
 **y:** [Restaurante], representado por [Dueño] ("el Restaurante").
 
@@ -40,7 +40,7 @@ La mensualidad cubre el uso normal de un restaurante. Si los mensajes de WhatsAp
 1. Con tarjeta, por el link de pago que manda Clientia Tech (Stripe). La mensualidad se cobra sola cada mes a la misma tarjeta.
 2. Si el Restaurante prefiere transferencia, se acuerda aparte.
 3. Clientia Tech manda un recibo por cada pago. Si el Restaurante necesita factura con CAI del SAR, se coordina aparte antes del primer pago.
-4. Si un pago se atrasa más de 15 días, Clientia Tech puede pausar el bot hasta que se ponga al día. Se avisa antes por WhatsApp.
+4. Si la mensualidad no se paga, el bot se pausa 2 días después de la fecha de pago y vuelve solo apenas se paga. Durante esos 2 días el panel muestra el aviso de pago pendiente.
 
 ## Cancelación
 
@@ -54,6 +54,12 @@ La mensualidad cubre el uso normal de un restaurante. Si los mensajes de WhatsAp
 2. Clientia Tech los usa solo para dar este servicio. No los vende, no los comparte y no los usa para otros restaurantes.
 3. La cuenta de WhatsApp Business (Meta) queda a nombre del Restaurante. Clientia Tech queda como administrador mientras dure el servicio y sale cuando el Restaurante lo pida o el acuerdo termine.
 4. Al terminar, Clientia Tech entrega los pedidos en una hoja de Excel y borra los datos de sus servidores en un plazo de 30 días.
+
+## Lo que no se puede copiar
+
+1. El código, el panel, las pantallas, los mensajes y la forma en que el bot atiende y pasa los pedidos son de Clientia Tech.
+2. El Restaurante no los puede copiar ni replicar, ni pedirle a otra persona o empresa que lo haga, ni revenderlos o prestarlos a otro negocio, mientras dure el servicio y durante 2 años después de que termine.
+3. Usar WhatsApp o contratar otro proveedor no está prohibido; lo prohibido es copiar lo que hizo Clientia Tech.
 
 ## Lo que le toca al Restaurante
 
